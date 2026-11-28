@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Block Puzzle</string>
+    <string name="main_menu_title">Block Puzzle</string>
+    <string name="btn_continue">Pokračovať</string>
+    <string name="btn_new_game">Nová hra</string>
+    <string name="btn_restart">Reštart</string>
+    <string name="btn_back_to_menu">Hlavné menu</string>
+    <string name="score_label">Skóre</string>
+    <string name="high_score_label">Najlepšie skóre</string>
+    <string name="game_over_title">Koniec hry</string>
+    <string name="final_score_label">Konečné skóre: %1$d</string>
+    <string name="btn_play_again">Hrať znova</string>
+    <string name="btn_exit">Ukončiť</string>
+    <string name="game_over_message">Niektorý z blokov v ponuke sa už nedá umiestniť na hraciu plochu.</string>
+</resources>

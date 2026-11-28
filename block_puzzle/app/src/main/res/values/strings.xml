@@ -1,3 +1,15 @@
 <resources>
     <string name="app_name">Block Puzzle</string>
+    <string name="main_menu_title">Block Puzzle</string>
+    <string name="btn_continue">Continue</string>
+    <string name="btn_new_game">New Game</string>
+    <string name="btn_restart">Restart</string>
+    <string name="btn_back_to_menu">Main Menu</string>
+    <string name="score_label">Score</string>
+    <string name="high_score_label">High Score</string>
+    <string name="game_over_title">Game Over</string>
+    <string name="final_score_label">Final Score: %1$d</string>
+    <string name="btn_play_again">Play Again</string>
+    <string name="btn_exit">Exit</string>
+    <string name="game_over_message">Some of the blocks in the dock can no longer be placed on the board.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.example.blockpuzzle.ui
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -27,7 +28,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.ui.res.stringResource
+import com.example.blockpuzzle.R
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -38,11 +42,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,11 +80,29 @@ import kotlin.math.hypot
 
 @Composable
 fun BlockPuzzleGameScreen(
-    gameViewModel: GameViewModel = viewModel()
+    gameViewModel: GameViewModel = viewModel(),
+    onBackToMenu: () -> Unit = {}
 ) {
     val state by gameViewModel.uiState.collectAsState()
     val density = LocalDensity.current
     val haptic = LocalHapticFeedback.current
+
+    val shakeX = remember { Animatable(0f) }
+    val shakeY = remember { Animatable(0f) }
+    val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(state.screenShakeTrigger) {
+        if (state.screenShakeTrigger > 0) {
+            coroutineScope.launch {
+                val strengths = listOf(14f, -14f, 10f, -10f, 6f, -6f, 3f, -3f, 0f)
+                for (i in strengths.indices) {
+                    shakeX.snapTo(strengths[i])
+                    shakeY.snapTo(strengths[strengths.size - 1 - i] * 0.7f)
+                    delay(25)
+                }
+            }
+        }
+    }
 
     var boardBounds by remember { mutableStateOf<Rect?>(null) }
     var dockBounds by remember { mutableStateOf<Rect?>(null) }
@@ -108,11 +134,18 @@ fun BlockPuzzleGameScreen(
                 HeaderSection(
                     score = state.score,
                     highScore = state.highScore,
-                    onRestartClick = { gameViewModel.restartGame() }
+                    lastAddedScore = state.lastAddedScore,
+                    scorePopupTrigger = state.scorePopupTrigger,
+                    onRestartClick = { gameViewModel.restartGame() },
+                    onBackToMenuClick = onBackToMenu
                 )
 
                 // 2. Hracia plocha 8x8
                 BoardSection(
+                    modifier = Modifier.graphicsLayer {
+                        translationX = shakeX.value
+                        translationY = shakeY.value
+                    },
                     gameState = state,
                     hoverRow = currentHoverRow,
                     hoverCol = currentHoverCol,
@@ -131,6 +164,10 @@ fun BlockPuzzleGameScreen(
 
                 // 3. Spodný dok s ponukou blokov
                 PieceDockSection(
+                    modifier = Modifier.graphicsLayer {
+                        translationX = shakeX.value
+                        translationY = shakeY.value
+                    },
                     availablePieces = state.availablePieces,
                     selectedIndex = state.selectedPieceIndex,
                     draggingIndex = draggingPieceIndex,
@@ -146,65 +183,71 @@ fun BlockPuzzleGameScreen(
                         touchRatio = (touchOffset.y / cardHeightPx).coerceIn(0f, 1f)
                     },
                     onDrag = { mousePosInWindow ->
-                        dragPositionInWindow = mousePosInWindow
-                        val bounds = boardBounds
-                        val activeIndex = draggingPieceIndex
-                        val piece = if (activeIndex != null) state.availablePieces.getOrNull(activeIndex) else null
-                        val dockB = dockBounds
+                            dragPositionInWindow = mousePosInWindow
+                            val bounds = boardBounds
+                            val activeIndex = draggingPieceIndex
+                            val piece = if (activeIndex != null) state.availablePieces.getOrNull(activeIndex) else null
+                            val dockB = dockBounds
 
-                        if (bounds != null && piece != null && activeIndex != null) {
-                            val boardLeft = bounds.left + boardPaddingPx
-                            val boardTop = bounds.top + boardPaddingPx
-                            val gridWidth = bounds.width - (2 * boardPaddingPx)
-                            val cellSizePx = gridWidth / BOARD_SIZE
+                            if (bounds != null && piece != null && activeIndex != null) {
+                                val boardLeft = bounds.left + boardPaddingPx
+                                val boardTop = bounds.top + boardPaddingPx
+                                val gridWidth = bounds.width - (2 * boardPaddingPx)
+                                val cellSizePx = gridWidth / BOARD_SIZE
 
-                            val pieceWidthPx = piece.cols * cellSizePx
-                            val pieceHeightPx = piece.rows * cellSizePx
+                                val pieceWidthPx = piece.cols * cellSizePx
+                                val pieceHeightPx = piece.rows * cellSizePx
 
-                            val startPos = initialDragPosition ?: mousePosInWindow
-                            val fingerX = mousePosInWindow.x
-                            val fingerY = mousePosInWindow.y
+                                val startPos = initialDragPosition ?: mousePosInWindow
+                                val fingerX = mousePosInWindow.x
+                                val fingerY = mousePosInWindow.y
 
-                            val deltaX = fingerX - startPos.x
-                            val deltaY = fingerY - startPos.y
-                            val dragDistance = hypot(deltaX, deltaY)
+                                val deltaX = fingerX - startPos.x
+                                val deltaY = fingerY - startPos.y
+                                val dragDistance = hypot(deltaX, deltaY)
 
-                            // Neviditeľná línia presne medzi spodkom hracej plochy a horným okrajom doku (posunutá vyššie)
-                            val baselineY = if (dockB != null) {
-                                bounds.bottom + (dockB.top - bounds.bottom) * 0.35f
-                            } else {
-                                bounds.bottom + with(density) { 20.dp.toPx() }
-                            }
+                                // Neviditeľná línia presne medzi spodkom hracej plochy a horným okrajom doku (posunutá vyššie)
+                                val baselineY = if (dockB != null) {
+                                    bounds.bottom + (dockB.top - bounds.bottom) * 0.35f
+                                } else {
+                                    bounds.bottom + with(density) { 20.dp.toPx() }
+                                }
 
-                            val slotWidth = if (dockB != null) dockB.width / 3f else bounds.width / 3f
-                            val dockLeft = dockB?.left ?: bounds.left
-                            val slotCenterX = dockLeft + slotWidth * activeIndex + slotWidth / 2f
+                                val slotWidth = if (dockB != null) dockB.width / 3f else bounds.width / 3f
+                                val dockLeft = dockB?.left ?: bounds.left
+                                val slotCenterX = dockLeft + slotWidth * activeIndex + slotWidth / 2f
 
-                            val accelFactor = 1f + (dragDistance / 350f).coerceIn(0f, 0.35f)
-                            val renderX = (slotCenterX + deltaX * accelFactor) - pieceWidthPx / 2f
-                            val renderY = (baselineY + deltaY * accelFactor) - pieceHeightPx
+                                val accelFactor = 1f + (dragDistance / 350f).coerceIn(0f, 0.35f)
+                                val renderX = (slotCenterX + deltaX * accelFactor) - pieceWidthPx / 2f
+                                val renderY = (baselineY + deltaY * accelFactor) - pieceHeightPx
 
-                            val pieceCenterX = renderX + pieceWidthPx / 2f
+                                val pieceCenterX = renderX + pieceWidthPx / 2f
 
-                            val maxCol = BOARD_SIZE - piece.cols
-                            val maxRow = BOARD_SIZE - piece.rows
+                                val maxCol = BOARD_SIZE - piece.cols
+                                val maxRow = BOARD_SIZE - piece.rows
 
-                            val rawCol = round((pieceCenterX - boardLeft) / cellSizePx - piece.cols / 2f).toInt()
-                            val rawRow = if (deltaY < 0) {
-                                // Smer nahor: posunuté presne o 1.5 políčka nadol
-                                floor((renderY - boardTop + cellSizePx * 1.5f) / cellSizePx).toInt()
-                            } else {
-                                // Smer nadol: posunuté presne o 1.5 políčka nadol
-                                floor((renderY + pieceHeightPx - boardTop + cellSizePx * 1.5f) / cellSizePx).toInt() - piece.rows
-                            }
+                                val rawCol = round((pieceCenterX - boardLeft) / cellSizePx - piece.cols / 2f).toInt()
+                                val rawRow = if (deltaY < 0) {
+                                    // Smer nahor: posunuté presne o 1.5 políčka nadol
+                                    floor((renderY - boardTop + cellSizePx * 1.5f) / cellSizePx).toInt()
+                                } else {
+                                    // Smer nadol: posunuté presne o 1.5 políčka nadol
+                                    floor((renderY + pieceHeightPx - boardTop + cellSizePx * 1.5f) / cellSizePx).toInt() - piece.rows
+                                }
 
-                            val isInsideGrid = rawCol in 0..maxCol && rawRow in 0..maxRow
+                                val isInsideGrid = rawCol in 0..maxCol && rawRow in 0..maxRow
 
-                            if (isInsideGrid && gameViewModel.canPlacePiece(piece, state.board, rawRow, rawCol)) {
-                                if (currentHoverRow != rawRow || currentHoverCol != rawCol) {
-                                    currentHoverRow = rawRow
-                                    currentHoverCol = rawCol
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                if (isInsideGrid && gameViewModel.canPlacePiece(piece, state.board, rawRow, rawCol)) {
+                                    if (currentHoverRow != rawRow || currentHoverCol != rawCol) {
+                                        currentHoverRow = rawRow
+                                        currentHoverCol = rawCol
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                } else {
+                                    if (currentHoverRow != null || currentHoverCol != null) {
+                                        currentHoverRow = null
+                                        currentHoverCol = null
+                                    }
                                 }
                             } else {
                                 if (currentHoverRow != null || currentHoverCol != null) {
@@ -212,32 +255,26 @@ fun BlockPuzzleGameScreen(
                                     currentHoverCol = null
                                 }
                             }
-                        } else {
-                            if (currentHoverRow != null || currentHoverCol != null) {
-                                currentHoverRow = null
-                                currentHoverCol = null
+                        },
+                        onDragEnd = {
+                            val row = currentHoverRow
+                            val col = currentHoverCol
+                            if (row != null && col != null) {
+                                gameViewModel.placeSelectedPieceAt(row, col)
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            } else {
+                                // Pokiaľ nebol uložený do hracej plochy, pri pustení prsta sa objekt vráti späť do ponuky
+                                gameViewModel.selectPiece(null)
                             }
+                            draggingPieceIndex = null
+                            dragPositionInWindow = null
+                            initialDragPosition = null
+                            currentHoverRow = null
+                            currentHoverCol = null
+                            gameViewModel.updateHoverCell(null, null)
                         }
-                    },
-                    onDragEnd = {
-                        val row = currentHoverRow
-                        val col = currentHoverCol
-                        if (row != null && col != null) {
-                            gameViewModel.placeSelectedPieceAt(row, col)
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        } else {
-                            // Pokiaľ nebol uložený do hracej plochy, pri pustení prsta sa objekt vráti späť do ponuky
-                            gameViewModel.selectPiece(null)
-                        }
-                        draggingPieceIndex = null
-                        dragPositionInWindow = null
-                        initialDragPosition = null
-                        currentHoverRow = null
-                        currentHoverCol = null
-                        gameViewModel.updateHoverCell(null, null)
-                    }
-                )
-            }
+                    )
+                }
 
             // Plynulý plávajúci náhľad ťahaného bloku (zobrazí sa LEN pri stlačení a držaní prstom)
             val activeIndex = draggingPieceIndex
@@ -309,9 +346,63 @@ fun BlockPuzzleGameScreen(
                 GameOverDialog(
                     score = state.score,
                     highScore = state.highScore,
-                    onRestart = { gameViewModel.restartGame() }
+                    onRestart = { gameViewModel.restartGame() },
+                    onBackToMenu = onBackToMenu
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun FloatingScorePopup(
+    addedScore: Int,
+    trigger: Int
+) {
+    var visible by remember { mutableStateOf(false) }
+    val alpha = remember { Animatable(0f) }
+    val translationY = remember { Animatable(50f) }
+    val rotation = remember { Animatable(0f) }
+    val scale = remember { Animatable(0.7f) }
+    val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(trigger) {
+        if (trigger > 0 && addedScore > 0) {
+            visible = true
+            coroutineScope.launch {
+                alpha.snapTo(1f)
+                translationY.snapTo(50f)
+                rotation.snapTo(-15f)
+                scale.snapTo(1.2f)
+
+                launch { alpha.animateTo(0f, animationSpec = tween(800)) }
+                launch { translationY.animateTo(10f, animationSpec = tween(800)) }
+                launch { rotation.animateTo(15f, animationSpec = tween(800)) }
+                launch { scale.animateTo(1f, animationSpec = tween(800)) }
+
+                delay(800)
+                visible = false
+            }
+        }
+    }
+
+    if (visible) {
+        Box(
+            modifier = Modifier
+                .graphicsLayer {
+                    this.alpha = alpha.value
+                    this.translationY = translationY.value
+                    this.rotationZ = rotation.value
+                    this.scaleX = scale.value
+                    this.scaleY = scale.value
+                }
+        ) {
+            Text(
+                text = "+$addedScore",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color(0xFFFFD700)
+            )
         }
     }
 }
@@ -320,7 +411,10 @@ fun BlockPuzzleGameScreen(
 private fun HeaderSection(
     score: Int,
     highScore: Int,
-    onRestartClick: () -> Unit
+    lastAddedScore: Int,
+    scorePopupTrigger: Int,
+    onRestartClick: () -> Unit,
+    onBackToMenuClick: () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -333,8 +427,20 @@ private fun HeaderSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            IconButton(
+                onClick = onBackToMenuClick,
+                modifier = Modifier
+                    .background(Color(0xFF26263A), shape = RoundedCornerShape(12.dp))
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Home,
+                    contentDescription = stringResource(R.string.btn_back_to_menu),
+                    tint = Color.White
+                )
+            }
+
             Text(
-                text = "BLOCK PUZZLE",
+                text = stringResource(R.string.app_name),
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
@@ -347,7 +453,7 @@ private fun HeaderSection(
             ) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
-                    contentDescription = "Nová hra",
+                    contentDescription = stringResource(R.string.btn_restart),
                     tint = Color.White
                 )
             }
@@ -359,13 +465,26 @@ private fun HeaderSection(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
+            Box {
+                ScoreCard(
+                    title = stringResource(R.string.score_label),
+                    value = score.toString(),
+                    color = Color(0xFF4CAF50)
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = 12.dp)
+                ) {
+                    FloatingScorePopup(
+                        addedScore = lastAddedScore,
+                        trigger = scorePopupTrigger
+                    )
+                }
+            }
+
             ScoreCard(
-                title = "SKÓRE",
-                value = score.toString(),
-                color = Color(0xFF4CAF50)
-            )
-            ScoreCard(
-                title = "BEST",
+                title = stringResource(R.string.high_score_label),
                 value = highScore.toString(),
                 color = Color(0xFFFF9800),
                 icon = {
@@ -458,6 +577,7 @@ private fun getClearingLines(
 
 @Composable
 private fun BoardSection(
+    modifier: Modifier = Modifier,
     gameState: GameState,
     hoverRow: Int?,
     hoverCol: Int?,
@@ -468,7 +588,7 @@ private fun BoardSection(
     val selectedPiece = gameState.selectedPieceIndex?.let { gameState.availablePieces.getOrNull(it) }
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .aspectRatio(1f)
             .clip(RoundedCornerShape(20.dp))
@@ -579,6 +699,7 @@ private fun BoardCell(
 
 @Composable
 private fun PieceDockSection(
+    modifier: Modifier = Modifier,
     availablePieces: List<BlockPiece?>,
     selectedIndex: Int?,
     draggingIndex: Int?,
@@ -588,7 +709,7 @@ private fun PieceDockSection(
     onDragEnd: () -> Unit
 ) {
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
             .onGloballyPositioned { coordinates ->
@@ -704,7 +825,7 @@ private fun PiecePreviewCard(
             },
         contentAlignment = Alignment.Center
     ) {
-        PieceShapeView(piece = piece)
+        PieceShapeView(piece = piece, useAdaptiveSize = true)
     }
 }
 
@@ -712,9 +833,21 @@ private fun PiecePreviewCard(
 private fun PieceShapeView(
     piece: BlockPiece,
     cellSize: Dp = 16.dp,
-    cellPadding: Dp = 1.5.dp,
-    cornerRadius: Dp = 3.dp
+    cellPadding: Dp = 1.dp,
+    cornerRadius: Dp = 2.dp,
+    useAdaptiveSize: Boolean = false
 ) {
+    val adaptiveCellSize = if (useAdaptiveSize) {
+        val maxDimension = maxOf(piece.rows, piece.cols)
+        if (maxDimension > 3) {
+            (14f * (3f / maxDimension)).dp.coerceAtLeast(10.dp)
+        } else {
+            cellSize
+        }
+    } else {
+        cellSize
+    }
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -725,7 +858,7 @@ private fun PieceShapeView(
                     val isFilled = piece.shape[r][c]
                     Box(
                         modifier = Modifier
-                            .size(cellSize)
+                            .size(adaptiveCellSize)
                             .padding(cellPadding)
                             .clip(RoundedCornerShape(cornerRadius))
                             .background(
@@ -742,7 +875,8 @@ private fun PieceShapeView(
 private fun GameOverDialog(
     score: Int,
     highScore: Int,
-    onRestart: () -> Unit
+    onRestart: () -> Unit,
+    onBackToMenu: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = {},
@@ -753,7 +887,7 @@ private fun GameOverDialog(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "KONIEC HRY!",
+                    text = stringResource(R.string.game_over_title),
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFFFF5252)
@@ -768,7 +902,7 @@ private fun GameOverDialog(
                     .padding(vertical = 8.dp)
             ) {
                 Text(
-                    text = "Niektorý z blokov v ponuke sa už nedá umiestniť na hraciu plochu.",
+                    text = stringResource(R.string.game_over_message),
                     color = Color.LightGray,
                     fontSize = 14.sp
                 )
@@ -787,7 +921,7 @@ private fun GameOverDialog(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "Dosiahnuté skóre",
+                            text = stringResource(R.string.score_label),
                             color = Color.Gray,
                             fontSize = 12.sp
                         )
@@ -809,7 +943,7 @@ private fun GameOverDialog(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "Najlepšie skóre: $highScore",
+                                text = stringResource(R.string.high_score_label) + ": $highScore",
                                 color = Color.LightGray,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium
@@ -820,18 +954,37 @@ private fun GameOverDialog(
             }
         },
         confirmButton = {
-            Button(
-                onClick = onRestart,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50)),
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-                    text = "HRAŤ ZNOVA",
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    fontSize = 16.sp
-                )
+                Button(
+                    onClick = onRestart,
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50)),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.btn_play_again),
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        fontSize = 16.sp
+                    )
+                }
+
+                Button(
+                    onClick = onBackToMenu,
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF26263A)),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.btn_back_to_menu),
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        fontSize = 16.sp
+                    )
+                }
             }
         }
     )

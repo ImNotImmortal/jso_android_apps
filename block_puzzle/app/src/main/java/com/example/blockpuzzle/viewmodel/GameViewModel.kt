@@ -167,13 +167,23 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         val totalLinesCleared = fullRows.size + fullCols.size
         val addedScore = when (totalLinesCleared) {
             0 -> 0
-            1 -> 100
-            2 -> 300
-            3 -> 600
-            else -> totalLinesCleared * 250
+            1 -> 24
+            2 -> 52
+            3 -> 80
+            else -> totalLinesCleared * 30
         }
         val newScore = currentState.score + addedScore
         val newHighScore = maxOf(newScore, currentState.highScore)
+        val newShakeTrigger = if (totalLinesCleared > 0) {
+            currentState.screenShakeTrigger + 1
+        } else {
+            currentState.screenShakeTrigger
+        }
+        val newScorePopupTrigger = if (addedScore > 0) {
+            currentState.scorePopupTrigger + 1
+        } else {
+            currentState.scorePopupTrigger
+        }
 
         // 5. Aktualizácia zoznamu dostupných kusov
         val newAvailablePieces = currentState.availablePieces.toMutableList()
@@ -204,7 +214,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             selectedPieceIndex = null,
             hoverRow = null,
             hoverCol = null,
-            isGameOver = isGameOver
+            isGameOver = isGameOver,
+            screenShakeTrigger = newShakeTrigger,
+            lastAddedScore = addedScore,
+            scorePopupTrigger = newScorePopupTrigger
         )
 
         _uiState.value = newState
