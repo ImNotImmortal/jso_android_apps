@@ -11,6 +11,7 @@ object SampleData {
             prepTimeMinutes = 35,
             difficulty = "Stredné",
             calories = 650,
+            servings = 4,
             description = "Tradičné slovenské národné jedlo zo zemiakového cesta, poctivej bryndze a chrumkavej slaninky.",
             ingredients = listOf(
                 "700 g zemiakov",
@@ -39,6 +40,7 @@ object SampleData {
             prepTimeMinutes = 120,
             difficulty = "Stredné",
             calories = 580,
+            servings = 6,
             description = "Hustý a voňavý guľáš z hovädzieho a bravčového mäsa so zemiakmi a divokým korením.",
             ingredients = listOf(
                 "500 g hovädzieho mäsa",
@@ -68,6 +70,7 @@ object SampleData {
             prepTimeMinutes = 90,
             difficulty = "Náročné",
             calories = 720,
+            servings = 4,
             description = "Lahodná sviečková na smotane s koreňovou zeleninou, brusnicami a domáca knedľa.",
             ingredients = listOf(
                 "800 g hovädzej sviečkovej alebo stehna",
@@ -96,6 +99,7 @@ object SampleData {
             prepTimeMinutes = 75,
             difficulty = "Stredné",
             calories = 420,
+            servings = 6,
             description = "Poctivá kyslá kapustnica s údeným mäsom, domácou klobáskou a sušenými dubákmi.",
             ingredients = listOf(
                 "500 g kyslej kapusty",
@@ -123,6 +127,7 @@ object SampleData {
             prepTimeMinutes = 30,
             difficulty = "Ľahké",
             calories = 240,
+            servings = 4,
             description = "Jemná a hrejivá polievka z pečenej tekvice Hokkaido s kokosovým mliekom a opraženými semienkami.",
             ingredients = listOf(
                 "1 ks tekvice Hokkaido",
@@ -150,6 +155,7 @@ object SampleData {
             prepTimeMinutes = 40,
             difficulty = "Stredné",
             calories = 520,
+            servings = 2,
             description = "Klasická neapolská pizza s paradajkovým základom, čerstvou mozzarellou a bazalkou.",
             ingredients = listOf(
                 "400 g hladkej múky (typ 00)",
@@ -177,6 +183,7 @@ object SampleData {
             prepTimeMinutes = 20,
             difficulty = "Stredné",
             calories = 610,
+            servings = 4,
             description = "Pravé talianske špagety bez smotany, len s guanciale, žĺtkami a syrom Pecorino Romano.",
             ingredients = listOf(
                 "400 g špagiet",
@@ -203,6 +210,7 @@ object SampleData {
             prepTimeMinutes = 25,
             difficulty = "Ľahké",
             calories = 380,
+            servings = 4,
             description = "Jemné a tenké palacinky plnené obľúbeným džemom, tvarohom alebo lieskovoorieškovým krémom.",
             ingredients = listOf(
                 "500 ml mlieka",
@@ -229,6 +237,7 @@ object SampleData {
             prepTimeMinutes = 30,
             difficulty = "Stredné",
             calories = 490,
+            servings = 6,
             description = "Dezert z piškót namáčaných v silnej káve s amarettom a lahodného krému z Mascarpone.",
             ingredients = listOf(
                 "500 g Mascarpone",
@@ -256,6 +265,7 @@ object SampleData {
             prepTimeMinutes = 25,
             difficulty = "Ľahké",
             calories = 350,
+            servings = 2,
             description = "Chrumkavý rímsky šalát s domácom dresingom, grilovaným kuracím prsom, krutónmi a hoblinami parmezánu.",
             ingredients = listOf(
                 "2 hlávky rímskeho šalátu",

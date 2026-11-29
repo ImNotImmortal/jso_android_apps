@@ -1,7 +1,8 @@
 package com.example.my_recipes.ui.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,16 +16,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,21 +40,24 @@ import coil.compose.AsyncImage
 import com.example.my_recipes.data.Recipe
 import com.example.my_recipes.ui.AppStrings
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun RecipeCard(
     recipe: Recipe,
-    isFavorite: Boolean,
     strings: AppStrings,
     onRecipeClick: (Recipe) -> Unit,
-    onFavoriteToggle: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onRecipeLongClick: ((Recipe) -> Unit)? = null
 ) {
     val translatedDifficulty = strings.translateDifficulty(recipe.difficulty)
 
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { onRecipeClick(recipe) },
+            .combinedClickable(
+                onClick = { onRecipeClick(recipe) },
+                onLongClick = { onRecipeLongClick?.invoke(recipe) }
+            ),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -69,7 +70,7 @@ fun RecipeCard(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Recipe Photo Thumbnail or Emoji Icon Container
+            // Recipe Emoji Icon or Photo Thumbnail Container
             Box(
                 modifier = Modifier
                     .size(64.dp)
@@ -77,7 +78,12 @@ fun RecipeCard(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
-                if (recipe.photoUris.isNotEmpty()) {
+                if (recipe.iconEmoji.isNotBlank()) {
+                    Text(
+                        text = recipe.iconEmoji,
+                        fontSize = 32.sp
+                    )
+                } else if (recipe.photoUris.isNotEmpty()) {
                     AsyncImage(
                         model = recipe.photoUris.first(),
                         contentDescription = recipe.title,
@@ -86,7 +92,7 @@ fun RecipeCard(
                     )
                 } else {
                     Text(
-                        text = recipe.iconEmoji,
+                        text = "🍳",
                         fontSize = 32.sp
                     )
                 }
@@ -177,59 +183,85 @@ fun RecipeCard(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Meta Info (Prep time & Calories)
+                // Meta Info (Prep time, Servings & Calories) on a single compact horizontal line
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f, fill = false)
+                    ) {
                         Icon(
                             imageVector = Icons.Default.Timer,
                             contentDescription = null,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(13.dp),
                             tint = MaterialTheme.colorScheme.primary
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(3.dp))
                         Text(
                             text = "${recipe.prepTimeMinutes} min",
-                            fontSize = 12.sp,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
 
                     Text(
                         text = "•",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                     )
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f, fill = false)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Group,
+                            contentDescription = null,
+                            modifier = Modifier.size(13.dp),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(
+                            text = "${recipe.servings} ${strings.servingsUnit}",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
 
                     Text(
-                        text = "🔥 ${recipe.calories} kcal",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = "•",
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                     )
-                }
-            }
 
-            // Favorite Heart Button
-            IconButton(
-                onClick = { onFavoriteToggle(recipe.id) },
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (isFavorite) MaterialTheme.colorScheme.errorContainer
-                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    )
-            ) {
-                Icon(
-                    imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = "Obľúbené",
-                    tint = if (isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
-                )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f, fill = false)
+                    ) {
+                        Text(
+                            text = "🔥",
+                            fontSize = 11.sp
+                        )
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(
+                            text = "${recipe.calories} kcal",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
             }
         }
     }

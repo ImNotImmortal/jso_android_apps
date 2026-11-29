@@ -21,6 +21,7 @@ object RecipeStorage {
                     put("prepTimeMinutes", recipe.prepTimeMinutes)
                     put("difficulty", recipe.difficulty)
                     put("calories", recipe.calories)
+                    put("servings", recipe.servings)
                     put("description", recipe.description)
                     put("ingredients", JSONArray(recipe.ingredients))
                     put("instructions", JSONArray(recipe.instructions))
@@ -91,6 +92,7 @@ object RecipeStorage {
                         prepTimeMinutes = obj.optInt("prepTimeMinutes", 30),
                         difficulty = obj.optString("difficulty", "Stredné"),
                         calories = obj.optInt("calories", 400),
+                        servings = obj.optInt("servings", 4),
                         description = obj.optString("description", ""),
                         ingredients = ingredientsList,
                         instructions = instructionsList,

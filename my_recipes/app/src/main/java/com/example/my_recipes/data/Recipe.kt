@@ -7,6 +7,7 @@ data class Recipe(
     val prepTimeMinutes: Int,
     val difficulty: String, // "Ľahké", "Stredné", "Náročné"
     val calories: Int,
+    val servings: Int = 4,
     val description: String,
     val ingredients: List<String>,
     val instructions: List<String>,

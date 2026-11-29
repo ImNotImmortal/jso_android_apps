@@ -190,12 +190,12 @@ class AppStrings(val langCode: String) {
     // Recipe Form Strings
     val newRecipeHeader: String get() = when (actualLang) { "cs" -> "Nový recept 📝"; "en" -> "New recipe 📝"; else -> "Nový recept 📝" }
     val editRecipeHeader: String get() = when (actualLang) { "cs" -> "Upravit recept ✏️"; "en" -> "Edit recipe ✏️"; else -> "Upraviť recept ✏️" }
-    val loadJsonButtonText: String get() = when (actualLang) { "cs" -> "Načíst json recept"; "en" -> "Load json recipe"; else -> "Načítať json recept" }
+    val loadJsonButtonText: String get() = when (actualLang) { "cs" -> "Načíst JSON"; "en" -> "Load JSON"; else -> "Načítať JSON" }
     val recipeTitleLabel: String get() = when (actualLang) { "cs" -> "Název receptu"; "en" -> "Recipe title"; else -> "Názov receptu" }
     val recipeIconLabel: String get() = when (actualLang) { "cs" -> "Ikona receptu"; "en" -> "Recipe icon"; else -> "Ikona receptu" }
     val tagsButtonText: (String) -> String get() = { tags -> when (actualLang) { "cs" -> "🏷️ Tagy: $tags"; "en" -> "🏷️ Tags: $tags"; else -> "🏷️ Tagy: $tags" } }
     val prepTimeLabel: String get() = when (actualLang) { "cs" -> "Čas (min)"; "en" -> "Time (min)"; else -> "Čas (min)" }
-    val caloriesLabel: String get() = when (actualLang) { "cs" -> "Kalorie (kcal)"; "en" -> "Calories (kcal)"; else -> "Kalórie (kcal)" }
+    val caloriesLabel: String get() = when (actualLang) { "cs" -> "Kalorie / porce (kcal)"; "en" -> "Calories / serving (kcal)"; else -> "Kalórie / porcia (kcal)" }
     val difficultyHeader: String get() = when (actualLang) { "cs" -> "Náročnost"; "en" -> "Difficulty"; else -> "Náročnosť" }
     val descriptionLabel: String get() = when (actualLang) { "cs" -> "Krátký popis"; "en" -> "Short description"; else -> "Krátky popis" }
     val ingredientsLabel: String get() = when (actualLang) { "cs" -> "Ingredience (každá na novém řádku)"; "en" -> "Ingredients (each on a new line)"; else -> "Ingrediencie (každá na novom riadku)" }
@@ -215,4 +215,131 @@ class AppStrings(val langCode: String) {
     val customTagLabel: String get() = when (actualLang) { "cs" -> "Vlastní tag"; "en" -> "Custom tag"; else -> "Vlastný tag" }
     val currentTagsHeader: String get() = when (actualLang) { "cs" -> "Aktuálně zvolené tagy:"; "en" -> "Currently selected tags:"; else -> "Aktuálne zvolené tagy:" }
     val saveTagsAction: String get() = when (actualLang) { "cs" -> "Uložit tagy"; "en" -> "Save tags"; else -> "Uložiť tagy" }
+    val customEmojiLabel: String get() = when (actualLang) { "cs" -> "Vlastní emotikon (ikona)"; "en" -> "Custom emoji (icon)"; else -> "Vlastný emotikon (ikona)" }
+
+    // Delete Dialog Strings
+    val deleteRecipeTitle: String
+        get() = when (actualLang) { "cs" -> "Odstranit recept 🗑️"; "en" -> "Delete recipe 🗑️"; else -> "Odstrániť recept 🗑️" }
+
+    val deleteRecipeConfirm: (String) -> String
+        get() = { title ->
+            when (actualLang) {
+                "cs" -> "Opravdu chcete odstranit recept \"$title\"? Tato akce nelze vrátit zpět."
+                "en" -> "Are you sure you want to delete the recipe \"$title\"? This action cannot be undone."
+                else -> "Naozaj chcete odstrániť recept \"$title\"? Túto akciu nie je možné vrátiť späť."
+            }
+        }
+
+    val delete: String
+        get() = when (actualLang) { "cs" -> "Odstranit"; "en" -> "Delete"; else -> "Odstrániť" }
+
+    // Recipe Prompt Strings
+    val recipePromptButtonText: String get() = "AI prompt"
+    val promptModalTitle: String get() = when (actualLang) { "cs" -> "Prompt pro AI 🤖"; "en" -> "AI Recipe Prompt 🤖"; else -> "Prompt pre AI 🤖" }
+    val promptModalSubtitle: String get() = when (actualLang) {
+        "cs" -> "Zkopíruj tento prompt a vlož jej do libovolného AI chatu (ChatGPT, Claude, Gemini). AI ti vygeneruje recept ve formátu JSON pro tlačítko 'Načíst json recept'."
+        "en" -> "Copy this prompt and paste it into any AI chat (ChatGPT, Claude, Gemini). AI will generate a recipe in JSON format for the 'Load json recipe' button."
+        else -> "Skopíruj tento prompt a vlož ho do ľubovoľného AI chatu (ChatGPT, Claude, Gemini). AI ti vygeneruje recept vo formáte JSON pre tlačidlo 'Načítať json recept'."
+    }
+    val copyPromptButton: String get() = when (actualLang) { "cs" -> "Kopírovat prompt"; "en" -> "Copy prompt"; else -> "Kopírovať prompt" }
+    val promptCopiedToast: String get() = when (actualLang) { "cs" -> "Prompt zkopírován! 📋"; "en" -> "Prompt copied! 📋"; else -> "Prompt skopírovaný! 📋" }
+    val thumbnailSetToast: String get() = when (actualLang) { "cs" -> "Fotka byla nastavena jako náhled receptu 🖼️"; "en" -> "Photo set as recipe thumbnail 🖼️"; else -> "Fotka bola nastavená ako náhľad receptu 🖼️" }
+
+    val servingsLabel: String get() = when (actualLang) { "cs" -> "Počet porcí"; "en" -> "Servings"; else -> "Počet porcií" }
+    val servingsUnit: String get() = when (actualLang) { "cs" -> "porcí"; "en" -> "servings"; else -> "porcií" }
+    val servingUnit: String get() = when (actualLang) { "cs" -> "porce"; "en" -> "serving"; else -> "porcia" }
+
+    val universalRecipePrompt: String
+        get() = when (actualLang) {
+            "cs" -> """Vygeneruj mi recept ve formátu JSON, který přesně odpovídá následující struktuře, abych ho mohl importovat do aplikace Recepty. Odpověz POUZE v Markdown bloku kódu (```json ... ```) s čistým JSON objektem, aby ho bylo možné v chatu zkopírovat jedním kliknutím.
+Odhadni počet porcí (servings) a vypočítej kalorie na 1 porci (calories v kcal na porci).
+
+Požadovaná JSON struktura:
+{
+  "title": "Název receptu",
+  "iconEmoji": "🍲",
+  "description": "Krátký chutný popis receptu",
+  "prepTimeMinutes": 30,
+  "servings": 4,
+  "calories": 450,
+  "difficulty": "Střední",
+  "categories": ["Hlavní jídla", "Tradiční"],
+  "ingredients": [
+    "500g suroviny 1",
+    "2ks suroviny 2",
+    "1 ČL sůl"
+  ],
+  "instructions": [
+    "1. Krok přípravy...",
+    "2. Krok přípravy...",
+    "3. Krok přípravy..."
+  ]
+}
+
+Platné možnosti pro "difficulty": "Lehké", "Střední", "Náročné"
+Platné možnosti pro "categories": "Tradiční", "Polévky", "Hlavní jídla", "Dezerty", "Saláty", "Rychlé", "Italské"
+
+Můj recept / suroviny: 
+""".trimIndent()
+            "en" -> """Generate a recipe in JSON format that strictly matches the following structure so I can import it into my Recipes app. Respond ONLY inside a Markdown code block (```json ... ```) with a clean JSON object so it can be copied in the chat with a single click.
+Estimate the number of servings (servings) and calculate calories per serving (calories in kcal per serving).
+
+Required JSON structure:
+{
+  "title": "Recipe Title",
+  "iconEmoji": "🍲",
+  "description": "Short delicious description",
+  "prepTimeMinutes": 30,
+  "servings": 4,
+  "calories": 450,
+  "difficulty": "Medium",
+  "categories": ["Main Dishes", "Traditional"],
+  "ingredients": [
+    "500g ingredient 1",
+    "2 pcs ingredient 2",
+    "1 tsp salt"
+  ],
+  "instructions": [
+    "1. Preparation step 1...",
+    "2. Preparation step 2...",
+    "3. Preparation step 3..."
+  ]
+}
+
+Valid options for "difficulty": "Easy", "Medium", "Hard"
+Valid options for "categories": "Traditional", "Soups", "Main Dishes", "Desserts", "Salads", "Quick", "Italian"
+
+My recipe request / ingredients: 
+""".trimIndent()
+            else -> """Vygeneruj mi recept vo formáte JSON, ktorý presne zodpovedá nasledujúcej štruktúre, aby som ho mohol importovať do aplikácie Recepty. Odpovedaj IBA v Markdown bloku kódu (```json ... ```) s čistým JSON objektom, aby sa dal v chate skopírovať jedným kliknutím.
+Odhadni počet porcií (servings) a vypočítaj kalórie na 1 porciu (calories v kcal na porciu).
+
+Požadovaná JSON štruktúra:
+{
+  "title": "Názov receptu",
+  "iconEmoji": "🍲",
+  "description": "Krátky chutný popis receptu",
+  "prepTimeMinutes": 30,
+  "servings": 4,
+  "calories": 450,
+  "difficulty": "Stredné",
+  "categories": ["Hlavné jedlá", "Tradičné"],
+  "ingredients": [
+    "500g surovina 1",
+    "2ks surovina 2",
+    "1 ČL soľ"
+  ],
+  "instructions": [
+    "1. Krok prípravy...",
+    "2. Krok prípravy...",
+    "3. Krok prípravy..."
+  ]
+}
+
+Platné možnosti pre "difficulty": "Ľahké", "Stredné", "Náročné"
+Platné možnosti pre "categories": "Tradičné", "Polievky", "Hlavné jedlá", "Dezerty", "Šaláty", "Rýchle", "Talianske"
+
+Môj recept / suroviny: 
+""".trimIndent()
+        }
 }

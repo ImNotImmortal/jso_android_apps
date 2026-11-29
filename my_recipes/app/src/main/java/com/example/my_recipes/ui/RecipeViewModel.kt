@@ -50,6 +50,9 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     private val _recipeToEdit = MutableStateFlow<Recipe?>(null)
     val recipeToEdit: StateFlow<Recipe?> = _recipeToEdit.asStateFlow()
 
+    private val _recipeToDelete = MutableStateFlow<Recipe?>(null)
+    val recipeToDelete: StateFlow<Recipe?> = _recipeToDelete.asStateFlow()
+
     private val _favoriteIds = MutableStateFlow<Set<String>>(emptySet())
     val favoriteIds: StateFlow<Set<String>> = _favoriteIds.asStateFlow()
 
@@ -81,6 +84,7 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
 
     fun onSuggestionSelected(suggestion: String) {
         _searchQuery.value = suggestion
+        _suggestions.value = emptyList()
         updateFilteredList()
     }
 
@@ -105,6 +109,27 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     fun openEditRecipeDialog(recipe: Recipe) {
         _recipeToEdit.value = recipe
         _isFormOpen.value = true
+    }
+
+    fun openDeleteRecipeDialog(recipe: Recipe) {
+        _recipeToDelete.value = recipe
+    }
+
+    fun dismissDeleteRecipeDialog() {
+        _recipeToDelete.value = null
+    }
+
+    fun deleteRecipe(recipe: Recipe) {
+        val currentList = _allRecipes.value.toMutableList()
+        currentList.removeAll { it.id == recipe.id }
+        _allRecipes.value = currentList
+        persistRecipes()
+
+        if (_selectedRecipe.value?.id == recipe.id) {
+            _selectedRecipe.value = null
+        }
+        _recipeToDelete.value = null
+        updateFilteredList()
     }
 
     fun dismissRecipeFormDialog() {

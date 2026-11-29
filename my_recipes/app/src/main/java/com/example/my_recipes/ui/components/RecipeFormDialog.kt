@@ -4,10 +4,15 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +38,7 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Label
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -48,6 +54,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,10 +62,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -76,6 +86,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun RecipeFormDialog(
     recipeToEdit: Recipe?,
@@ -99,8 +110,20 @@ fun RecipeFormDialog(
     var iconEmoji by remember { mutableStateOf(recipeToEdit?.iconEmoji ?: "🍳") }
     var photoUris by remember { mutableStateOf(recipeToEdit?.photoUris ?: emptyList()) }
 
+    val popularEmojis = listOf("🍳", "🍕", "🥩", "🥗", "🍲", "🥞", "🍰", "🥣", "🍔", "🥖")
+    var customEmojis by remember {
+        mutableStateOf(
+            if (recipeToEdit != null && recipeToEdit.iconEmoji.isNotBlank() && !popularEmojis.contains(recipeToEdit.iconEmoji)) {
+                listOf(recipeToEdit.iconEmoji)
+            } else {
+                emptyList()
+            }
+        )
+    }
+
     var showJsonModal by remember { mutableStateOf(false) }
     var showTagModal by remember { mutableStateOf(false) }
+    var showCustomEmojiDialog by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val galleryLauncher = rememberLauncherForActivityResult(
@@ -116,7 +139,6 @@ fun RecipeFormDialog(
         }
     }
 
-    val popularEmojis = listOf("🍳", "🍕", "🥩", "🥗", "🍲", "🥞", "🍰", "🥣", "🍔", "🥖")
     val availableDifficulties = listOf("Ľahké", "Stredné", "Náročné")
 
     Dialog(
@@ -210,9 +232,28 @@ fun RecipeFormDialog(
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
                 ) {
-                    popularEmojis.take(6).forEach { emoji ->
+                    // Plus button for custom emoji from device
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                            .clickable { showCustomEmojiDialog = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Vlastný emotikon",
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    customEmojis.forEach { emoji ->
                         val isSelected = iconEmoji == emoji
                         Box(
                             modifier = Modifier
@@ -222,7 +263,28 @@ fun RecipeFormDialog(
                                     if (isSelected) MaterialTheme.colorScheme.primaryContainer
                                     else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                                 )
-                                .clickable { iconEmoji = emoji },
+                                .clickable {
+                                    iconEmoji = if (isSelected) "" else emoji
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(text = emoji, fontSize = 20.sp)
+                        }
+                    }
+
+                    popularEmojis.forEach { emoji ->
+                        val isSelected = iconEmoji == emoji
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                )
+                                .clickable {
+                                    iconEmoji = if (isSelected) "" else emoji
+                                },
                             contentAlignment = Alignment.Center
                         ) {
                             Text(text = emoji, fontSize = 20.sp)
@@ -269,10 +331,27 @@ fun RecipeFormDialog(
                     }
 
                     photoUris.forEachIndexed { index, uriStr ->
+                        val isThumbnail = index == 0 && iconEmoji.isBlank()
                         Box(
                             modifier = Modifier
                                 .size(80.dp)
                                 .clip(RoundedCornerShape(14.dp))
+                                .combinedClickable(
+                                    onClick = {},
+                                    onLongClick = {
+                                        val mutableUris = photoUris.toMutableList()
+                                        mutableUris.removeAt(index)
+                                        mutableUris.add(0, uriStr)
+                                        photoUris = mutableUris
+                                        iconEmoji = ""
+                                        Toast.makeText(context, strings.thumbnailSetToast, Toast.LENGTH_SHORT).show()
+                                    }
+                                )
+                                .border(
+                                    width = if (isThumbnail) 3.dp else 0.dp,
+                                    color = if (isThumbnail) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                    shape = RoundedCornerShape(14.dp)
+                                )
                         ) {
                             AsyncImage(
                                 model = uriStr,
@@ -509,6 +588,61 @@ fun RecipeFormDialog(
 
                 showJsonModal = false
             }
+        )
+    }
+
+    // Dialog for Custom Emoji Input
+    if (showCustomEmojiDialog) {
+        var customInput by remember { mutableStateOf("") }
+        val focusRequester = remember { FocusRequester() }
+        val keyboardController = LocalSoftwareKeyboardController.current
+
+        LaunchedEffect(Unit) {
+            focusRequester.requestFocus()
+            keyboardController?.show()
+        }
+
+        AlertDialog(
+            onDismissRequest = { showCustomEmojiDialog = false },
+            title = { Text(strings.customEmojiLabel) },
+            text = {
+                OutlinedTextField(
+                    value = customInput,
+                    onValueChange = { if (it.length <= 4) customInput = it },
+                    label = { Text(strings.customEmojiLabel) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester)
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val cleanInput = customInput.trim()
+                        if (cleanInput.isNotBlank()) {
+                            iconEmoji = cleanInput
+                            if (!popularEmojis.contains(cleanInput) && !customEmojis.contains(cleanInput)) {
+                                customEmojis = customEmojis + cleanInput
+                            }
+                        }
+                        showCustomEmojiDialog = false
+                    },
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(strings.done)
+                }
+            },
+            dismissButton = {
+                OutlinedButton(
+                    onClick = { showCustomEmojiDialog = false },
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(strings.cancel)
+                }
+            },
+            shape = RoundedCornerShape(24.dp)
         )
     }
 }

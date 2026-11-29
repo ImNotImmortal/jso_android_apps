@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -96,7 +97,18 @@ fun RecipeDetailSheet(
                         .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = recipe.iconEmoji, fontSize = 40.sp)
+                    if (recipe.iconEmoji.isNotBlank()) {
+                        Text(text = recipe.iconEmoji, fontSize = 40.sp)
+                    } else if (recipe.photoUris.isNotEmpty()) {
+                        AsyncImage(
+                            model = recipe.photoUris.first(),
+                            contentDescription = recipe.title,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Text(text = "🍳", fontSize = 40.sp)
+                    }
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -208,7 +220,7 @@ fun RecipeDetailSheet(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Prep Time & Calories Row (Below tags)
+            // Prep Time, Servings & Calories Row (Below tags)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -229,8 +241,24 @@ fun RecipeDetailSheet(
                     )
                 }
 
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Group,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "${recipe.servings} ${strings.servingsUnit}",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
                 Text(
-                    text = "🔥 ${recipe.calories} kcal",
+                    text = "🔥 ${recipe.calories} kcal / ${strings.servingUnit}",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.my_recipes.data.SampleData
 import com.example.my_recipes.ui.components.AiChefDialog
+import com.example.my_recipes.ui.components.DeleteRecipeDialog
 import com.example.my_recipes.ui.components.RecipeCard
 import com.example.my_recipes.ui.components.RecipeDetailSheet
 import com.example.my_recipes.ui.components.RecipeFormDialog
@@ -68,6 +69,7 @@ fun RecipeScreen(
     val language by viewModel.language.collectAsState()
     val themeMode by viewModel.themeMode.collectAsState()
     val recipeToEdit by viewModel.recipeToEdit.collectAsState()
+    val recipeToDelete by viewModel.recipeToDelete.collectAsState()
 
     val strings = remember(language) { AppStrings(language) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -232,10 +234,9 @@ fun RecipeScreen(
                     items(recipes, key = { it.id }) { recipe ->
                         RecipeCard(
                             recipe = recipe,
-                            isFavorite = favoriteIds.contains(recipe.id),
                             strings = strings,
                             onRecipeClick = viewModel::onRecipeClick,
-                            onFavoriteToggle = viewModel::toggleFavorite
+                            onRecipeLongClick = viewModel::openDeleteRecipeDialog
                         )
                     }
                 }
@@ -285,6 +286,16 @@ fun RecipeScreen(
                 onLanguageSelected = viewModel::setLanguage,
                 onThemeModeSelected = viewModel::setThemeMode,
                 onDismiss = viewModel::dismissSettingsDialog
+            )
+        }
+
+        // Confirmation Modal Dialog for Deleting a Recipe
+        recipeToDelete?.let { recipe ->
+            DeleteRecipeDialog(
+                recipe = recipe,
+                strings = strings,
+                onDismiss = viewModel::dismissDeleteRecipeDialog,
+                onConfirmDelete = viewModel::deleteRecipe
             )
         }
     }
