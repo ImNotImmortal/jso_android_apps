@@ -2,8 +2,13 @@
 
 ## [1.2.0-dev] - Vývojová verzia (In Development)
 
-### V príprave / Planned Changes
-- Nové funkcie a vylepšenia pre verziu 1.2.0.
+### Pridané vlastnosti a Funkcionalita
+- **Combo Násobič Skóre s 5-sekundovým Odpočtom (`ComboTimerBadge`)**:
+  - Pri každom vyčistení riadku alebo stĺpca sa aktivuje alebo zvýši násobič skóre (`2x`, `3x`, `4x`...).
+  - Všetky pripočítané body za vyčistenie sú násobené aktuálnym násobičom.
+  - Pod kartami skóre sa zobrazí elegantný 5-sekundový odpočet s kruhovým indikátorom (`CircularProgressIndicator`), ktorý zobrazuje zostávajúci čas v sekundách a aktuálny násobič.
+  - Každé ďalšie vyčistenie línie v priebehu 5 sekúnd zvýši násobič a obnoví časovač znova na plných 5,0 sekúnd.
+  - Ak časovač vyprší bez vyčistenia línie, násobič sa zresetuje na `1x` a odpočet sa skryje.
 
 ## [1.1.0-dev] - Vydaná verzia (Released) - 2025-02-23
 

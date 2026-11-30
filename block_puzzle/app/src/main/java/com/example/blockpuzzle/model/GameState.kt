@@ -19,7 +19,10 @@ data class GameState(
     val hoverCol: Int? = null,
     val screenShakeTrigger: Int = 0,
     val lastAddedScore: Int = 0,
-    val scorePopupTrigger: Int = 0
+    val scorePopupTrigger: Int = 0,
+    val comboMultiplier: Int = 1,
+    val comboTimeRemainingMs: Long = 0L,
+    val isComboActive: Boolean = false
 ) {
     val hasSavedGame: Boolean
         get() = !isGameOver && (score > 0 || board.any { row -> row.any { cell -> cell != null } })

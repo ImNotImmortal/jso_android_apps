@@ -31,20 +31,20 @@ Aplikácia dodržiava oficiálne odporúčané architektonické vzory pre vývoj
 ┌────────────────────────────────────────────────────────┐
 │                 Dátová vrstva (Model)                  │
 │       GameState / BlockPiece / GameStorage (Prefs)     │
-└───────────────────────────┴────────────────────────────┘
+└────────────────────────────────────────────────────────┘
 ```
 
 ### Kľúčové vrstvy:
 1. **UI Vrstva (`com.example.blockpuzzle.ui`)**:
    - Plne deklaratívne rozhranie napísané v Jetpack Compose.
-   - `MainMenuScreen`: Hlavné menu hry s voľbami pokračovania v hre a novej hry.
-   - `BlockPuzzleGameScreen`: Hlavná obrazovka hry s mriežkou 8x8, dokom a gestami.
+   - `MainMenuScreen`: Hlavné menu hry s voľbami pokračovania v hre („Continue“ vpravo), novej hry („New Game“ vľavo), zobrazením najvyššieho skóre a tlačidlom Ukončiť / Exit (červené vyplnené tlačidlo `finish()`) umiestneným úplne dole.
+   - `BlockPuzzleGameScreen`: Hlavná obrazovka hry s mriežkou 8x8, dokom, gestami, tlačidlom Domov pre návrat do menu a reštart.
    - Reaktívne reaguje na zmeny v `GameState`.
    - Obsahuje pokročilú gestovú logiku pre okamžité uchopenie a ťahanie dielcov na hraciu plochu.
 
 2. **ViewModel Vrstva (`com.example.blockpuzzle.viewmodel`)**:
    - `GameViewModel`: Držiteľ stavu a výpočtovej logiky.
-   - Zabezpečuje overovanie platnosti ťahov (`canPlacePiece`), čistenie línií (`checkAndClearLines`), pripočítavanie skóre a detekciu konca hry (`checkGameOver`).
+   - Zabezpečuje overovanie platnosti ťahov (`canPlacePiece`), čistenie línií (`checkAndClearLines`), pripočítavanie skóre (základ **24 bodov** za riadok/stĺpec), správu 5-sekundového combo časovača a detekciu konca hry (`checkGameOver`).
 
 3. **Model & Perzistencia (`com.example.blockpuzzle.model` & `storage`)**:
    - Neutečiteľné dátové triedy `GameState` a `BlockPiece`.
@@ -52,25 +52,21 @@ Aplikácia dodržiava oficiálne odporúčané architektonické vzory pre vývoj
 
 ---
 
-## 3. Hlavné Menu a Lokalizácia (v1.1.0-dev)
+## 3. Hlavné Menu a Lokalizácia (v1.2.0-dev)
 
 ### 3.1 Hlavné Menu (`MainMenuScreen`)
 Pri spustení aplikácie sa hráčovi zobrazí hlavné menu s nasledujúcimi možnosťami:
-- **Pokračovať v hre (`btn_continue`)**:
-  - Dynamické tlačidlo, ktoré sa zobrazuje iba vtedy, ak existuje rozočítaná nezatvorená hra (`hasSavedGame == true`).
-  - Umožňuje hráči plynule nadviazať na rozohranú hru so zachovaným skóre a rozložením blokov.
-- **Nová hra (`btn_new_game`)**:
-  - Reštartuje hernú plochu, vygeneruje nové bloky a vynuluje aktuálne skóre.
+- **Nová hra (`btn_new_game`)** (vľavo) a **Pokračovať (`btn_continue`)** (vpravo):
+  - Tlačidlo „Pokračovať“ sa zobrazuje podmienene iba vtedy, ak existuje rozočítaná nezatvorená hra (`hasSavedGame == true`).
 - **Zobrazenie najvyššieho skóre (`highScore`)**:
-  - Karta s ikonou trofeje zobrazujúca aktuálne historické maximum.
+  - Karta s ikonou trofeje zobrazující aktuálne historické maximum hneď nad tlačidlami.
+- **Ukončiť / Exit (`btn_exit`)**:
+  - Červené vyplnené tlačidlo umiestnené úplne dole pre zatvorenie aplikácie.
 - **Navigácia z hry**:
-  - V hlavičke hry aj v dialógu Koniec Hry sa nachádza tlačidlo pre návrat do hlavného menu.
+  - V hlavičke hry (tlačidlo Domov) aj v dialógu Koniec Hry sa nachádza možnosť pre návrat do hlavného menu.
 
 ### 3.2 Lokalizácia (System Locale)
-- Všetky texty rozhrania sú vyčlenené do systémových zdrojov Androidu:
-  - Default / English: `res/values/strings.xml`
-  - Slovak: `res/values-sk/strings.xml`
-- Aplikácia automaticky vyberá jazykovú verziu podľa aktuálnych systémových nastavení zariadenia.
+- Všetky texty rozhrania (vrátane menu, tlačidiel, skóre a Game Over správ) sú vyčlenené do systémových zdrojov Androidu (`res/values/strings.xml` pre angličtinu a `res/values-sk/strings.xml` pre slovenčinu), pričom sa aplikácia automaticky prispôsobuje jazyku zariadenia.
 
 ---
 
@@ -84,17 +80,14 @@ Reprezentuje kompletný snímok herného stavu v ľubovoľnom čase:
 - `highScore`: Najvyššie dosiahnuté skóre.
 - `isGameOver`: Príznak označujúci koniec hry.
 - `hasSavedGame`: Vypočítaná vlastnosť preverujúca, či existuje aktívna rozohraná hra.
-- `selectedPieceIndex`: Index vybraného bloku z doku (0, 1 alebo 2).
-- `hoverRow` / `hoverCol`: Riadok a stĺpec hracej plochy, nad ktorým sa momentálne nachádza ťahaný dielik pre účely náhľadu.
+- `screenShakeTrigger`: Čítač pre spustenie outrasu hracej plochy a doku.
+- `lastAddedScore` / `scorePopupTrigger`: Údaje pre animáciu plávajúceho skóre.
+- `comboMultiplier`, `comboTimeRemainingMs`, `isComboActive`: Stav combo násobiča a 5-sekundového odpočtu.
 
 ### 4.2 `BlockPiece`
 Predstavuje konkrétny blok s vlastnou maticou tvaru a farbou:
 - `shape`: Dvojrozmerné pole `List<List<Boolean>>` vyjadrujúce tvar bloku.
 - `color`: `Color` priradená blokom z vopred definovanej farebnej palety (8 žiarivých odtieňov).
-- Generátor tvarov obsahuje širokú škálu tvarov:
-  - Jednotlivé kocky (1x1), línie (1x2 až 1x5, 2x1 až 5x1).
-  - Štvorce (2x2, 3x3).
-  - Tvary L, J, T, Z, S a rohy rôznych veľkostí.
 
 ---
 
@@ -106,85 +99,50 @@ Algoritmus overuje:
 2. Či políčka mriežky, ktoré má dielik obsadiť, nie sú už zaplnené iným blokom (`board[r][c] != null`).
 
 ### 5.2 Čistenie línií a skórovanie (`checkAndClearLines`)
-- Po úspešnom umiestnení dielika na hraciu plochu sa skontrolujú všetky riadky a stĺpce.
-- Ak je riadok alebo stĺpec kompletne zaplnený (ani jedno políčko nie je `null`), línia sa vyčistí.
-- **Skórovanie**:
-  - Za umiestnenie bloku sa pripočíta počet políčok tvoriacich blok.
-  - Za každý vyčistený riadok alebo stĺpec sa pripočíta bonus **100 bodov**.
-  - Pri vyčistení viacerých línií naraz sa uplatňuje násobiaci bonus za combo.
-
-### 5.3 Detekcia konca hry (`checkGameOver`)
-Po každom ťahu a vyčistení línií ViewModel preverí, či aspoň jeden zo zostávajúcich dostupných blokov v doku možno umiestniť kdekoľvek na hraciu plochu. Ak nie je možné umiestniť žiadny dielik, nastáva `isGameOver = true`.
+- **Základné skóre**: Za každý vyčistený riadok alebo stĺpec je základ **24 bodov** (s proporcionálnym násobkom pri viacerých líniách naraz: 2 línie = 52b, 3 línie = 80b).
+- **Combo Násobič (`ComboTimerBadge`)**:
+  - Pri vyčistení línií sa aktivuje násobič (`2x`, `3x`...) a spustí sa 5-sekundový kruhový odpočet umiestnený kompaktne v pravom hornom rohu karty skóre.
+  - Každé ďalšie vyčistenie v priebehu 5 sekúnd zvýši násobič a resetuje časovač na plných 5.0 sekúnd.
 
 ---
 
 ## 6. UI Architektúra a Interaktívne Gestá (Drag and Drop UX)
 
-Interakcia s dielikmi prešla precíznym vývojom a poskytuje bezkonkurenčný zážitok z hrania (UX):
-
-```
-┌──────────────────────────────────────────────────────────┐
-│                 Interakčný cyklus dielika                │
-├──────────────────────────────────────────────────────────┤
-│ 1. Touch-down (Dotyk):                                   │
-│    `awaitFirstDown()` okamžite vyberie a zdvihne dielik. │
-│ 2. Zobrazenie na Baseline:                               │
-│    Dielik okamžite vyskočí na spodný okraj plochy.       │
-│ 3. Smerové sledovanie (Directional Tracking):            │
-│    - Pri ťahu NAHOR sa sleduje horná hrana (`renderY`).   │
-│    - Pri ťahu NADOL sa sleduje spodná hrana.             │
-│    - Aplikuje sa presný offset `+ 1.5f * cellSizePx`.    │
-│ 4. Pustenie (Release):                                   │
-│    - Nad hraciou plochou -> Umiestnenie a skóre.          │
-│    - Mimo plochy -> Návrat do doku.                      │
-└──────────────────────────────────────────────────────────┘
-```
-
-### Kľúčové vlastnosti gestového systému:
-1. **Okamžitá reakcia na dotyk (`awaitFirstDown`)**:
-   - Namiesto čakacieho prahu (touch slop) pri ťahaní reaguje `PiecePreviewCard` ihneď na dotyk prsta, čo eliminuje akékoľvek kašlanie alebo meškanie.
-
-2. **Neviditeľná baseline línia (`baselineY`)**:
-   - Vybraný dielik sa okamžite po dotyku objaví zarovnaný priamo na spodnom okraji hracej plochy (`bounds.bottom`), čo drží objekt a náhľad mriežky veľmi blízko seba.
-
-3. **Smerovo citlivé sledovanie hrán s offsetom**:
-   - Vertikálne sledovanie rozlišuje smer pohybu prsta.
-   - Pri pohybe nahor sa vyhodnocuje pozícia od **hornej hrany** dielika s pridaným offsetom `+ 1.5f * cellSizePx`, čo zabezpečuje dokonalý vizuálny zákryt náhľadu pod ťahaným objektom bez vertikálneho posunu.
-
-4. **Vizuálny náhľad na doske (Ghost Preview)**:
-   - Mriežka hracej plochy dynamicky zvýrazňuje políčka farbou dielika, ak je pozícia platná.
-   - Ak je na danej pozícii umiestnenie neplatné, políčka sa nezvýrazňujú (alebo sa zobrazujú červeno).
+1. **Okamžitá reakcia na dotyk (`awaitFirstDown`)**: Uchopenie dielika bez čakania na posun.
+2. **Neviditeľná baseline línia (`baselineY`)**: Umiestnená na spodnom okraji hracej plochy (`bounds.bottom`), odkiaľ ťahaný dielik štartuje.
+3. **Smerovo citlivé sledovanie hrán s offsetom**: Sleduje hornú/dolnú hranu s presným offsetom `+ 1.5f * cellSizePx`.
+4. **Adaptívna veľkosť v doku (`useAdaptiveSize = true`)**: Väčšie bloky (5x1) sa automaticky zmenšujú v ponuke doku, ale pri ťahaní a na doske majú plnú veľkosť.
 
 ---
 
-## 7. Trvalé ukladanie dát (Persistence)
+## 7. Vizuálne Efekty a Špeciálne Animácie
 
-Trieda `GameStorage` zabezpečuje zachovanie progresu aj pri zatvorení aplikácie alebo reštarte zariadenia:
-- **Technológia**: `Android SharedPreferences`.
-- **Ukladané entity**:
-  - `highScore` (Int)
-  - `score` (Int)
-  - `isGameOver` (Boolean)
-  - `board_matrix` (String): Serializovaná matica 8x8 reprezentovaná ako čiarkou oddelené ARGB odtiene farieb alebo `-1` pre prázdne políčka.
-  - `availablePieces` (String): Serializované vlastnosti a tvary aktuálne dostupných blokov v doku.
+1. **Efekt otrasu (Screen Shake)**: Limitovaný výhradne na hraciu plochu a dok pri vyčistení línií.
+2. **Plávajúce skóre (Floating Score Popup)**: Animovaný nápis (napr. `+24`) štartujúci odspodu karty skóre, ktorý stúpa nahor, nakláňa sa a mizne.
 
 ---
 
-## 8. Výkon, Animácie a Haptická odozva
+## 8. Návrhy vylepšení a nových funkcií (Roadmap)
 
-1. **Efektívny rendering (Jetpack Compose)**:
-   - Náhľad ťahaného bloku je vykresľovaný pomocou `.graphicsLayer { translationX = ...; translationY = ... }`, čo obchádza re-layout celého stromu UI a zabezpečuje plynulých 60/120 FPS.
-2. **Haptika (Haptic Feedback)**:
-   - Pri uchopení dielika sa aktivuje dlhá vibrácia (`HapticFeedbackType.LongPress`).
-   - Pri presune ponad nové platné políčka sa aktivuje jemná haptická odozva (`HapticFeedbackType.TextHandleMove`).
-   - Pri úspešnom umiestnení na plochu sa opäť potvrdí haptický signál.
+Nasledujúcich 10 návrhov predstavuje potenciálne rozšírenia pre budúce verzie aplikácie:
 
----
-
-## 9. Odporúčania pre budúci rozvoj (Roadmap)
-
-1. **Animácie čistenia línií**: Pridať častice (particles) alebo plynulý fade-out efekt pri vyčistení plných riadkov/stĺpcov.
-2. **Zvukové efekty (Audio Effects)**: Integrácia zvukových efektov pre uchopenie, položený blok, combo vyčistenie a koniec hry.
-3. **Herné režimy**:
-   - *Time Attack*: Hráč má obmedzený čas na čistenie mriežky.
-   - *Bomb Mode*: Bloky obsahujú časované bomby, ktoré treba zničiť do určitého počtu ťahov.
+1. **Zvukové efekty a hudba (SFX & BGM)**:
+   - Integrácia audio enginu pre uspokojivé zvuky pri uchopení, položení bloku, výbuchu/vyčistení línií a pri dosiahnutí nového rekordu (s možnosťou zapnúť/vypnúť v nastaveniach).
+2. **Vizuálne témy (Color Themes & Skins)**:
+   - Pridanie viacerých vzhľadov (napr. *Neon Cyberpunk*, *Classic Wood*, *Pastel Minimal*, *Retro Arcade*), ktoré si hráč môže zvoliť v hlavnom menu.
+3. **Denné výzvy a odmeny (Daily Challenges)**:
+   - Špeciálne denné hlavolamy s predpripravenou hracou plochou, za ktorých splnenie hráč získava špeciálne odznaky alebo bonusové body.
+4. **Špeciálne bonusové nástroje (Power-ups)**:
+   - Zavedenie obmedzených nástrojov: *Kladivo* (zničenie jedného vybraného políčka), *Zamiešanie ponuky* (výmena aktuálnych 3 blokov za nové) alebo *Bomba* (vyčistenie okolia 3x3).
+5. **Globálny rebríček (Leaderboards)**:
+   - Integrácia Google Play Games Services na porovnávanie najvyššieho skóre s priateľmi a hráčmi z celého sveta.
+6. **Štatistiky hráča (Player Statistics Dashboard)**:
+   - Prehľadná obrazovka so štatistikami: celkový čas hrania, počet umiestnených blokov, najvyššie combo, priemerné skóre a obľúbené farby.
+7. **Nové herné režimy (Game Modes)**:
+   - Rozšírenie o *Time Attack* (časový limit na každý ťah) alebo *Advanced Grid* (väčšia mriežka 10x10 s pokročilými tvarmi).
+8. **Mechanika Späť (Undo Move)**:
+   - Možnosť vrátiť späť posledný ťah (napr. 1-krát za hru alebo za sledovanie reklamy/splnenie podmienky), čo zvyšuje prístupnosť pre začiatočníkov.
+9. **Interaktívny tutoriál (Onboarding Guide)**:
+   - Krátka animovaná nápoveda pri prvom spustení hry pre vysvetlenie mechaniky ukladania blokov a čistenia línií.
+10. **Cloudové ukladanie (Cloud Save Sync)**:
+    - Synchronizácia postupu a rebríčkov cez Google účet, aby hráč neprišiel o skóre pri zmene alebo reinštalácii zariadenia.

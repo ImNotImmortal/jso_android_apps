@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -37,6 +38,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -136,6 +138,9 @@ fun BlockPuzzleGameScreen(
                     highScore = state.highScore,
                     lastAddedScore = state.lastAddedScore,
                     scorePopupTrigger = state.scorePopupTrigger,
+                    comboMultiplier = state.comboMultiplier,
+                    comboTimeRemainingMs = state.comboTimeRemainingMs,
+                    isComboActive = state.isComboActive,
                     onRestartClick = { gameViewModel.restartGame() },
                     onBackToMenuClick = onBackToMenu
                 )
@@ -408,11 +413,47 @@ private fun FloatingScorePopup(
 }
 
 @Composable
+private fun ComboTimerBadge(
+    multiplier: Int,
+    timeRemainingMs: Long,
+    totalDurationMs: Long = 5000L
+) {
+    val progress = (timeRemainingMs.toFloat() / totalDurationMs.toFloat()).coerceIn(0f, 1f)
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(32.dp)
+            .background(Color(0xFF1E1E2E), CircleShape)
+            .border(1.5.dp, Color(0xFFFFD700), CircleShape)
+    ) {
+        CircularProgressIndicator(
+            progress = { progress },
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(1.5.dp),
+            color = Color(0xFFFFD700),
+            trackColor = Color(0xFF2D2D45),
+            strokeWidth = 2.5.dp
+        )
+        Text(
+            text = "${multiplier}x",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = Color(0xFFFFD700)
+        )
+    }
+}
+
+@Composable
 private fun HeaderSection(
     score: Int,
     highScore: Int,
     lastAddedScore: Int,
     scorePopupTrigger: Int,
+    comboMultiplier: Int,
+    comboTimeRemainingMs: Long,
+    isComboActive: Boolean,
     onRestartClick: () -> Unit,
     onBackToMenuClick: () -> Unit
 ) {
@@ -459,7 +500,7 @@ private fun HeaderSection(
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -480,6 +521,19 @@ private fun HeaderSection(
                         addedScore = lastAddedScore,
                         trigger = scorePopupTrigger
                     )
+                }
+
+                if (isComboActive) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(end = 8.dp, top = 8.dp)
+                    ) {
+                        ComboTimerBadge(
+                            multiplier = comboMultiplier,
+                            timeRemainingMs = comboTimeRemainingMs
+                        )
+                    }
                 }
             }
 

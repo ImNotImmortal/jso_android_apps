@@ -3,19 +3,26 @@ package com.example.blockpuzzle.viewmodel
 import android.app.Application
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.blockpuzzle.model.BOARD_SIZE
 import com.example.blockpuzzle.model.BlockPiece
 import com.example.blockpuzzle.model.GameState
 import com.example.blockpuzzle.storage.GameStorage
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(GameStorage.loadGameState(getApplication()))
     val uiState: StateFlow<GameState> = _uiState.asStateFlow()
+
+    private var comboTimerJob: Job? = null
+    private val COMBO_DURATION_MS = 5000L
 
     private fun saveCurrentState(state: GameState) {
         GameStorage.saveGameState(getApplication(), state)
@@ -163,15 +170,23 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
-        // 4. Výpočet skóre
+        // 4. Výpočet skóre a násobiča
         val totalLinesCleared = fullRows.size + fullCols.size
-        val addedScore = when (totalLinesCleared) {
+        val baseAddedScore = when (totalLinesCleared) {
             0 -> 0
             1 -> 24
             2 -> 52
             3 -> 80
             else -> totalLinesCleared * 30
         }
+
+        val currentMultiplier = if (totalLinesCleared > 0) {
+            if (currentState.isComboActive) currentState.comboMultiplier + 1 else 2
+        } else {
+            if (currentState.isComboActive) currentState.comboMultiplier else 1
+        }
+
+        val addedScore = baseAddedScore * currentMultiplier
         val newScore = currentState.score + addedScore
         val newHighScore = maxOf(newScore, currentState.highScore)
         val newShakeTrigger = if (totalLinesCleared > 0) {
@@ -184,6 +199,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             currentState.scorePopupTrigger
         }
+
+        val isComboNowActive = if (totalLinesCleared > 0) true else currentState.isComboActive
+        val nextTimeRemaining = if (totalLinesCleared > 0) COMBO_DURATION_MS else currentState.comboTimeRemainingMs
 
         // 5. Aktualizácia zoznamu dostupných kusov
         val newAvailablePieces = currentState.availablePieces.toMutableList()
@@ -217,11 +235,38 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             isGameOver = isGameOver,
             screenShakeTrigger = newShakeTrigger,
             lastAddedScore = addedScore,
-            scorePopupTrigger = newScorePopupTrigger
+            scorePopupTrigger = newScorePopupTrigger,
+            comboMultiplier = currentMultiplier,
+            comboTimeRemainingMs = nextTimeRemaining,
+            isComboActive = isComboNowActive
         )
 
         _uiState.value = newState
         saveCurrentState(newState)
+
+        if (totalLinesCleared > 0) {
+            comboTimerJob?.cancel()
+            comboTimerJob = viewModelScope.launch {
+                var remaining = COMBO_DURATION_MS
+                while (remaining > 0) {
+                    delay(50)
+                    remaining -= 50
+                    val currentRemaining = remaining.coerceAtLeast(0L)
+                    _uiState.update { state ->
+                        if (state.isComboActive) {
+                            state.copy(comboTimeRemainingMs = currentRemaining)
+                        } else state
+                    }
+                }
+                _uiState.update { state ->
+                    state.copy(
+                        comboMultiplier = 1,
+                        comboTimeRemainingMs = 0L,
+                        isComboActive = false
+                    )
+                }
+            }
+        }
     }
 
     private fun checkGameOver(
@@ -240,6 +285,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun restartGame() {
+        comboTimerJob?.cancel()
         val currentHighScore = _uiState.value.highScore
         val newBoard = List(BOARD_SIZE) { List(BOARD_SIZE) { null } }
         val freshPieces = generate3ValidPieces(newBoard) ?: listOf(
@@ -251,7 +297,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         val newState = GameState(
             board = newBoard,
             availablePieces = freshPieces,
-            highScore = currentHighScore
+            highScore = currentHighScore,
+            comboMultiplier = 1,
+            comboTimeRemainingMs = 0L,
+            isComboActive = false
         )
         _uiState.value = newState
         saveCurrentState(newState)
