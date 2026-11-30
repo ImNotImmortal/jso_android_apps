@@ -33,6 +33,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentPaste
@@ -69,9 +70,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -81,6 +84,7 @@ import com.example.my_recipes.data.Recipe
 import com.example.my_recipes.data.RecipeStorage
 import com.example.my_recipes.data.SampleData
 import com.example.my_recipes.ui.AppStrings
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -102,6 +106,7 @@ fun RecipeFormDialog(
         mutableStateOf(recipeToEdit?.categories?.toSet() ?: setOf("Hlavné jedlá"))
     }
     var prepTimeMinutes by remember { mutableStateOf(recipeToEdit?.prepTimeMinutes?.toString() ?: "30") }
+    var servings by remember { mutableStateOf(recipeToEdit?.servings?.toString() ?: "4") }
     var difficulty by remember { mutableStateOf(recipeToEdit?.difficulty ?: "Stredné") }
     var calories by remember { mutableStateOf(recipeToEdit?.calories?.toString() ?: "450") }
     var description by remember { mutableStateOf(recipeToEdit?.description ?: "") }
@@ -188,23 +193,54 @@ fun RecipeFormDialog(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // JSON Import Button
-                Button(
-                    onClick = { showJsonModal = true },
+                // AI Prompt Button & JSON Import Button Row
+                val clipboardManager = LocalClipboardManager.current
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Code,
-                        contentDescription = "JSON import",
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = strings.loadJsonButtonText,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    OutlinedButton(
+                        onClick = {
+                            clipboardManager.setText(AnnotatedString(strings.universalRecipePrompt))
+                            Toast.makeText(context, strings.promptCopiedToast, Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.AutoAwesome,
+                            contentDescription = strings.recipePromptButtonText,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = strings.recipePromptButtonText,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    Button(
+                        onClick = { showJsonModal = true },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Code,
+                            contentDescription = "JSON import",
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = strings.loadJsonButtonText,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -409,15 +445,26 @@ fun RecipeFormDialog(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Prep Time, Difficulty & Calories Row
+                // Prep Time, Servings & Calories Row
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     OutlinedTextField(
                         value = prepTimeMinutes,
                         onValueChange = { prepTimeMinutes = it.filter { char -> char.isDigit() } },
-                        label = { Text(strings.prepTimeLabel) },
+                        label = { Text(text = strings.prepTimeLabel, maxLines = 1, softWrap = false) },
+                        suffix = { Text("min.") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+
+                    OutlinedTextField(
+                        value = servings,
+                        onValueChange = { servings = it.filter { char -> char.isDigit() } },
+                        label = { Text(text = strings.servingsLabel, maxLines = 1, softWrap = false) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
@@ -427,7 +474,8 @@ fun RecipeFormDialog(
                     OutlinedTextField(
                         value = calories,
                         onValueChange = { calories = it.filter { char -> char.isDigit() } },
-                        label = { Text(strings.caloriesLabel) },
+                        label = { Text(text = strings.caloriesLabel, maxLines = 1, softWrap = false) },
+                        suffix = { Text("kcal") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
@@ -533,6 +581,7 @@ fun RecipeFormDialog(
                                     prepTimeMinutes = prepTimeMinutes.toIntOrNull() ?: 30,
                                     difficulty = difficulty,
                                     calories = calories.toIntOrNull() ?: 400,
+                                    servings = servings.toIntOrNull() ?: 4,
                                     description = description.trim(),
                                     ingredients = ingredientsList.ifEmpty { listOf("Podľa chuti") },
                                     instructions = instructionsList.ifEmpty { listOf("Pripravíme a podávame.") },
@@ -1043,53 +1092,130 @@ fun JsonImportModal(
                                 val json = JSONObject(cleanInput)
                                 val result = mutableMapOf<String, String>()
 
-                                if (json.has("title")) result["title"] = json.getString("title")
+                                // Title
+                                val titleStr = when {
+                                    json.has("title") -> json.optString("title")
+                                    json.has("name") -> json.optString("name")
+                                    json.has("nazov") -> json.optString("nazov")
+                                    json.has("názov") -> json.optString("názov")
+                                    else -> null
+                                }
+                                if (!titleStr.isNullOrBlank()) result["title"] = titleStr
 
-                                // Handle categories as array or single string
-                                if (json.has("categories")) {
-                                    val catArr = json.optJSONArray("categories")
-                                    if (catArr != null) {
+                                // Categories
+                                val catObj = when {
+                                    json.has("categories") -> json.opt("categories")
+                                    json.has("category") -> json.opt("category")
+                                    json.has("kategorie") -> json.opt("kategorie")
+                                    json.has("kategórie") -> json.opt("kategórie")
+                                    else -> null
+                                }
+                                if (catObj != null) {
+                                    if (catObj is JSONArray) {
                                         val list = mutableListOf<String>()
-                                        for (i in 0 until catArr.length()) {
-                                            list.add(catArr.getString(i))
+                                        for (i in 0 until catObj.length()) {
+                                            list.add(catObj.getString(i))
                                         }
                                         result["categories"] = list.joinToString(",")
                                     } else {
-                                        result["categories"] = json.getString("categories")
+                                        result["categories"] = catObj.toString()
                                     }
-                                } else if (json.has("category")) {
-                                    result["categories"] = json.getString("category")
                                 }
 
-                                if (json.has("prepTimeMinutes")) result["prepTimeMinutes"] = json.get("prepTimeMinutes").toString()
-                                if (json.has("difficulty")) result["difficulty"] = json.getString("difficulty")
-                                if (json.has("calories")) result["calories"] = json.get("calories").toString()
-                                if (json.has("description")) result["description"] = json.getString("description")
-                                if (json.has("iconEmoji")) result["iconEmoji"] = json.getString("iconEmoji")
+                                // Prep time
+                                val prepTimeStr = when {
+                                    json.has("prepTimeMinutes") -> json.opt("prepTimeMinutes")?.toString()
+                                    json.has("prepTime") -> json.opt("prepTime")?.toString()
+                                    json.has("time") -> json.opt("time")?.toString()
+                                    json.has("cas") -> json.opt("cas")?.toString()
+                                    json.has("čas") -> json.opt("čas")?.toString()
+                                    else -> null
+                                }
+                                if (!prepTimeStr.isNullOrBlank()) result["prepTimeMinutes"] = prepTimeStr
 
-                                if (json.has("ingredients")) {
-                                    val ingArr = json.optJSONArray("ingredients")
-                                    if (ingArr != null) {
+                                // Servings
+                                val servingsStr = when {
+                                    json.has("servings") -> json.opt("servings")?.toString()
+                                    json.has("porcie") -> json.opt("porcie")?.toString()
+                                    json.has("porce") -> json.opt("porce")?.toString()
+                                    else -> null
+                                }
+                                if (!servingsStr.isNullOrBlank()) result["servings"] = servingsStr
+
+                                // Difficulty
+                                val diffStr = when {
+                                    json.has("difficulty") -> json.optString("difficulty")
+                                    json.has("narocnost") -> json.optString("narocnost")
+                                    json.has("náročnosť") -> json.optString("náročnosť")
+                                    else -> null
+                                }
+                                if (!diffStr.isNullOrBlank()) result["difficulty"] = diffStr
+
+                                // Calories
+                                val calStr = when {
+                                    json.has("calories") -> json.opt("calories")?.toString()
+                                    json.has("kalorie") -> json.opt("kalorie")?.toString()
+                                    json.has("kalórie") -> json.opt("kalórie")?.toString()
+                                    json.has("kcal") -> json.opt("kcal")?.toString()
+                                    else -> null
+                                }
+                                if (!calStr.isNullOrBlank()) result["calories"] = calStr
+
+                                // Description
+                                val descStr = when {
+                                    json.has("description") -> json.optString("description")
+                                    json.has("desc") -> json.optString("desc")
+                                    json.has("popis") -> json.optString("popis")
+                                    else -> null
+                                }
+                                if (!descStr.isNullOrBlank()) result["description"] = descStr
+
+                                // Icon Emoji
+                                val emojiStr = when {
+                                    json.has("iconEmoji") -> json.optString("iconEmoji")
+                                    json.has("emoji") -> json.optString("emoji")
+                                    json.has("icon") -> json.optString("icon")
+                                    else -> null
+                                }
+                                if (!emojiStr.isNullOrBlank()) result["iconEmoji"] = emojiStr
+
+                                // Ingredients
+                                val ingObj = when {
+                                    json.has("ingredients") -> json.opt("ingredients")
+                                    json.has("suroviny") -> json.opt("suroviny")
+                                    json.has("ingrediencie") -> json.opt("ingrediencie")
+                                    else -> null
+                                }
+                                if (ingObj != null) {
+                                    if (ingObj is JSONArray) {
                                         val list = mutableListOf<String>()
-                                        for (i in 0 until ingArr.length()) {
-                                            list.add(ingArr.getString(i))
+                                        for (i in 0 until ingObj.length()) {
+                                            list.add(ingObj.getString(i))
                                         }
                                         result["ingredientsText"] = list.joinToString("\n")
                                     } else {
-                                        result["ingredientsText"] = json.getString("ingredients")
+                                        result["ingredientsText"] = ingObj.toString()
                                     }
                                 }
 
-                                if (json.has("instructions")) {
-                                    val instArr = json.optJSONArray("instructions")
-                                    if (instArr != null) {
+                                // Instructions / Steps
+                                val instObj = when {
+                                    json.has("instructions") -> json.opt("instructions")
+                                    json.has("steps") -> json.opt("steps")
+                                    json.has("preparation") -> json.opt("preparation")
+                                    json.has("procedure") -> json.opt("procedure")
+                                    json.has("postup") -> json.opt("postup")
+                                    else -> null
+                                }
+                                if (instObj != null) {
+                                    if (instObj is JSONArray) {
                                         val list = mutableListOf<String>()
-                                        for (i in 0 until instArr.length()) {
-                                            list.add(instArr.getString(i))
+                                        for (i in 0 until instObj.length()) {
+                                            list.add(instObj.getString(i))
                                         }
-                                        result["instructionsTest"] = list.joinToString("\n")
+                                        result["instructionsText"] = list.joinToString("\n")
                                     } else {
-                                        result["instructionsText"] = json.getString("instructions")
+                                        result["instructionsText"] = instObj.toString()
                                     }
                                 }
 

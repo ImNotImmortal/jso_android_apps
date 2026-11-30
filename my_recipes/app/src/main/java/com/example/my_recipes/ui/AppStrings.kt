@@ -194,8 +194,8 @@ class AppStrings(val langCode: String) {
     val recipeTitleLabel: String get() = when (actualLang) { "cs" -> "Název receptu"; "en" -> "Recipe title"; else -> "Názov receptu" }
     val recipeIconLabel: String get() = when (actualLang) { "cs" -> "Ikona receptu"; "en" -> "Recipe icon"; else -> "Ikona receptu" }
     val tagsButtonText: (String) -> String get() = { tags -> when (actualLang) { "cs" -> "🏷️ Tagy: $tags"; "en" -> "🏷️ Tags: $tags"; else -> "🏷️ Tagy: $tags" } }
-    val prepTimeLabel: String get() = when (actualLang) { "cs" -> "Čas (min)"; "en" -> "Time (min)"; else -> "Čas (min)" }
-    val caloriesLabel: String get() = when (actualLang) { "cs" -> "Kalorie / porce (kcal)"; "en" -> "Calories / serving (kcal)"; else -> "Kalórie / porcia (kcal)" }
+    val prepTimeLabel: String get() = when (actualLang) { "cs" -> "Čas"; "en" -> "Time"; else -> "Čas" }
+    val caloriesLabel: String get() = when (actualLang) { "cs" -> "Kalorie"; "en" -> "Calories"; else -> "Kalórie" }
     val difficultyHeader: String get() = when (actualLang) { "cs" -> "Náročnost"; "en" -> "Difficulty"; else -> "Náročnosť" }
     val descriptionLabel: String get() = when (actualLang) { "cs" -> "Krátký popis"; "en" -> "Short description"; else -> "Krátky popis" }
     val ingredientsLabel: String get() = when (actualLang) { "cs" -> "Ingredience (každá na novém řádku)"; "en" -> "Ingredients (each on a new line)"; else -> "Ingrediencie (každá na novom riadku)" }
@@ -244,8 +244,9 @@ class AppStrings(val langCode: String) {
     val copyPromptButton: String get() = when (actualLang) { "cs" -> "Kopírovat prompt"; "en" -> "Copy prompt"; else -> "Kopírovať prompt" }
     val promptCopiedToast: String get() = when (actualLang) { "cs" -> "Prompt zkopírován! 📋"; "en" -> "Prompt copied! 📋"; else -> "Prompt skopírovaný! 📋" }
     val thumbnailSetToast: String get() = when (actualLang) { "cs" -> "Fotka byla nastavena jako náhled receptu 🖼️"; "en" -> "Photo set as recipe thumbnail 🖼️"; else -> "Fotka bola nastavená ako náhľad receptu 🖼️" }
+    val recipeJsonCopiedToast: String get() = when (actualLang) { "cs" -> "JSON receptu byl zkopírován do schránky! 📋"; "en" -> "Recipe JSON copied to clipboard! 📋"; else -> "JSON receptu bol skopírovaný do schránky! 📋" }
 
-    val servingsLabel: String get() = when (actualLang) { "cs" -> "Počet porcí"; "en" -> "Servings"; else -> "Počet porcií" }
+    val servingsLabel: String get() = when (actualLang) { "cs" -> "Porce"; "en" -> "Servings"; else -> "Porcie" }
     val servingsUnit: String get() = when (actualLang) { "cs" -> "porcí"; "en" -> "servings"; else -> "porcií" }
     val servingUnit: String get() = when (actualLang) { "cs" -> "porce"; "en" -> "serving"; else -> "porcia" }
 

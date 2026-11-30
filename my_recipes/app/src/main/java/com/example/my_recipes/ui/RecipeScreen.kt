@@ -247,10 +247,8 @@ fun RecipeScreen(
         selectedRecipe?.let { recipe ->
             RecipeDetailSheet(
                 recipe = recipe,
-                isFavorite = favoriteIds.contains(recipe.id),
                 strings = strings,
                 onDismiss = viewModel::dismissRecipeDetail,
-                onFavoriteToggle = viewModel::toggleFavorite,
                 onEditClick = viewModel::openEditRecipeDialog,
                 sheetState = sheetState
             )

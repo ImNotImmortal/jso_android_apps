@@ -1,5 +1,6 @@
 package com.example.my_recipes.ui.components
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -21,9 +22,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -49,25 +49,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.my_recipes.data.Recipe
 import com.example.my_recipes.ui.AppStrings
+import org.json.JSONArray
+import org.json.JSONObject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecipeDetailSheet(
     recipe: Recipe,
-    isFavorite: Boolean,
     strings: AppStrings,
     onDismiss: () -> Unit,
-    onFavoriteToggle: (String) -> Unit,
     onEditClick: (Recipe) -> Unit,
     sheetState: SheetState,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val clipboardManager = LocalClipboardManager.current
     val checkedIngredients = remember { mutableStateMapOf<Int, Boolean>() }
     val translatedDifficulty = strings.translateDifficulty(recipe.difficulty)
     var fullScreenPhotoIndex by remember { mutableStateOf<Int?>(null) }
@@ -113,6 +118,23 @@ fun RecipeDetailSheet(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     IconButton(
+                        onClick = {
+                            val recipeJson = generateRecipeJson(recipe)
+                            clipboardManager.setText(AnnotatedString(recipeJson))
+                            Toast.makeText(context, strings.recipeJsonCopiedToast, Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.tertiaryContainer)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "Zdieľať recept",
+                            tint = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                    }
+
+                    IconButton(
                         onClick = { onEditClick(recipe) },
                         modifier = Modifier
                             .clip(CircleShape)
@@ -122,22 +144,6 @@ fun RecipeDetailSheet(
                             imageVector = Icons.Default.Edit,
                             contentDescription = "Upraviť recept",
                             tint = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-
-                    IconButton(
-                        onClick = { onFavoriteToggle(recipe.id) },
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(
-                                if (isFavorite) MaterialTheme.colorScheme.errorContainer
-                                else MaterialTheme.colorScheme.surfaceVariant
-                            )
-                    ) {
-                        Icon(
-                            imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = "Obľúbené",
-                            tint = if (isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
@@ -410,4 +416,22 @@ fun RecipeInstructionsList(instructions: List<String>) {
             )
         }
     }
+}
+
+private fun generateRecipeJson(recipe: Recipe): String {
+    val json = JSONObject().apply {
+        put("title", recipe.title)
+        put("categories", JSONArray(recipe.categories))
+        put("prepTimeMinutes", recipe.prepTimeMinutes)
+        put("servings", recipe.servings)
+        put("difficulty", recipe.difficulty)
+        put("calories", recipe.calories)
+        put("description", recipe.description)
+        put("ingredients", JSONArray(recipe.ingredients))
+        put("instructions", JSONArray(recipe.instructions))
+        if (recipe.iconEmoji.isNotBlank()) {
+            put("iconEmoji", recipe.iconEmoji)
+        }
+    }
+    return json.toString(2)
 }
