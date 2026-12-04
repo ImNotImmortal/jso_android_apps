@@ -1,51 +1,234 @@
 package com.example.tosurvivevalhalla.enemies
 
+import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
+import kotlin.math.floor
 import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
- * Spawner nepriateľov. Generuje Walking Tree (Chodiace stromy) mimo obrazovku s 2 HP.
+ * Konfigurácia vlastností, času štartu, frekvencie a množstva pre konkrétny typ nepriateľa.
+ */
+data class EnemyTypeConfig(
+    val typeId: String,
+    val name: String,
+    val baseHp: Int,
+    
+    // Čas a parametre štartu
+    val startTimeSeconds: Float,      // Čas od začiatku hry, kedy sa tento typ začne objavovať
+    val spawnIntervalSeconds: Float,  // Frekvencia spawnu novej vlny (v sekundách)
+    
+    // Náběhová fáza a množstvá
+    val warmupDurationSeconds: Float = 0f, // Ako dlho trvá "nábehová" fáza od startTimeSeconds
+    val warmupSpawnQuantity: Int = 1,      // Počet kusov vo vlne počas nábehovej fázy
+    val targetSpawnQuantity: Int = 1,      // Počet kusov vo vlne PO nábehovej fáze
+    
+    // Podmienky ukončenia spawnu (nullable)
+    val endTimeSeconds: Float? = null,     // Čas hry, kedy sa spawn tohto nepriateľa nadobro vypne
+    val endPlayerLevel: Int? = null,       // Úroveň hráča, pri ktorej sa spawn tohto nepriateľa nadobro vypne
+    val maxTotalSpawns: Int? = null,       // Maximálny celkový počet spawnutých kusov za celú hru
+    
+    // Fyzikálne vlastnosti monštra
+    val speed: Float = 140f,
+    val damagePerSecond: Float = 1.0f,
+    val radius: Float = 36f
+)
+
+/**
+ * Runtime stav pre sledovanie časovačov, limitov a úrovne odomknutia pre konkrétny typ nepriateľa.
+ */
+class EnemyTypeState(
+    val config: EnemyTypeConfig,
+    var spawnTimer: Float = 0f,
+    var unlockPlayerLevel: Int? = null,
+    var totalSpawnedCount: Int = 0,        // Koľko kusov tohto typu sa už celkovo spawnlo
+    var isDespawnedPermanently: Boolean = false // Flag, či bol spawn už natrvalo vypnutý (kvôli limitom)
+)
+
+/**
+ * Generátor a správca nepriateľov (Enemy Spawner).
+ * Pravidelne vytvára nových nepriateľov mimo obrazovku, škáluje ich HP podľa ubehnutého času
+ * a získaných úrovní hráča od momentu ich štartu, a zabezpečuje ich relokáciu pri odbehnutí hráča.
  */
 class EnemySpawner {
 
-    val enemies: MutableList<Enemy> = mutableListOf()
+    // Zoznam všetkých aktívnych nepriateľov prítomných v hernom svete
+    val enemies: MutableList<WalkingTree> = mutableListOf()
+
+    // Akcia spustená pri smrti nepriateľa (zabezpečí vznik XP guličky na mieste smrti v GameState)
     var onEnemyDied: ((Float, Float) -> Unit)? = null
 
-    private var spawnTimer: Float = 0f
-    var spawnInterval: Float = 1.0f // Interval spawnovania v sekundách
+    // Sledovanie runtime stavov pre rôzne typy nepriateľov, ktorí prichádzajú do hry postupne
+    private val enemyTypeStates = mutableListOf<EnemyTypeState>()
 
+    init {
+        // Zaregistrujeme jednotlivé typy nepriateľov a ich štartovacie pravidlá
+        registerEnemyType(WalkingTree.Config)
+    }
+
+    /**
+     * Zaregistruje nový typ nepriateľa do Spawneru.
+     * Túto metódu môžete volať pri pridávaní ďalších príšer bez zmeny jadrovej logiky.
+     */
+    fun registerEnemyType(config: EnemyTypeConfig) {
+        enemyTypeStates.add(EnemyTypeState(config))
+    }
+
+    /**
+     * Hlavný cyklus pre nepriateľov. Vytvára nových nepriateľov podľa ich času štartu a frekvencie,
+     * škáluje ich životy (HP), posúva ich k hráčovi a relokuje vzdialených nepriateľov.
+     */
     fun update(
         deltaTime: Float,
         playerX: Float,
         playerY: Float,
         playerRadius: Float,
         screenWidth: Int,
-        screenHeight: Int
+        screenHeight: Int,
+        survivalTimeSeconds: Float = 0f,
+        playerLevel: Int = 1
     ) {
         if (screenWidth <= 0 || screenHeight <= 0) return
 
-        // 1. Spawnovanie nových nepriateľov
-        spawnTimer += deltaTime
-        if (spawnTimer >= spawnInterval) {
-            spawnTimer = 0f
-            spawnEnemyOutsideScreen(screenWidth, screenHeight)
+        // 1. Spawnovanie nových nepriateľov podľa ich konfigurácií
+        for (state in enemyTypeStates) {
+            if (state.isDespawnedPermanently) continue
+
+            val config = state.config
+
+            // Kontrola podmienok pre DEFINITÍVNE ukončenie spawnu
+            if ((config.endTimeSeconds != null && survivalTimeSeconds >= config.endTimeSeconds) ||
+                (config.endPlayerLevel != null && playerLevel >= config.endPlayerLevel) ||
+                (config.maxTotalSpawns != null && state.totalSpawnedCount >= config.maxTotalSpawns)
+            ) {
+                state.isDespawnedPermanently = true
+                continue
+            }
+
+            // Skontrolujeme, či už nastal čas štartu pre tento typ nepriateľa
+            if (survivalTimeSeconds >= config.startTimeSeconds) {
+                // Zaznamenáme úroveň hráča v momente odomknutia tohto typu nepriateľa
+                if (state.unlockPlayerLevel == null) {
+                    state.unlockPlayerLevel = playerLevel
+                }
+
+                state.spawnTimer += deltaTime
+                if (state.spawnTimer >= config.spawnIntervalSeconds) {
+                    state.spawnTimer = 0f
+
+                    // Zistíme, či sme stále v nábehovej fáze (Warm-up) alebo už v plnej prevádzke
+                    val timeSinceStart = survivalTimeSeconds - config.startTimeSeconds
+                    val currentSpawnQuantity = if (timeSinceStart < config.warmupDurationSeconds) {
+                        config.warmupSpawnQuantity
+                    } else {
+                        config.targetSpawnQuantity
+                    }
+
+                    // Obmedzenie počtu spawnov, aby sme neprekročili maxTotalSpawns (ak je nastavený)
+                    val remainingSpawns = if (config.maxTotalSpawns != null) {
+                        config.maxTotalSpawns - state.totalSpawnedCount
+                    } else {
+                        currentSpawnQuantity
+                    }
+                    val actualSpawnQuantity = minOf(currentSpawnQuantity, remainingSpawns)
+
+                    // Výpočet škálovaného HP pre tento typ nepriateľa
+                    val scaledHp = calculateScaledHp(config, state, survivalTimeSeconds, playerLevel)
+
+                    // Vygenerujeme požadované množstvo nepriateľov v tejto vlne
+                    for (q in 0 until actualSpawnQuantity) {
+                        spawnEnemyInstance(config, scaledHp, playerX, playerY, screenWidth, screenHeight)
+                        state.totalSpawnedCount++
+                    }
+                }
+            }
         }
 
-        // 2. Pohyb nepriateľov k hráčovi
+        // Vzdialenosť, za ktorou sa príliš vzdialení nepriatelia presunú späť k okraju výhľadu
+        val relocateDist = maxOf(screenWidth, screenHeight) * 1.25f + 200f
+        val relocateDistSq = relocateDist * relocateDist
+
+        // 2. Pohyb nepriateľov k hráčovi a relokácia vzdialených nepriateľov
         val iterator = enemies.iterator()
         while (iterator.hasNext()) {
             val enemy = iterator.next()
             if (enemy.isAlive) {
                 enemy.update(deltaTime, playerX, playerY, playerRadius)
+
+                val dx = enemy.x - playerX
+                val dy = enemy.y - playerY
+                if (dx * dx + dy * dy > relocateDistSq) {
+                    placeOutsideScreen(enemy, playerX, playerY, screenWidth, screenHeight)
+                }
             } else {
                 iterator.remove()
             }
         }
 
-        // 3. Separácia nepriateľov (zamedzenie prekrývaniu / stackovaniu)
+        // 3. Separácia nepriateľov od seba
         separateEnemies()
     }
 
+    /**
+     * Vypočíta škálované HP pre nepriateľa podľa času štartu, pričom sa sčítava 
+     * fixné percento z ich ZÁKLADNÉHO HP (Base HP) (Aditívne škálovanie):
+     * - +100% z Base HP za prvých 5 získaných úrovní a potom za každé ďalšie 3 úrovne od momentu štartu.
+     * - +50% z Base HP za každých odohraných 80 sekúnd OD MOMENTU ŠTARTU tohto nepriateľa.
+     * Výsledok sa pri desatinnom čísle vždy zaokrúhľuje nadol.
+     */
+    fun calculateScaledHp(
+        config: EnemyTypeConfig,
+        state: EnemyTypeState,
+        survivalTimeSeconds: Float,
+        playerLevel: Int
+    ): Int {
+        val unlockLevel = state.unlockPlayerLevel ?: playerLevel
+
+        // 1. Získané úrovne hráča od momentu štartu nepriateľa
+        val levelsGained = (playerLevel - unlockLevel).coerceAtLeast(0)
+
+        // Výpočet poctu navýšení (scaling steps) pre úrovne:
+        // Prvý bonus je za 5 úrovní, každý ďalší je za každé 3 úrovne
+        val levelScalingSteps = if (levelsGained >= 5) {
+            1 + ((levelsGained - 5) / 3)
+        } else {
+            0
+        }
+
+        // 2. Uplynutý čas (intervaly 80s) od momentu štartu nepriateľa
+        val timeActive = (survivalTimeSeconds - config.startTimeSeconds).coerceAtLeast(0f)
+        val intervals80s = floor(timeActive / 80.0f).toInt()
+
+        // Sčítame celkový bonus z Base HP: (100% za scale step úrovní) + (50% za každých 80s)
+        val totalBonusMultiplier = 1.0f + (1.0f * levelScalingSteps) + (0.50f * intervals80s)
+
+        // Výsledné škálované HP (zaokrúhlené vždy nadol = floor)
+        return floor(config.baseHp * totalBonusMultiplier).toInt().coerceAtLeast(1)
+    }
+
+    /**
+     * Vytvorí inštanciu nepriateľa so škálovanými HP mimo viditeľnú plochu.
+     */
+    private fun spawnEnemyInstance(
+        config: EnemyTypeConfig,
+        scaledHp: Int,
+        playerX: Float,
+        playerY: Float,
+        screenWidth: Int,
+        screenHeight: Int
+    ) {
+        val enemy = WalkingTree(hp = scaledHp, maxHp = scaledHp) { deadX, deadY ->
+            onEnemyDied?.invoke(deadX, deadY)
+        }
+        enemy.speed = config.speed
+        enemy.damagePerSecond = config.damagePerSecond
+        enemy.radius = config.radius
+        placeOutsideScreen(enemy, playerX, playerY, screenWidth, screenHeight)
+        enemies.add(enemy)
+    }
+
+    /**
+     * Odtláča nepriateľov od seba pri prekrývaní kolíznych okruhov.
+     */
     private fun separateEnemies() {
         val count = enemies.size
         for (i in 0 until count) {
@@ -81,41 +264,51 @@ class EnemySpawner {
         }
     }
 
-    private fun spawnEnemyOutsideScreen(screenWidth: Int, screenHeight: Int) {
+    /**
+     * Umiestni nepriateľa tesne za jeden z 4 okrajov viditeľnej plochy.
+     */
+    private fun placeOutsideScreen(
+        enemy: WalkingTree,
+        playerX: Float,
+        playerY: Float,
+        screenWidth: Int,
+        screenHeight: Int
+    ) {
         val margin = 100f
+        val left = playerX - screenWidth / 2f
+        val right = playerX + screenWidth / 2f
+        val top = playerY - screenHeight / 2f
+        val bottom = playerY + screenHeight / 2f
         val side = Random.nextInt(4)
 
-        val spawnX: Float
-        val spawnY: Float
-
         when (side) {
-            0 -> { // Horný okraj
-                spawnX = Random.nextFloat() * screenWidth
-                spawnY = -margin
+            0 -> {
+                enemy.x = left + Random.nextFloat() * screenWidth
+                enemy.y = top - margin
             }
-            1 -> { // Dolný okraj
-                spawnX = Random.nextFloat() * screenWidth
-                spawnY = screenHeight + margin
+            1 -> {
+                enemy.x = left + Random.nextFloat() * screenWidth
+                enemy.y = bottom + margin
             }
-            2 -> { // Ľavý okraj
-                spawnX = -margin
-                spawnY = Random.nextFloat() * screenHeight
+            2 -> {
+                enemy.x = left - margin
+                enemy.y = top + Random.nextFloat() * screenHeight
             }
-            else -> { // Pravý okraj
-                spawnX = screenWidth + margin
-                spawnY = Random.nextFloat() * screenHeight
+            else -> {
+                enemy.x = right + margin
+                enemy.y = top + Random.nextFloat() * screenHeight
             }
         }
-
-        // Definícia Walking Tree s 2 HP
-        val enemy = Enemy(x = spawnX, y = spawnY, hp = 2, maxHp = 2) { deadX, deadY ->
-            onEnemyDied?.invoke(deadX, deadY)
-        }
-        enemies.add(enemy)
     }
 
+    /**
+     * Vyčistí zoznam nepriateľov a resetuje časovače a uroveň odomknutia pri reštarte hry.
+     */
     fun reset() {
         enemies.clear()
-        spawnTimer = 0f
+        for (state in enemyTypeStates) {
+            state.spawnTimer = 0f
+            state.unlockPlayerLevel = null
+        }
     }
 }

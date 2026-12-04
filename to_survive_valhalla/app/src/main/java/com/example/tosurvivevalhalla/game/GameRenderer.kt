@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import com.example.tosurvivevalhalla.language.LanguageManager
+import com.example.tosurvivevalhalla.language.StringKey
 import java.util.Locale
 import kotlin.math.atan2
 
@@ -210,17 +212,17 @@ class GameRenderer {
             canvas.restore()
         }
 
-        // 6. Joystick
-        gameState.joystick.render(canvas)
+        // 6. Joystick, HUD a Action Bars sa vykresľujú iba ak nie je otvorené Hlavné Menu
+        if (!gameState.isMainMenuOpen) {
+            gameState.joystick.render(canvas)
+            renderHUD(canvas, gameState, width)
+            renderActionBars(canvas, width, height)
+        }
 
-        // 7. HUD (Čistý HUD bez popiskov, posunutý nižšie pod kameru)
-        renderHUD(canvas, gameState, width)
-
-        // 8. Action Bars (Row 0: Active Spells, Row 1: Passive Traits / Defenses)
-        renderActionBars(canvas, width, height)
-
-        // 9. Modálne okná pre Pauzu a Game Over
-        if (gameState.isGameOver) {
+        // 9. Modálne okná pre Hlavné Menu, Pauzu a Game Over
+        if (gameState.isMainMenuOpen) {
+            renderMainMenu(canvas, width, height)
+        } else if (gameState.isGameOver) {
             renderGameOverModal(canvas, gameState, width, height)
         } else if (gameState.isPaused) {
             renderPauseModal(canvas, width, height)
@@ -425,25 +427,39 @@ class GameRenderer {
     private fun renderPauseModal(canvas: Canvas, screenWidth: Float, screenHeight: Float) {
         canvas.drawRect(0f, 0f, screenWidth, screenHeight, overlayPaint)
 
-        val cardWidth = 500f
-        val cardHeight = 340f
+        val cardWidth = 600f
+        val cardHeight = 520f
         val cardLeft = (screenWidth - cardWidth) / 2f
         val cardTop = (screenHeight - cardHeight) / 2f
 
         val cardRect = RectF(cardLeft, cardTop, cardLeft + cardWidth, cardTop + cardHeight)
         canvas.drawRoundRect(cardRect, 24f, 24f, hudBgPaint)
 
-        canvas.drawText("PAUZA", screenWidth / 2f, cardTop + 90f, pauseTitlePaint)
-        canvas.drawText("Hra je pozastavená", screenWidth / 2f, cardTop + 160f, textPaint)
+        canvas.drawText(LanguageManager.getString(StringKey.PAUSE_TITLE), screenWidth / 2f, cardTop + 70f, pauseTitlePaint)
+        canvas.drawText(LanguageManager.getString(StringKey.PAUSE_SUBTITLE), screenWidth / 2f, cardTop + 125f, textPaint.apply { textSize = 28f })
 
-        val btnWidth = 320f
-        val btnHeight = 70f
-        val btnLeft = (screenWidth - btnWidth) / 2f
-        val btnTop = cardTop + 210f
+        // 1. POKRAČOVAŤ (RESUME)
+        val resumeRect = getPauseResumeBtnRect(screenWidth, screenHeight)
+        canvas.drawRoundRect(resumeRect, 16f, 16f, retryBtnPaint)
+        canvas.drawText(LanguageManager.getString(StringKey.RESUME_BUTTON), resumeRect.centerX(), resumeRect.centerY() + 10f, retryBtnTextPaint)
 
-        val btnRect = RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
-        canvas.drawRoundRect(btnRect, 16f, 16f, retryBtnPaint)
-        canvas.drawText("POKRAČOVAŤ", screenWidth / 2f, btnTop + 48f, retryBtnTextPaint)
+        // 2. REŠTART (RESTART)
+        val restartRect = getPauseRestartBtnRect(screenWidth, screenHeight)
+        val restartBgPaint = Paint().apply { color = Color.parseColor("#C62828"); style = Paint.Style.FILL }
+        canvas.drawRoundRect(restartRect, 16f, 16f, restartBgPaint)
+        canvas.drawText(LanguageManager.getString(StringKey.RESTART_BUTTON), restartRect.centerX(), restartRect.centerY() + 10f, retryBtnTextPaint)
+
+        // 3. HLAVNÉ MENU (MAIN MENU)
+        val menuRect = getPauseMainMenuBtnRect(screenWidth, screenHeight)
+        val menuBgPaint = Paint().apply { color = Color.parseColor("#37474F"); style = Paint.Style.FILL }
+        canvas.drawRoundRect(menuRect, 16f, 16f, menuBgPaint)
+        canvas.drawText(LanguageManager.getString(StringKey.MAIN_MENU_BUTTON), menuRect.centerX(), menuRect.centerY() + 10f, retryBtnTextPaint)
+
+        // 4. NASTAVENIA (SETTINGS)
+        val settingsRect = getPauseSettingsBtnRect(screenWidth, screenHeight)
+        val settingsBgPaint = Paint().apply { color = Color.parseColor("#455A64"); style = Paint.Style.FILL }
+        canvas.drawRoundRect(settingsRect, 16f, 16f, settingsBgPaint)
+        canvas.drawText(LanguageManager.getString(StringKey.SETTINGS_BUTTON), settingsRect.centerX(), settingsRect.centerY() + 10f, retryBtnTextPaint)
     }
 
     private fun renderGameOverModal(canvas: Canvas, gameState: GameState, screenWidth: Float, screenHeight: Float) {
@@ -548,5 +564,187 @@ class GameRenderer {
 
         bitmap.setPixels(pixels, 0, size, 0, 0, size, size)
         return bitmap
+    }
+
+    private fun renderMainMenu(canvas: Canvas, screenWidth: Float, screenHeight: Float) {
+        canvas.drawRect(0f, 0f, screenWidth, screenHeight, overlayPaint)
+
+        val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+
+        // Titulok hry
+        val titlePaint = Paint(pauseTitlePaint).apply { textSize = 72f * scale }
+        val titleY = (screenHeight / 2f) - (220f * scale)
+        canvas.drawText(LanguageManager.getString(StringKey.MAIN_MENU_TITLE), screenWidth / 2f, titleY, titlePaint)
+
+        // 1. Tlačidlo "ZAČAŤ NOVÚ HRU"
+        val startRect = getMainMenuStartBtnRect(screenWidth, screenHeight)
+        canvas.drawRoundRect(startRect, 22f * scale, 22f * scale, retryBtnPaint)
+        val startTextPaint = Paint(retryBtnTextPaint).apply { textSize = 36f * scale }
+        canvas.drawText(
+            LanguageManager.getString(StringKey.START_GAME_BUTTON),
+            startRect.centerX(),
+            startRect.centerY() + (12f * scale),
+            startTextPaint
+        )
+
+        // 2. Tlačidlo "UKONČIŤ"
+        val exitRect = getMainMenuExitBtnRect(screenWidth, screenHeight)
+        val exitBgPaint = Paint().apply { color = Color.parseColor("#C62828"); style = Paint.Style.FILL }
+        canvas.drawRoundRect(exitRect, 22f * scale, 22f * scale, exitBgPaint)
+        val exitTextPaint = Paint(retryBtnTextPaint).apply { textSize = 36f * scale }
+        canvas.drawText(
+            LanguageManager.getString(StringKey.EXIT_GAME_BUTTON),
+            exitRect.centerX(),
+            exitRect.centerY() + (12f * scale),
+            exitTextPaint
+        )
+    }
+
+    companion object {
+        fun getMainMenuStartBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+            val btnWidth = 540f * scale
+            val btnHeight = 115f * scale
+            val cx = screenWidth / 2f
+            val cy = (screenHeight / 2f) - (30f * scale)
+            return RectF(cx - btnWidth / 2f, cy - btnHeight / 2f, cx + btnWidth / 2f, cy + btnHeight / 2f)
+        }
+
+        fun getMainMenuExitBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+            val btnWidth = 540f * scale
+            val btnHeight = 115f * scale
+            val cx = screenWidth / 2f
+            val cy = (screenHeight / 2f) + (110f * scale)
+            return RectF(cx - btnWidth / 2f, cy - btnHeight / 2f, cx + btnWidth / 2f, cy + btnHeight / 2f)
+        }
+
+        fun getLevelUpCardRect(index: Int, screenWidth: Float, screenHeight: Float): RectF {
+            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+            val cardWidth = 320f * scale
+            val cardHeight = 440f * scale
+            val spacing = 20f * scale
+
+            val totalWidth = (3 * cardWidth) + (2 * spacing)
+            val startX = (screenWidth - totalWidth) / 2f
+            val cardTop = (screenHeight / 2f) - (120f * scale)
+
+            val left = startX + (index * (cardWidth + spacing))
+            return RectF(left, cardTop, left + cardWidth, cardTop + cardHeight)
+        }
+
+        fun getSettingsLangOptionRect(index: Int, screenWidth: Float, screenHeight: Float): RectF {
+            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+            val cardHeight = 560f * scale
+            val cardTop = (screenHeight - cardHeight) / 2f
+            val btnWidth = 460f * scale
+            val btnHeight = 55f * scale
+            val btnLeft = (screenWidth - btnWidth) / 2f
+            val startTop = cardTop + (160f * scale)
+            val spacing = 12f * scale
+            val btnTop = startTop + index * (btnHeight + spacing)
+            return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
+        }
+
+        fun getSettingsBackBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+            val cardHeight = 560f * scale
+            val cardTop = (screenHeight - cardHeight) / 2f
+            val btnWidth = 320f * scale
+            val btnHeight = 60f * scale
+            val btnLeft = (screenWidth - btnWidth) / 2f
+            val btnTop = cardTop + (445f * scale)
+            return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
+        }
+
+        fun getRestartConfirmYesBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+            val cardHeight = 440f * scale
+            val cardTop = (screenHeight - cardHeight) / 2f
+            val btnWidth = 270f * scale
+            val btnHeight = 90f * scale
+            val spacing = 24f * scale
+            val startX = screenWidth / 2f - btnWidth - (spacing / 2f)
+            val btnTop = cardTop + (290f * scale)
+            return RectF(startX, btnTop, startX + btnWidth, btnTop + btnHeight)
+        }
+
+        fun getRestartConfirmNoBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+            val cardHeight = 440f * scale
+            val cardTop = (screenHeight - cardHeight) / 2f
+            val btnWidth = 270f * scale
+            val btnHeight = 90f * scale
+            val spacing = 24f * scale
+            val startX = screenWidth / 2f + (spacing / 2f)
+            val btnTop = cardTop + (290f * scale)
+            return RectF(startX, btnTop, startX + btnWidth, btnTop + btnHeight)
+        }
+
+        fun getHudPauseBtnRect(screenWidth: Float): RectF {
+            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+            val timeBannerWidth = 200f * scale
+            val xpBannerWidth = 280f * scale
+            val pauseButtonWidth = 90f * scale
+            val bannerHeight = 110f * scale
+            val spacing = 12f * scale
+            val top = 160f * scale
+
+            val timeBannerLeft = (screenWidth - timeBannerWidth) / 2f
+            val xpBannerLeft = timeBannerLeft + timeBannerWidth + spacing
+            val pauseBannerLeft = xpBannerLeft + xpBannerWidth + spacing
+
+            val margin = 12f * scale
+            return RectF(
+                pauseBannerLeft - margin,
+                top - margin,
+                pauseBannerLeft + pauseButtonWidth + margin,
+                top + bannerHeight + margin
+            )
+        }
+
+        fun getPauseResumeBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+            val cardHeight = 520f * scale
+            val cardTop = (screenHeight - cardHeight) / 2f
+            val btnWidth = 500f * scale
+            val btnHeight = 70f * scale
+            val btnLeft = (screenWidth - btnWidth) / 2f
+            val btnTop = cardTop + (165f * scale)
+            return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
+        }
+
+        fun getPauseRestartBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+            val cardHeight = 520f * scale
+            val cardTop = (screenHeight - cardHeight) / 2f
+            val btnWidth = 500f * scale
+            val btnHeight = 70f * scale
+            val btnLeft = (screenWidth - btnWidth) / 2f
+            val btnTop = cardTop + (250f * scale)
+            return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
+        }
+
+        fun getPauseMainMenuBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+            val cardHeight = 520f * scale
+            val cardTop = (screenHeight - cardHeight) / 2f
+            val btnWidth = 500f * scale
+            val btnHeight = 70f * scale
+            val btnLeft = (screenWidth - btnWidth) / 2f
+            val btnTop = cardTop + (335f * scale)
+            return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
+        }
+
+        fun getPauseSettingsBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+            val cardHeight = 520f * scale
+            val cardTop = (screenHeight - cardHeight) / 2f
+            val btnWidth = 500f * scale
+            val btnHeight = 70f * scale
+            val btnLeft = (screenWidth - btnWidth) / 2f
+            val btnTop = cardTop + (420f * scale)
+            return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
+        }
     }
 }

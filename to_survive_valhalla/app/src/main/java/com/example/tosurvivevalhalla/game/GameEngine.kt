@@ -7,6 +7,9 @@ import android.view.MotionEvent
  */
 class GameEngine {
     val gameState = GameState()
+    
+    // Callback na ukončenie aplikácie (zavolá Activity.finish)
+    var onExitApp: (() -> Unit)? = null
 
     fun update(deltaTime: Float) {
         gameState.update(deltaTime)
@@ -24,31 +27,124 @@ class GameEngine {
         val x = event.x
         val y = event.y
 
-        // Pozícia vycentrovanej časomiery posunutá nižšie pod kameru/výrez
-        val hpBannerWidth = 310f
-        val timeBannerWidth = 360f
-        val spacing = 12f
-        val top = 180f // Posunuté nižšie pod výrez kamery
-        val bannerHeight = 130f
+        val screenWidth = if (gameState.screenWidth > 0) gameState.screenWidth.toFloat() else 1080f
+        val screenHeight = if (gameState.screenHeight > 0) gameState.screenHeight.toFloat() else 2400f
 
-        val totalWidth = hpBannerWidth + spacing + timeBannerWidth + spacing + hpBannerWidth
-        val startLeft = (gameState.screenWidth - totalWidth) / 2f
-        val timeBannerLeft = startLeft + hpBannerWidth + spacing
-
-        // 2. Stlačenie časomiery pre prepnutie pauzy
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            if (x >= timeBannerLeft && x <= timeBannerLeft + timeBannerWidth &&
-                y >= top && y <= top + bannerHeight
-            ) {
-                gameState.togglePause()
-                return true
+        // 1a. Ovládanie v Hlavnom Menu (Main Menu)
+        if (gameState.isMainMenuOpen) {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                val startRect = GameRenderer.getMainMenuStartBtnRect(screenWidth, screenHeight)
+                if (startRect.contains(x, y)) {
+                    gameState.reset()
+                    return true
+                }
+                
+                val exitRect = GameRenderer.getMainMenuExitBtnRect(screenWidth, screenHeight)
+                if (exitRect.contains(x, y)) {
+                    onExitApp?.invoke()
+                    return true
+                }
             }
+            return true
         }
 
-        // 3. Ak je hra v pauze, dotykom kdekoľvek pokračujeme
+        // 1b. Výber vylepšenia v modálnom okne pri Level Up
+        if (gameState.isLevelUpModalOpen) {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                for (i in gameState.currentUpgradeOptions.indices) {
+                    val cardRect = GameRenderer.getLevelUpCardRect(i, screenWidth, screenHeight)
+                    if (cardRect.contains(x, y)) {
+                        gameState.selectUpgrade(i)
+                        return true
+                    }
+                }
+            }
+            return true
+        }
+
+        // 1c. Ovládanie v okne Nastavení (Settings Modal)
+        if (gameState.isSettingsOpen) {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                val languages = listOf(
+                    com.example.tosurvivevalhalla.language.GameLanguage.SYSTEM,
+                    com.example.tosurvivevalhalla.language.GameLanguage.SLOVAK,
+                    com.example.tosurvivevalhalla.language.GameLanguage.CZECH,
+                    com.example.tosurvivevalhalla.language.GameLanguage.ENGLISH
+                )
+
+                for (i in 0..3) {
+                    val langRect = GameRenderer.getSettingsLangOptionRect(i, screenWidth, screenHeight)
+                    if (langRect.contains(x, y)) {
+                        com.example.tosurvivevalhalla.language.LanguageManager.currentLanguage = languages[i]
+                        return true
+                    }
+                }
+
+                val backRect = GameRenderer.getSettingsBackBtnRect(screenWidth, screenHeight)
+                if (backRect.contains(x, y)) {
+                    gameState.isSettingsOpen = false
+                    return true
+                }
+            }
+            return true
+        }
+
+        // 1d. Potvrdzovací modal pre Reštart hry (Restart Confirm Modal)
+        if (gameState.isRestartConfirmOpen) {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                val yesRect = GameRenderer.getRestartConfirmYesBtnRect(screenWidth, screenHeight)
+                if (yesRect.contains(x, y)) {
+                    gameState.reset()
+                    return true
+                }
+
+                val noRect = GameRenderer.getRestartConfirmNoBtnRect(screenWidth, screenHeight)
+                if (noRect.contains(x, y)) {
+                    gameState.isRestartConfirmOpen = false
+                    return true
+                }
+            }
+            return true
+        }
+
+        // 2. Stlačenie tlačidla Pauza v HUD (vpravo hore) - funguje aj počas hrania aj počas pauzy!
+        val hudPauseRect = GameRenderer.getHudPauseBtnRect(screenWidth)
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && hudPauseRect.contains(x, y)) {
+            gameState.togglePause()
+            return true
+        }
+
+        // 3. Modálne okno Pauzy (ak je hra pozastavená)
         if (gameState.isPaused) {
             if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-                gameState.isPaused = false
+                // 1. POKRAČOVAŤ (RESUME)
+                val resumeRect = GameRenderer.getPauseResumeBtnRect(screenWidth, screenHeight)
+                if (resumeRect.contains(x, y)) {
+                    gameState.isPaused = false
+                    return true
+                }
+
+                // 2. REŠTART (RESTART)
+                val restartRect = GameRenderer.getPauseRestartBtnRect(screenWidth, screenHeight)
+                if (restartRect.contains(x, y)) {
+                    gameState.reset()
+                    return true
+                }
+
+                // 3. HLAVNÉ MENU (MAIN MENU)
+                val menuRect = GameRenderer.getPauseMainMenuBtnRect(screenWidth, screenHeight)
+                if (menuRect.contains(x, y)) {
+                    gameState.isPaused = false
+                    gameState.isMainMenuOpen = true
+                    return true
+                }
+
+                // 4. NASTAVENIA (SETTINGS)
+                val settingsRect = GameRenderer.getPauseSettingsBtnRect(screenWidth, screenHeight)
+                if (settingsRect.contains(x, y)) {
+                    gameState.isSettingsOpen = true
+                    return true
+                }
             }
             return true
         }
@@ -82,7 +178,5 @@ class GameEngine {
     fun setScreenSize(width: Int, height: Int) {
         gameState.screenWidth = width
         gameState.screenHeight = height
-        gameState.player.x = width / 2f
-        gameState.player.y = height / 2f
     }
 }

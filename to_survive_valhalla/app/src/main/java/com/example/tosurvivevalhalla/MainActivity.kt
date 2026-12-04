@@ -21,6 +21,9 @@ class MainActivity : ComponentActivity() {
 
         // Vytvoríme herné View
         gameView = GameView(this)
+        gameView.gameEngine.onExitApp = {
+            finish()
+        }
         setContentView(gameView)
     }
 
