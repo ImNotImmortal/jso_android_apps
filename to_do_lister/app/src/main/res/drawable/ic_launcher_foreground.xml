@@ -1,0 +1,38 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Clipboard Outline Background -->
+    <path
+        android:fillColor="#4F46E5"
+        android:pathData="M34,30 h40 a4,4 0 0,1 4,4 v46 a4,4 0 0,1 -4,4 h-40 a4,4 0 0,1 -4,-4 v-46 a4,4 0 0,1 4,-4 Z" />
+    <path
+        android:fillColor="#1E1F2B"
+        android:pathData="M38,34 h32 a2,2 0 0,1 2,2 v40 a2,2 0 0,1 -2,2 h-32 a2,2 0 0,1 -2,-2 v-40 a2,2 0 0,1 2,-2 Z" />
+    <!-- Clipboard Top Clip -->
+    <path
+        android:fillColor="#6366F1"
+        android:pathData="M44,26 h20 a2,2 0 0,1 2,2 v6 a2,2 0 0,1 -2,2 h-20 a2,2 0 0,1 -2,-2 v-6 a2,2 0 0,1 2,-2 Z" />
+    <!-- Checkmark 1 -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M42,43 l3,3 l7,-7 l2,2 l-9,9 l-5,-5 Z" />
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M56,43 h10 v3 h-10 Z" />
+    <!-- Checkmark 2 -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M42,55 l3,3 l7,-7 l2,2 l-9,9 l-5,-5 Z" />
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M56,55 h10 v3 h-10 Z" />
+    <!-- Checkmark 3 -->
+    <path
+        android:fillColor="#6366F1"
+        android:pathData="M42,67 l3,3 l7,-7 l2,2 l-9,9 l-5,-5 Z" />
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M56,67 h10 v3 h-10 Z" />
+</vector>
