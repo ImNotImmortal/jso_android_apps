@@ -2,6 +2,8 @@
 
 Vitajte v hlavnej dokumentácii projektu **To Survive Valhalla**, 2D top-down survivor hry vývíjanej v jazyku Kotlin pre platformu Android.
 
+**Aktuálna stabilná verzia:** `v0.0.1`
+
 ---
 
 ## 🏛️ Architektúra a Štruktúra Projektu

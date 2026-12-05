@@ -68,8 +68,8 @@ class FlameSpheres : ActiveEquipment {
         set(value) { properties.critChance = value }
 
     val fireCooldown: Float get() = 1f / shotsPerSecond
-    val remainingCooldown: Float get() = if (isOrbitActive || isVanishing) 0f else (fireCooldown - fireTimer).coerceAtLeast(0f)
-    val cooldownFraction: Float get() = if (!isOrbitActive && !isVanishing && fireCooldown > 0f) (remainingCooldown / fireCooldown).coerceIn(0f, 1f) else 0f
+    override val remainingCooldown: Float get() = if (isOrbitActive || isVanishing) 0f else (fireCooldown - fireTimer).coerceAtLeast(0f)
+    override val cooldownFraction: Float get() = if (!isOrbitActive && !isVanishing && fireCooldown > 0f) (remainingCooldown / fireCooldown).coerceIn(0f, 1f) else 0f
 
     /**
      * Zistí, či sú sféry viditeľné (buď v aktívnom trvaní alebo počas 1s fázy miznutia).

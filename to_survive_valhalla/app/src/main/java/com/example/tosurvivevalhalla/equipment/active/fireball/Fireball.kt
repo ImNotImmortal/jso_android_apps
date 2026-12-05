@@ -93,8 +93,8 @@ class Fireball : ActiveEquipment {
 
     // Cooldown v sekundách (2.0s v základe)
     val fireCooldown: Float get() = 1f / shotsPerSecond
-    val remainingCooldown: Float get() = (fireCooldown - fireTimer).coerceAtLeast(0f)
-    val cooldownFraction: Float get() = if (fireCooldown > 0f) (remainingCooldown / fireCooldown).coerceIn(0f, 1f) else 0f
+    override val remainingCooldown: Float get() = (fireCooldown - fireTimer).coerceAtLeast(0f)
+    override val cooldownFraction: Float get() = if (fireCooldown > 0f) (remainingCooldown / fireCooldown).coerceIn(0f, 1f) else 0f
 
     /**
      * Okamžite vynuluje cooldown ohnivej gule pri vylepšení, takže zbraň vystrelí ihneď.

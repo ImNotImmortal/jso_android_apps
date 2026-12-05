@@ -72,8 +72,8 @@ class FallingAxe : ActiveEquipment {
     val fireCooldown: Float get() = 1f / shotsPerSecond
 
     // Zostávajúci čas cooldownu a pomerné percento pre UI ukazovateľ
-    val remainingCooldown: Float get() = (fireCooldown - fireTimer).coerceAtLeast(0f)
-    val cooldownFraction: Float get() = if (fireCooldown > 0f) (remainingCooldown / fireCooldown).coerceIn(0f, 1f) else 0f
+    override val remainingCooldown: Float get() = (fireCooldown - fireTimer).coerceAtLeast(0f)
+    override val cooldownFraction: Float get() = if (fireCooldown > 0f) (remainingCooldown / fireCooldown).coerceIn(0f, 1f) else 0f
 
     /**
      * Okamžite vynuluje cooldown padajúcej sekery pri vylepšení, takže zbraň vystrelí ihneď.

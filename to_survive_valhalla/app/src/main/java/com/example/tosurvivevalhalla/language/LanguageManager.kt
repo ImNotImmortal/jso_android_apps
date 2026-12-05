@@ -26,9 +26,11 @@ enum class StringKey {
     START_GAME_BUTTON,
     EXIT_GAME_BUTTON,
 
-    // Restart Confirmation Modal
+    // Restart & Exit Confirmation Modals
     RESTART_CONFIRM_TITLE,
     RESTART_CONFIRM_SUBTITLE,
+    MAIN_MENU_CONFIRM_TITLE,
+    MAIN_MENU_CONFIRM_SUBTITLE,
     YES_BUTTON,
     NO_BUTTON,
 
@@ -325,6 +327,8 @@ object LanguageManager {
 
             StringKey.RESTART_CONFIRM_TITLE -> "RESTART GAME?"
             StringKey.RESTART_CONFIRM_SUBTITLE -> "Are you sure you want to restart?"
+            StringKey.MAIN_MENU_CONFIRM_TITLE -> "EXIT TO MAIN MENU?"
+            StringKey.MAIN_MENU_CONFIRM_SUBTITLE -> "Are you sure you want to return to the main menu?"
             StringKey.YES_BUTTON -> "YES"
             StringKey.NO_BUTTON -> "NO"
 
@@ -570,6 +574,8 @@ object LanguageManager {
 
             StringKey.RESTART_CONFIRM_TITLE -> "REŠTARTOVAŤ HRU?"
             StringKey.RESTART_CONFIRM_SUBTITLE -> "Naozaj chceš reštartovať hru?"
+            StringKey.MAIN_MENU_CONFIRM_TITLE -> "UKONČIŤ DO MENU?"
+            StringKey.MAIN_MENU_CONFIRM_SUBTITLE -> "Naozaj sa chceš vrátiť do hlavného menu?"
             StringKey.YES_BUTTON -> "ÁNO"
             StringKey.NO_BUTTON -> "NIE"
 
@@ -815,6 +821,8 @@ object LanguageManager {
 
             StringKey.RESTART_CONFIRM_TITLE -> "RESTARTOVAT HRU?"
             StringKey.RESTART_CONFIRM_SUBTITLE -> "Opravdu chceš restartovat hru?"
+            StringKey.MAIN_MENU_CONFIRM_TITLE -> "UKONČIT DO MENU?"
+            StringKey.MAIN_MENU_CONFIRM_SUBTITLE -> "Opravdu se chceš vrátit do hlavní nabídky?"
             StringKey.YES_BUTTON -> "ANO"
             StringKey.NO_BUTTON -> "NE"
 

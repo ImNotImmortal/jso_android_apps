@@ -1,10 +1,12 @@
 package com.example.tosurvivevalhalla.game
 
 import com.example.tosurvivevalhalla.enemies.EnemySpawner
+import com.example.tosurvivevalhalla.equipment.active.ActiveEquipment
 import com.example.tosurvivevalhalla.equipment.active.bow.Bow
 import com.example.tosurvivevalhalla.player.Player
 import com.example.tosurvivevalhalla.progression.XpOrb
 import com.example.tosurvivevalhalla.ui.Joystick
+import com.example.tosurvivevalhalla.upgrades.UpgradeType
 import kotlin.math.sqrt
 
 /**
@@ -77,6 +79,9 @@ class GameState {
     // Boolean pre hlavné menu (aplikácia štartuje s Main Menu)
     var isMainMenuOpen: Boolean = true
 
+    // Boolean pre potvrdzovací modal ukončenia hry do menu
+    var isMainMenuConfirmOpen: Boolean = false
+
     /**
      * Pridá nové vyskakujúce číslo poškodenia s jemným náhodným posunom pozície.
      */
@@ -109,10 +114,41 @@ class GameState {
     // Zoznam 3 aktuálne ponúknutých vylepšení v modálnom okne
     val currentUpgradeOptions = mutableListOf<com.example.tosurvivevalhalla.upgrades.UpgradeOption>()
 
+    // Poradie odomknutých zbraní pre vykreslenie v Action Bare
+    val unlockedWeaponOrder = mutableListOf<UpgradeType>(UpgradeType.BOW_UPGRADE)
+
+    fun getOrderedUnlockedWeapons(): List<Pair<ActiveEquipment, UpgradeType>> {
+        val map = mapOf(
+            UpgradeType.BOW_UPGRADE to bow,
+            UpgradeType.THROWING_AXE_UPGRADE to throwingAxe,
+            UpgradeType.SWORD_UPGRADE to sword,
+            UpgradeType.FLAME_SPHERES_UPGRADE to flameSpheres,
+            UpgradeType.MJOLNIR_UPGRADE to mjolnir,
+            UpgradeType.FALLING_AXE_UPGRADE to fallingAxe,
+            UpgradeType.FIREBALL_UPGRADE to fireball,
+            UpgradeType.CHAIN_LIGHTNING_UPGRADE to chainLightning
+        )
+        for ((type, eq) in map) {
+            if (eq.isUnlocked && !unlockedWeaponOrder.contains(type)) {
+                unlockedWeaponOrder.add(type)
+            }
+        }
+        val result = mutableListOf<Pair<ActiveEquipment, UpgradeType>>()
+        for (type in unlockedWeaponOrder) {
+            val eq = map[type]
+            if (eq != null && eq.isUnlocked) {
+                result.add(eq to type)
+            }
+        }
+        return result
+    }
+
     fun togglePause() {
         if (!isGameOver && !isLevelUpModalOpen) {
             if (isRestartConfirmOpen) {
                 isRestartConfirmOpen = false
+            } else if (isMainMenuConfirmOpen) {
+                isMainMenuConfirmOpen = false
             } else if (isSettingsOpen) {
                 isSettingsOpen = false
             } else {
@@ -132,6 +168,12 @@ class GameState {
         if (index in currentUpgradeOptions.indices) {
             val selected = currentUpgradeOptions[index]
             selected.applyUpgrade(this)
+
+            if (selected.type != UpgradeType.HEAL_FALLBACK) {
+                if (!unlockedWeaponOrder.contains(selected.type)) {
+                    unlockedWeaponOrder.add(selected.type)
+                }
+            }
 
             if (player.pendingLevelUps > 0) {
                 player.pendingLevelUps -= 1
@@ -177,9 +219,29 @@ class GameState {
             val hitDist = enemy.radius + playerRadius
 
             if (distSq <= hitDist * hitDist) {
-                // Nepriateľ udeľuje poškodenie hrdinovi pri dotyku
-                player.takeDamage(enemy.damagePerSecond * deltaTime)
+                // Pri nadviazaní dotyku sa prvý útok odloží o 0.5s
+                if (!enemy.isTouchingPlayer) {
+                    enemy.onStartTouchPlayer()
+                }
+
+                // Po uplynutí 0.5s sa vykoná útok
+                if (enemy.canAttack) {
+                    enemy.performAttack(player)
+                }
+            } else {
+                if (enemy.isTouchingPlayer) {
+                    enemy.onStopTouchPlayer()
+                }
             }
+        }
+
+        // Kontrola okamžitej smrti po zásahu nepriateľom
+        if (player.isDead) {
+            isGameOver = true
+            isPaused = true
+            isLevelUpModalOpen = false
+            joystick.onTouchUp()
+            return
         }
 
         // 3. Zber a čistenie skúsenostných guličiek (XP Orbs)
@@ -287,9 +349,12 @@ class GameState {
         isRestartConfirmOpen = false
         isLevelUpModalOpen = false
         currentUpgradeOptions.clear()
+        unlockedWeaponOrder.clear()
+        unlockedWeaponOrder.add(UpgradeType.BOW_UPGRADE)
         accumulatedDespawnedXp = 0
         damageTexts.clear()
         isMainMenuOpen = false
+        isMainMenuConfirmOpen = false
 
         player.reset()
         enemySpawner.reset()

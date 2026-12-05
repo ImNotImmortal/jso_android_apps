@@ -62,8 +62,8 @@ class ThrowingAxe : ActiveEquipment {
         set(value) { properties.burstCount = value }
 
     val fireCooldown: Float get() = 1f / shotsPerSecond
-    val remainingCooldown: Float get() = (fireCooldown - fireTimer).coerceAtLeast(0f)
-    val cooldownFraction: Float get() = if (fireCooldown > 0f) (remainingCooldown / fireCooldown).coerceIn(0f, 1f) else 0f
+    override val remainingCooldown: Float get() = (fireCooldown - fireTimer).coerceAtLeast(0f)
+    override val cooldownFraction: Float get() = if (fireCooldown > 0f) (remainingCooldown / fireCooldown).coerceIn(0f, 1f) else 0f
 
     fun resetCooldown() {
         fireTimer = fireCooldown

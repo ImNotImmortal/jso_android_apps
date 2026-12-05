@@ -28,18 +28,64 @@ class WalkingTree(
     // Kolízny polomer tela nepriateľa (36 px pre zásah šípom a útok na hráča)
     var radius: Float = 36f
 
-    // Poškodenie, ktoré nepriateľ udeľuje hrdinovi pri dotyku za sekundu (1.0 HP/s)
-    var damagePerSecond: Float = 1.0f
+    // Poškodenie pri jednom útoku na hrdinu (1.0 HP za útok)
+    var attackDamage: Float = 1.0f
+    var damagePerSecond: Float get() = attackDamage; set(value) { attackDamage = value }
+
+    // Trvanie pauzy pred prvým útokom po nadviazaní dotyku s hráčom (0.5s)
+    var initialAttackDelay: Float = 0.5f
+
+    // Trvanie pauzy (cooldownu) medzi ďalšími opakovanými útokmi monštra v sekundách (1.0s)
+    var attackCooldownDuration: Float = 1.0f
+
+    // Odpočet časovača pre útok
+    var attackCooldownTimer: Float = 0f
+
+    // Sledovanie, či bol nepriateľ v dotyku s hráčom
+    var isTouchingPlayer: Boolean = false
+
+    // Udáva, či je monštro pripravené zaútočiť na hráča
+    val canAttack: Boolean get() = isAlive && attackCooldownTimer <= 0f
 
     // Udáva, či je nepriateľ stále živý v hernom svete
     var isAlive: Boolean = true
 
     /**
-     * Aktualizuje pohyb nepriateľa smerom k hrdinovi.
+     * Vykoná útok na hrdinu a reštartuje časovač cooldownu pre nasledujúce útoky.
+     */
+    fun performAttack(player: com.example.tosurvivevalhalla.player.Player) {
+        if (!canAttack) return
+        player.takeDamage(attackDamage)
+        attackCooldownTimer = attackCooldownDuration
+    }
+
+    /**
+     * Spustené pri nadviazaní dotyku s hráčom. Nastaví časovač prvého útoku na 0.5s.
+     */
+    fun onStartTouchPlayer() {
+        if (!isTouchingPlayer) {
+            isTouchingPlayer = true
+            attackCooldownTimer = initialAttackDelay
+        }
+    }
+
+    /**
+     * Spustené keď nepriateľ stratí dotyk s hráčom.
+     */
+    fun onStopTouchPlayer() {
+        isTouchingPlayer = false
+    }
+
+    /**
+     * Aktualizuje pohyb nepriateľa smerom k hrdinovi a odčítava časovač cooldownu útoku.
      * Ak je už pri hráčovi, udržiava si od neho tesný odstup.
      */
     fun update(deltaTime: Float, targetX: Float, targetY: Float, playerRadius: Float = 40f) {
         if (!isAlive) return
+
+        if (attackCooldownTimer > 0f) {
+            attackCooldownTimer = (attackCooldownTimer - deltaTime).coerceAtLeast(0f)
+        }
 
         val dx = targetX - x
         val dy = targetY - y

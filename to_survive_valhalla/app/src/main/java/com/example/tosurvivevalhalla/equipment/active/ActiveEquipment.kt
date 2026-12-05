@@ -13,6 +13,9 @@ interface ActiveEquipment {
     val level: Int get() = totalUpgrades + 1
     var isUnlocked: Boolean
 
+    val remainingCooldown: Float get() = 0f
+    val cooldownFraction: Float get() = 0f
+
     fun update(
         deltaTime: Float,
         playerX: Float,

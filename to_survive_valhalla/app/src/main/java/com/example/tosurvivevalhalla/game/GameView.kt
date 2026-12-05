@@ -27,6 +27,7 @@ class GameView @JvmOverloads constructor(
         val handled = gameEngine.handleTouchEvent(event)
         if (handled) {
             performClick()
+            invalidate()
         }
         return handled || super.onTouchEvent(event)
     }

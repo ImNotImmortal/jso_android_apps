@@ -152,18 +152,12 @@ class BowUpgradeTest {
         state.enemySpawner.enemies.add(nearEnemy)
         state.enemySpawner.enemies.add(farEnemy)
 
-        // Vystrelíme a vykonáme update, šíp zasiahne nearEnemy
-        state.update(0.7f)
+        // Odsimulujeme 1.5 sekundy v malých časových krokoch (0.05s) pre presnú kolíziu
+        repeat(30) { state.update(0.05f) }
 
-        // Posunieme šíp k nearEnemy pre zásah
-        val arrow = state.bow.arrows.first()
-        arrow.x = 100f
-        arrow.y = 0f
-
-        state.update(0.01f)
-
-        // Šíp by sa nemal odraziť na farEnemy, pretože je ďalej ako 550 px
-        assertFalse("Arrow should despawn because far enemy exceeds ricochet radius", arrow.isActive)
+        // Šíp zasiahol nearEnemy, no neodrazil sa na farEnemy (pretože 1300 px > 550 px)
+        assertTrue("Near enemy took impact damage", nearEnemy.hp < 100)
+        assertEquals("Far enemy took no damage because it was beyond ricochet radius", 100, farEnemy.hp)
     }
 
     @Test

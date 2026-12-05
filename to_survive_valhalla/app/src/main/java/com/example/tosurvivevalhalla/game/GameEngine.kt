@@ -16,19 +16,23 @@ class GameEngine {
     }
 
     fun handleTouchEvent(event: MotionEvent): Boolean {
-        // 1. Reštart po prehres (Game Over)
-        if (gameState.isGameOver) {
-            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-                gameState.reset()
-            }
-            return true
-        }
-
         val x = event.x
         val y = event.y
 
         val screenWidth = if (gameState.screenWidth > 0) gameState.screenWidth.toFloat() else 1080f
         val screenHeight = if (gameState.screenHeight > 0) gameState.screenHeight.toFloat() else 2400f
+
+        // 1. Reštart po prehre (Game Over) - kliknutie na tlačidlo "ZNOVA HRAŤ"
+        if (gameState.isGameOver) {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                val retryBtnRect = GameRenderer.getGameOverRetryBtnRect(screenWidth, screenHeight)
+                if (retryBtnRect.contains(x, y)) {
+                    gameState.reset()
+                    return true
+                }
+            }
+            return true
+        }
 
         // 1a. Ovládanie v Hlavnom Menu (Main Menu)
         if (gameState.isMainMenuOpen) {
@@ -107,7 +111,26 @@ class GameEngine {
             return true
         }
 
-        // 2. Stlačenie tlačidla Pauza v HUD (vpravo hore) - funguje aj počas hrania aj počas pauzy!
+        // 1e. Potvrdzovací modal pre Ukončenie hry do menu (Main Menu Confirm Modal)
+        if (gameState.isMainMenuConfirmOpen) {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                val yesRect = GameRenderer.getMainMenuConfirmYesBtnRect(screenWidth, screenHeight)
+                if (yesRect.contains(x, y)) {
+                    gameState.reset()
+                    gameState.isMainMenuOpen = true
+                    return true
+                }
+
+                val noRect = GameRenderer.getMainMenuConfirmNoBtnRect(screenWidth, screenHeight)
+                if (noRect.contains(x, y)) {
+                    gameState.isMainMenuConfirmOpen = false
+                    return true
+                }
+            }
+            return true
+        }
+
+        // 2. Stlačenie tlačidla Pauza v HUD (vpravo hore)
         val hudPauseRect = GameRenderer.getHudPauseBtnRect(screenWidth)
         if (event.actionMasked == MotionEvent.ACTION_DOWN && hudPauseRect.contains(x, y)) {
             gameState.togglePause()
@@ -124,25 +147,17 @@ class GameEngine {
                     return true
                 }
 
-                // 2. REŠTART (RESTART)
+                // 2. REŠTART (RESTART) -> Otvorí potvrdzovací modal na reštart
                 val restartRect = GameRenderer.getPauseRestartBtnRect(screenWidth, screenHeight)
                 if (restartRect.contains(x, y)) {
-                    gameState.reset()
+                    gameState.isRestartConfirmOpen = true
                     return true
                 }
 
-                // 3. HLAVNÉ MENU (MAIN MENU)
-                val menuRect = GameRenderer.getPauseMainMenuBtnRect(screenWidth, screenHeight)
-                if (menuRect.contains(x, y)) {
-                    gameState.isPaused = false
-                    gameState.isMainMenuOpen = true
-                    return true
-                }
-
-                // 4. NASTAVENIA (SETTINGS)
-                val settingsRect = GameRenderer.getPauseSettingsBtnRect(screenWidth, screenHeight)
-                if (settingsRect.contains(x, y)) {
-                    gameState.isSettingsOpen = true
+                // 3. UKONČIŤ HRU (EXIT TO MAIN MENU) -> Otvorí potvrdzovací modal na návrat do menu
+                val exitRect = GameRenderer.getPauseExitBtnRect(screenWidth, screenHeight)
+                if (exitRect.contains(x, y)) {
+                    gameState.isMainMenuConfirmOpen = true
                     return true
                 }
             }
