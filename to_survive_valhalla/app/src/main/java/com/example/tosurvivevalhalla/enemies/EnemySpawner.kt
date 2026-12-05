@@ -1,6 +1,7 @@
 package com.example.tosurvivevalhalla.enemies
 
 import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.enemies.wildwolf.WildWolf
 import kotlin.math.floor
 import kotlin.math.sqrt
 import kotlin.random.Random
@@ -26,10 +27,12 @@ data class EnemyTypeConfig(
     val endTimeSeconds: Float? = null,     // Čas hry, kedy sa spawn tohto nepriateľa nadobro vypne
     val endPlayerLevel: Int? = null,       // Úroveň hráča, pri ktorej sa spawn tohto nepriateľa nadobro vypne
     val maxTotalSpawns: Int? = null,       // Maximálny celkový počet spawnutých kusov za celú hru
+    val maxActiveCount: Int? = null,       // Maximálny okamžitý počet živých kusov na mape naraz (napr. 35)
     
     // Fyzikálne vlastnosti monštra
     val speed: Float = 140f,
     val damagePerSecond: Float = 1.0f,
+    val critChance: Float = 0f,
     val radius: Float = 36f
 )
 
@@ -52,7 +55,7 @@ class EnemyTypeState(
 class EnemySpawner {
 
     // Zoznam všetkých aktívnych nepriateľov prítomných v hernom svete
-    val enemies: MutableList<WalkingTree> = mutableListOf()
+    val enemies: MutableList<Enemy> = mutableListOf()
 
     // Akcia spustená pri smrti nepriateľa (zabezpečí vznik XP guličky na mieste smrti v GameState)
     var onEnemyDied: ((Float, Float) -> Unit)? = null
@@ -63,6 +66,7 @@ class EnemySpawner {
     init {
         // Zaregistrujeme jednotlivé typy nepriateľov a ich štartovacie pravidlá
         registerEnemyType(WalkingTree.Config)
+        registerEnemyType(WildWolf.Config)
     }
 
     /**
@@ -115,6 +119,8 @@ class EnemySpawner {
                 if (state.spawnTimer >= config.spawnIntervalSeconds) {
                     state.spawnTimer = 0f
 
+                    val currentActiveCount = enemies.count { it.isAlive && it.typeId == config.typeId }
+
                     // Zistíme, či sme stále v nábehovej fáze (Warm-up) alebo už v plnej prevádzke
                     val timeSinceStart = survivalTimeSeconds - config.startTimeSeconds
                     val currentSpawnQuantity = if (timeSinceStart < config.warmupDurationSeconds) {
@@ -123,13 +129,20 @@ class EnemySpawner {
                         config.targetSpawnQuantity
                     }
 
-                    // Obmedzenie počtu spawnov, aby sme neprekročili maxTotalSpawns (ak je nastavený)
-                    val remainingSpawns = if (config.maxTotalSpawns != null) {
-                        config.maxTotalSpawns - state.totalSpawnedCount
-                    } else {
-                        currentSpawnQuantity
+                    // Obmedzenie počtu spawnov podľa maxTotalSpawns aj maxActiveCount (okamžitý limit na mape)
+                    var allowedSpawnQuantity = currentSpawnQuantity
+
+                    if (config.maxTotalSpawns != null) {
+                        val remainingTotal = config.maxTotalSpawns - state.totalSpawnedCount
+                        allowedSpawnQuantity = minOf(allowedSpawnQuantity, remainingTotal)
                     }
-                    val actualSpawnQuantity = minOf(currentSpawnQuantity, remainingSpawns)
+
+                    if (config.maxActiveCount != null) {
+                        val remainingActiveSlots = config.maxActiveCount - currentActiveCount
+                        allowedSpawnQuantity = minOf(allowedSpawnQuantity, remainingActiveSlots)
+                    }
+
+                    val actualSpawnQuantity = allowedSpawnQuantity.coerceAtLeast(0)
 
                     // Výpočet škálovaného HP pre tento typ nepriateľa
                     val scaledHp = calculateScaledHp(config, state, survivalTimeSeconds, playerLevel)
@@ -216,11 +229,17 @@ class EnemySpawner {
         screenWidth: Int,
         screenHeight: Int
     ) {
-        val enemy = WalkingTree(hp = scaledHp, maxHp = scaledHp) { deadX, deadY ->
-            onEnemyDied?.invoke(deadX, deadY)
+        val enemy: Enemy = when (config.typeId) {
+            WildWolf.Config.typeId -> WildWolf(hp = scaledHp, maxHp = scaledHp) { deadX, deadY ->
+                onEnemyDied?.invoke(deadX, deadY)
+            }
+            else -> WalkingTree(hp = scaledHp, maxHp = scaledHp) { deadX, deadY ->
+                onEnemyDied?.invoke(deadX, deadY)
+            }
         }
         enemy.speed = config.speed
         enemy.damagePerSecond = config.damagePerSecond
+        enemy.critChance = config.critChance
         enemy.radius = config.radius
         placeOutsideScreen(enemy, playerX, playerY, screenWidth, screenHeight)
         enemies.add(enemy)
@@ -268,7 +287,7 @@ class EnemySpawner {
      * Umiestni nepriateľa tesne za jeden z 4 okrajov viditeľnej plochy.
      */
     private fun placeOutsideScreen(
-        enemy: WalkingTree,
+        enemy: Enemy,
         playerX: Float,
         playerY: Float,
         screenWidth: Int,
@@ -309,6 +328,8 @@ class EnemySpawner {
         for (state in enemyTypeStates) {
             state.spawnTimer = 0f
             state.unlockPlayerLevel = null
+            state.totalSpawnedCount = 0
+            state.isDespawnedPermanently = false
         }
     }
 }

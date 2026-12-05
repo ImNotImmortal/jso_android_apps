@@ -12,7 +12,15 @@ import kotlin.math.sqrt
 /**
  * Udržiava stav celej hry - pozíciu hráča, joystick, nepriateľov, zbrane, skúsenosti (XP), HP, pauzu a Game Over.
  */
-class GameState {
+class GameState(
+    // Boolean pre hlavné menu (v GameEngine štartuje aplikácia s otvoreným Main Menu)
+    var isMainMenuOpen: Boolean = false
+) {
+    companion object {
+        // Maximálny počet aktívnych zbraní / útokov, ktoré si hráč môže v jednej hre vybrať (8 slotov v Action Bare)
+        const val MAX_ACTIVE_WEAPONS: Int = 8
+    }
+
     var screenWidth: Int = 0
     var screenHeight: Int = 0
 
@@ -70,14 +78,16 @@ class GameState {
             addDamageText(hitX, hitY, damage, isCrit)
         }
     }
+    val thunderstrike = com.example.tosurvivevalhalla.equipment.active.thunderstrike.Thunderstrike().apply {
+        onEnemyHit = { hitX, hitY, damage, isCrit ->
+            addDamageText(hitX, hitY, damage, isCrit)
+        }
+    }
 
     val xpOrbs = mutableListOf<XpOrb>()
 
     // Zoznam všetkých aktívnych vyskakujúcich čísel poškodenia (Damage Text)
     val damageTexts = mutableListOf<DamageText>()
-
-    // Boolean pre hlavné menu (aplikácia štartuje s Main Menu)
-    var isMainMenuOpen: Boolean = true
 
     // Boolean pre potvrdzovací modal ukončenia hry do menu
     var isMainMenuConfirmOpen: Boolean = false
@@ -126,7 +136,8 @@ class GameState {
             UpgradeType.MJOLNIR_UPGRADE to mjolnir,
             UpgradeType.FALLING_AXE_UPGRADE to fallingAxe,
             UpgradeType.FIREBALL_UPGRADE to fireball,
-            UpgradeType.CHAIN_LIGHTNING_UPGRADE to chainLightning
+            UpgradeType.CHAIN_LIGHTNING_UPGRADE to chainLightning,
+            UpgradeType.THUNDERSTRIKE_UPGRADE to thunderstrike
         )
         for ((type, eq) in map) {
             if (eq.isUnlocked && !unlockedWeaponOrder.contains(type)) {
@@ -144,7 +155,7 @@ class GameState {
     }
 
     fun togglePause() {
-        if (!isGameOver && !isLevelUpModalOpen) {
+        if (!isMainMenuOpen && !isGameOver && !isLevelUpModalOpen) {
             if (isRestartConfirmOpen) {
                 isRestartConfirmOpen = false
             } else if (isMainMenuConfirmOpen) {
@@ -190,6 +201,9 @@ class GameState {
     }
 
     fun update(deltaTime: Float) {
+        // Kým je otvorené hlavné menu, herná simulácia vôbec nebeží
+        if (isMainMenuOpen) return
+
         // Ak čaká postup na novú úroveň, otvoríme modálne okno výberu
         if (player.pendingLevelUps > 0 && !isLevelUpModalOpen && !isGameOver) {
             isLevelUpModalOpen = true
@@ -329,6 +343,7 @@ class GameState {
         if (fallingAxe.isUnlocked) fallingAxe.update(deltaTime, player.x, player.y, enemySpawner.enemies, screenWidth, screenHeight)
         if (fireball.isUnlocked) fireball.update(deltaTime, player.x, player.y, enemySpawner.enemies, screenWidth, screenHeight)
         if (chainLightning.isUnlocked) chainLightning.update(deltaTime, player.x, player.y, enemySpawner.enemies, screenWidth, screenHeight)
+        if (thunderstrike.isUnlocked) thunderstrike.update(deltaTime, player.x, player.y, enemySpawner.enemies, screenWidth, screenHeight)
 
         // 6. Aktualizácia a čistenie vyskakujúcich čísel poškodenia (Damage Text)
         val textIter = damageTexts.iterator()
@@ -366,6 +381,7 @@ class GameState {
         fallingAxe.reset()
         fireball.reset()
         chainLightning.reset()
+        thunderstrike.reset()
         xpOrbs.clear()
         joystick.onTouchUp()
     }

@@ -98,25 +98,7 @@ object BowUpgrades {
             )
         }
 
-        // 5. Rýchlosť letu šípu (max 1800 px/s)
-        if (bow.arrowSpeed < 1800f) {
-            pool.add(
-                UpgradeOption(
-                    id = "bow_attr_arrow_speed",
-                    titleKey = StringKey.BOW_ARROW_SPEED_TITLE,
-                    descriptionKey = StringKey.BOW_ARROW_SPEED_DESC,
-                    levelBadgeKey = StringKey.BOW_BADGE,
-                    type = UpgradeType.BOW_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.bow.arrowSpeed *= 1.25f
-                        state.bow.totalUpgrades += 1
-                        state.bow.resetCooldown()
-                    }
-                )
-            )
-        }
+
 
         // 6. Kritický zásah (max 60%)
         if (bow.critChance < 0.60f) {

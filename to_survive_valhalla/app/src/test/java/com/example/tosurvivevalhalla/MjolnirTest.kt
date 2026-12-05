@@ -42,6 +42,9 @@ class MjolnirTest {
         state.update(3.9f)
         assertTrue("Mjolnir should not fire before 4.0s cooldown", state.mjolnir.projectiles.isEmpty())
 
+        // Odstránime náhodne spawnutých nepriateľov, aby Mjolnir cielil deterministicky na testovací cieľ
+        state.enemySpawner.enemies.retainAll { it === enemy }
+
         // 2. Po 4.0s sa Mjolnir vystrelí
         state.update(0.15f)
         assertEquals("Mjolnir should fire after 4.0s cooldown", 1, state.mjolnir.projectiles.size)

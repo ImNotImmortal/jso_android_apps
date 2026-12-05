@@ -1,6 +1,6 @@
 package com.example.tosurvivevalhalla.equipment.active.flamespheres
 
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.enemies.Enemy
 import com.example.tosurvivevalhalla.equipment.active.ActiveEquipment
 import kotlin.math.cos
 import kotlin.math.sin
@@ -31,7 +31,7 @@ class FlameSpheres : ActiveEquipment {
 
     var currentAngleDeg: Float = 0f
     private var totalGameTime: Float = 0f
-    private val lastHitTimes = mutableMapOf<WalkingTree, Float>()
+    private val lastHitTimes = mutableMapOf<Enemy, Float>()
 
     override var totalUpgrades: Int
         get() = properties.totalUpgrades
@@ -100,7 +100,7 @@ class FlameSpheres : ActiveEquipment {
         deltaTime: Float,
         playerX: Float,
         playerY: Float,
-        enemies: List<WalkingTree>,
+        enemies: List<Enemy>,
         screenWidth: Int,
         screenHeight: Int
     ) {

@@ -25,8 +25,8 @@ class FallingAxeProjectile(
     // Počet dodatočných nepriateľov, cez ktorých sekera prejde pri páde (penetrácia)
     val pierceCount: Int = 0
 ) {
-    // Polomer zásahovej plochy sekery (32 px)
-    var radius: Float = 32f
+    // Polomer zásahovej plochy sekery (45 px – zväčšené o ~40% z pôvodných 32 px)
+    var radius: Float = 45f
 
     // Uhlová rotácia sekery pri lete a páde
     var rotationAngle: Float = 0f

@@ -25,6 +25,7 @@ class UnlockWeaponsActionBarTest {
         assertFalse(state.fallingAxe.isUnlocked)
         assertFalse(state.fireball.isUnlocked)
         assertFalse(state.chainLightning.isUnlocked)
+        assertFalse(state.thunderstrike.isUnlocked)
     }
 
     @Test

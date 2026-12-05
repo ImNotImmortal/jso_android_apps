@@ -1,6 +1,6 @@
 package com.example.tosurvivevalhalla.equipment.active.chainlightning
 
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.enemies.Enemy
 import com.example.tosurvivevalhalla.equipment.active.ActiveEquipment
 import kotlin.math.sqrt
 import kotlin.random.Random
@@ -96,7 +96,7 @@ class ChainLightning : ActiveEquipment {
         deltaTime: Float,
         playerX: Float,
         playerY: Float,
-        enemies: List<WalkingTree>,
+        enemies: List<Enemy>,
         screenWidth: Int,
         screenHeight: Int
     ) {
@@ -134,7 +134,7 @@ class ChainLightning : ActiveEquipment {
     /**
      * Vykoná reťazový bleskový útok spájajúci hrdinu a reťaz nepriateľov.
      */
-    private fun castLightning(playerX: Float, playerY: Float, aliveEnemies: List<WalkingTree>) {
+    private fun castLightning(playerX: Float, playerY: Float, aliveEnemies: List<Enemy>) {
         if (aliveEnemies.isEmpty()) return
 
         // Vyhľadanie prvotných cieľov podľa multicastCount
@@ -145,11 +145,11 @@ class ChainLightning : ActiveEquipment {
         }.take(multicastCount)
 
         for (primaryTarget in sortedPrimaryTargets) {
-            val visited = mutableSetOf<WalkingTree>()
+            val visited = mutableSetOf<Enemy>()
             val boltPoints = mutableListOf<Pair<Float, Float>>()
             boltPoints.add(Pair(playerX, playerY))
 
-            var currentEnemy: WalkingTree? = primaryTarget
+            var currentEnemy: Enemy? = primaryTarget
             var currentDamage = damage.toFloat()
 
             // Reťazenie preskokov blesku (1 primárny + chainCount preskokov)

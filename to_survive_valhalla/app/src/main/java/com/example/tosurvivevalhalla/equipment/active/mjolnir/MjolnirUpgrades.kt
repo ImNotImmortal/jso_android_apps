@@ -97,25 +97,7 @@ object MjolnirUpgrades {
             )
         }
 
-        // 5. Rýchlejší let kladiva (+25%)
-        if (mjolnir.flySpeed < 1500f) {
-            pool.add(
-                UpgradeOption(
-                    id = "mjolnir_attr_flyspeed",
-                    titleKey = StringKey.MJOLNIR_FLYSPEED_TITLE,
-                    descriptionKey = StringKey.MJOLNIR_FLYSPEED_DESC,
-                    levelBadgeKey = StringKey.MJOLNIR_BADGE,
-                    type = UpgradeType.MJOLNIR_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.mjolnir.flySpeed *= 1.25f
-                        state.mjolnir.totalUpgrades += 1
-                        state.mjolnir.resetCooldown()
-                    }
-                )
-            )
-        }
+
 
         // 6. Kritický zásah (max 60%)
         if (mjolnir.critChance < 0.60f) {

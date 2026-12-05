@@ -34,8 +34,8 @@ class Player(
     var pendingLevelUps: Int = 0
 
     // --- Pohyb a Fyzika ---
-    // Maximálna rýchlosť behu hrdinu (520 px/s = určuje, ako rýchlo postava prebieha svetom).
-    var maxSpeed: Float = 450f
+    // Maximálna rýchlosť behu hrdinu (350 px/s = určuje, ako rýchlo postava prebieha svetom).
+    var maxSpeed: Float = 350f
 
     // Aktuálna okamžitá rýchlosť v osi X (zabezpečuje plynulé zrýchlenie a dobeh).
     var currentVelX: Float = 0f
@@ -52,6 +52,9 @@ class Player(
 
     // Udáva, či sa postava aktuálne pohybuje (používa sa na spustenie animácie chôdze).
     var isMoving: Boolean = false
+
+    // Časovač fázy animácie pohybu / dýchania vikingského lukostrelca.
+    var animTime: Float = 0f
 
     /**
      * Udelí hráčovi poškodenie (uberie zo zdravia HP).
@@ -98,6 +101,7 @@ class Player(
         currentVelY = 0f
         isFacingRight = true
         isMoving = false
+        animTime = 0f
     }
 
     /**
@@ -143,5 +147,13 @@ class Player(
         // Aktualizácia pozície hrdinu vo svete
         x += currentVelX * deltaTime
         y += currentVelY * deltaTime
+
+        // Posun fázy animácie podľa aktuálnej rýchlosti behu (alebo pokojné dýchanie pri státí)
+        val currentSpeed = sqrt(currentVelX * currentVelX + currentVelY * currentVelY)
+        if (isMoving || currentSpeed > 20f) {
+            animTime += deltaTime * (currentSpeed / 34f).coerceAtLeast(3.0f)
+        } else {
+            animTime += deltaTime * 2.4f
+        }
     }
 }

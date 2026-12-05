@@ -1,6 +1,6 @@
 package com.example.tosurvivevalhalla.equipment.active.fallingaxe
 
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.enemies.Enemy
 import com.example.tosurvivevalhalla.equipment.active.ActiveEquipment
 import kotlin.math.atan2
 import kotlin.math.sqrt
@@ -92,7 +92,7 @@ class FallingAxe : ActiveEquipment {
         deltaTime: Float,
         playerX: Float,
         playerY: Float,
-        enemies: List<WalkingTree>,
+        enemies: List<Enemy>,
         screenWidth: Int,
         screenHeight: Int
     ) {
@@ -161,7 +161,7 @@ class FallingAxe : ActiveEquipment {
     /**
      * Vyhodí požadovaný počet padajúcich sekier krátko nad hrdinu.
      */
-    private fun launchFallingAxes(playerX: Float, playerY: Float, aliveEnemies: List<WalkingTree>) {
+    private fun launchFallingAxes(playerX: Float, playerY: Float, aliveEnemies: List<Enemy>) {
         val sortedTargets = aliveEnemies.sortedBy { enemy ->
             val dx = enemy.x - playerX
             val dy = enemy.y - playerY

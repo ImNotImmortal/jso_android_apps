@@ -43,6 +43,9 @@ class ThrowingAxeTest {
         state.update(2.9f)
         assertTrue("Throwing axe should not fire before 3.0s cooldown", state.throwingAxe.projectiles.isEmpty())
 
+        // Odstránime náhodne spawnutých nepriateľov, aby sekera cielila deterministicky na testovací cieľ
+        state.enemySpawner.enemies.retainAll { it === enemy }
+
         // 2. Po dosiahnutí 3.0s sa sekera vystrelí v malom časovom kroku
         state.update(0.11f)
         assertEquals("Throwing axe should fire after 3.0s cooldown", 1, state.throwingAxe.projectiles.size)

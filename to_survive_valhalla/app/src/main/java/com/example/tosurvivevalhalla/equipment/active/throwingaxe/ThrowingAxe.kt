@@ -1,6 +1,6 @@
 package com.example.tosurvivevalhalla.equipment.active.throwingaxe
 
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.enemies.Enemy
 import com.example.tosurvivevalhalla.equipment.active.ActiveEquipment
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -75,7 +75,7 @@ class ThrowingAxe : ActiveEquipment {
         deltaTime: Float,
         playerX: Float,
         playerY: Float,
-        enemies: List<WalkingTree>,
+        enemies: List<Enemy>,
         screenWidth: Int,
         screenHeight: Int
     ) {
@@ -126,7 +126,7 @@ class ThrowingAxe : ActiveEquipment {
         }
     }
 
-    private fun throwAxes(playerX: Float, playerY: Float, aliveEnemies: List<WalkingTree>) {
+    private fun throwAxes(playerX: Float, playerY: Float, aliveEnemies: List<Enemy>) {
         val sortedTargets = aliveEnemies.sortedBy { enemy ->
             val dx = enemy.x - playerX
             val dy = enemy.y - playerY

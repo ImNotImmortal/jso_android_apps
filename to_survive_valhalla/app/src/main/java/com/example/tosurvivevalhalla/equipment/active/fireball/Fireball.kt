@@ -1,6 +1,6 @@
 package com.example.tosurvivevalhalla.equipment.active.fireball
 
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.enemies.Enemy
 import com.example.tosurvivevalhalla.equipment.active.ActiveEquipment
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -36,7 +36,7 @@ class Fireball : ActiveEquipment {
     val projectiles: MutableList<FireballProjectile> = mutableListOf()
 
     // Sledovanie zapálených nepriateľov a ich burn stavu
-    val burningEnemies = mutableMapOf<WalkingTree, BurnState>()
+    val burningEnemies = mutableMapOf<Enemy, BurnState>()
 
     // Akcia spustená pri úspešnom zásahu nepriateľa pre číslo poškodenia
     var onEnemyHit: ((Float, Float, Int, Boolean) -> Unit)? = null
@@ -113,7 +113,7 @@ class Fireball : ActiveEquipment {
         deltaTime: Float,
         playerX: Float,
         playerY: Float,
-        enemies: List<WalkingTree>,
+        enemies: List<Enemy>,
         screenWidth: Int,
         screenHeight: Int
     ) {
@@ -213,7 +213,7 @@ class Fireball : ActiveEquipment {
     /**
      * Vystrelí požadovaný počet ohnivých gulí k najbližšiemu nepriateľovi alebo v smere pohľadu.
      */
-    private fun shootFireballs(playerX: Float, playerY: Float, aliveEnemies: List<WalkingTree>) {
+    private fun shootFireballs(playerX: Float, playerY: Float, aliveEnemies: List<Enemy>) {
         val sortedTargets = aliveEnemies.sortedBy { enemy ->
             val dx = enemy.x - playerX
             val dy = enemy.y - playerY

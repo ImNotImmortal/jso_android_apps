@@ -245,6 +245,27 @@ enum class StringKey {
 
     CHAIN_LIGHTNING_BADGE,
 
+    // Thunderstrike Upgrades
+    THUNDERSTRIKE_DAMAGE_TITLE,
+    THUNDERSTRIKE_DAMAGE_DESC,
+
+    THUNDERSTRIKE_SPEED_TITLE,
+    THUNDERSTRIKE_SPEED_DESC,
+
+    THUNDERSTRIKE_COUNT_TITLE,
+    THUNDERSTRIKE_COUNT_DESC,
+
+    THUNDERSTRIKE_RADIUS_TITLE,
+    THUNDERSTRIKE_RADIUS_DESC,
+
+    THUNDERSTRIKE_CRIT_TITLE,
+    THUNDERSTRIKE_CRIT_DESC,
+
+    THUNDERSTRIKE_BURST_TITLE,
+    THUNDERSTRIKE_BURST_DESC,
+
+    THUNDERSTRIKE_BADGE,
+
     // Unlock New Weapon Cards
     NEW_WEAPON_BADGE,
 
@@ -267,7 +288,10 @@ enum class StringKey {
     UNLOCK_FIREBALL_DESC,
 
     UNLOCK_CHAIN_LIGHTNING_TITLE,
-    UNLOCK_CHAIN_LIGHTNING_DESC
+    UNLOCK_CHAIN_LIGHTNING_DESC,
+
+    UNLOCK_THUNDERSTRIKE_TITLE,
+    UNLOCK_THUNDERSTRIKE_DESC
 }
 
 /**
@@ -532,6 +556,26 @@ object LanguageManager {
 
             StringKey.CHAIN_LIGHTNING_BADGE -> "CHAIN LIGHTNING (%d/15)"
 
+            StringKey.THUNDERSTRIKE_DAMAGE_TITLE -> "Sky Wrath"
+            StringKey.THUNDERSTRIKE_DAMAGE_DESC -> "Increases sky lightning strike damage by +2 HP (Current: %d HP)."
+
+            StringKey.THUNDERSTRIKE_SPEED_TITLE -> "Faster Storm"
+            StringKey.THUNDERSTRIKE_SPEED_DESC -> "Shortens cooldown between sky lightning strikes (Current: %.1fs)."
+
+            StringKey.THUNDERSTRIKE_COUNT_TITLE -> "Extra Sky Bolt"
+            StringKey.THUNDERSTRIKE_COUNT_DESC -> "Calls down +1 additional lightning bolt per strike (Current: %d)."
+
+            StringKey.THUNDERSTRIKE_RADIUS_TITLE -> "Thunder Shockwave"
+            StringKey.THUNDERSTRIKE_RADIUS_DESC -> "Expands impact shockwave splash radius by +25%%."
+
+            StringKey.THUNDERSTRIKE_CRIT_TITLE -> "Heavenly Precision"
+            StringKey.THUNDERSTRIKE_CRIT_DESC -> "Increases critical strike chance (2x damage) by +15%% (Current: %d%%)."
+
+            StringKey.THUNDERSTRIKE_BURST_TITLE -> "Storm Barrage"
+            StringKey.THUNDERSTRIKE_BURST_DESC -> "Triggers +1 follow-up lightning volley in succession (Current: %d)."
+
+            StringKey.THUNDERSTRIKE_BADGE -> "THUNDERSTRIKE (%d/15)"
+
             StringKey.NEW_WEAPON_BADGE -> "NEW WEAPON"
 
             StringKey.UNLOCK_THROWING_AXE_TITLE -> "Unlock: Throwing Axe"
@@ -554,6 +598,9 @@ object LanguageManager {
 
             StringKey.UNLOCK_CHAIN_LIGHTNING_TITLE -> "Unlock: Chain Lightning"
             StringKey.UNLOCK_CHAIN_LIGHTNING_DESC -> "Unlocks the Chain Lightning spell that jumps between nearby enemies."
+
+            StringKey.UNLOCK_THUNDERSTRIKE_TITLE -> "Unlock: Thunderstrike"
+            StringKey.UNLOCK_THUNDERSTRIKE_DESC -> "Calls down a bolt of lightning from the sky onto a random enemy, favoring high-HP foes."
         }
     }
 
@@ -779,6 +826,26 @@ object LanguageManager {
 
             StringKey.CHAIN_LIGHTNING_BADGE -> "REŤAZOVÝ BLESK (%d/15)"
 
+            StringKey.THUNDERSTRIKE_DAMAGE_TITLE -> "Hnev nebies"
+            StringKey.THUNDERSTRIKE_DAMAGE_DESC -> "Zvýši poškodenie blesku z oblohy o +2 HP (Aktuálne: %d HP)."
+
+            StringKey.THUNDERSTRIKE_SPEED_TITLE -> "Rýchlejšia búrka"
+            StringKey.THUNDERSTRIKE_SPEED_DESC -> "Skráti cooldown medzi údermi blesku z oblohy (Aktuálne: %.1fs)."
+
+            StringKey.THUNDERSTRIKE_COUNT_TITLE -> "Ďalší blesk z neba"
+            StringKey.THUNDERSTRIKE_COUNT_DESC -> "Zavolá +1 ďalší blesk z oblohy pri jednom údere (Aktuálne: %d)."
+
+            StringKey.THUNDERSTRIKE_RADIUS_TITLE -> "Hromová rázová vlna"
+            StringKey.THUNDERSTRIKE_RADIUS_DESC -> "Rozšíri polomer tlakovej vlny pri dopade blesku o +25%%."
+
+            StringKey.THUNDERSTRIKE_CRIT_TITLE -> "Nebeská presnosť"
+            StringKey.THUNDERSTRIKE_CRIT_DESC -> "Zvýši šancu na kritický zásah (2x damage) o +15%% (Aktuálne: %d%%)."
+
+            StringKey.THUNDERSTRIKE_BURST_TITLE -> "Búrková salva"
+            StringKey.THUNDERSTRIKE_BURST_DESC -> "Spustí +1 následnú salvu bleskov z oblohy v sérii (Aktuálne: %d)."
+
+            StringKey.THUNDERSTRIKE_BADGE -> "THUNDERSTRIKE (%d/15)"
+
             StringKey.NEW_WEAPON_BADGE -> "NOVÁ ZBRAŇ"
 
             StringKey.UNLOCK_THROWING_AXE_TITLE -> "Odomknúť: Vrhacia Sekera"
@@ -801,6 +868,9 @@ object LanguageManager {
 
             StringKey.UNLOCK_CHAIN_LIGHTNING_TITLE -> "Odomknúť: Reťazový Blesk"
             StringKey.UNLOCK_CHAIN_LIGHTNING_DESC -> "Odomkne kúzlo Reťazový Blesk preskakujúce medzi nepriateľmi v okolí."
+
+            StringKey.UNLOCK_THUNDERSTRIKE_TITLE -> "Odomknúť: Thunderstrike"
+            StringKey.UNLOCK_THUNDERSTRIKE_DESC -> "Zavolá blesk priamo z oblohy na náhodného nepriateľa s uprednostnením nepriateľov s vyšším HP."
         }
     }
 
@@ -1026,6 +1096,26 @@ object LanguageManager {
 
             StringKey.CHAIN_LIGHTNING_BADGE -> "ŘETĚZOVÝ BLESK (%d/15)"
 
+            StringKey.THUNDERSTRIKE_DAMAGE_TITLE -> "Hněv nebes"
+            StringKey.THUNDERSTRIKE_DAMAGE_DESC -> "Zvýší poškození blesku z oblohy o +2 HP (Aktuálně: %d HP)."
+
+            StringKey.THUNDERSTRIKE_SPEED_TITLE -> "Rychlejší bouře"
+            StringKey.THUNDERSTRIKE_SPEED_DESC -> "Zkrátí cooldown mezi údery blesku z oblohy (Aktuálně: %.1fs)."
+
+            StringKey.THUNDERSTRIKE_COUNT_TITLE -> "Další blesk z nebe"
+            StringKey.THUNDERSTRIKE_COUNT_DESC -> "Přivolá +1 další blesk z oblohy při jednom úderu (Aktuálně: %d)."
+
+            StringKey.THUNDERSTRIKE_RADIUS_TITLE -> "Hromová rázová vlna"
+            StringKey.THUNDERSTRIKE_RADIUS_DESC -> "Rozšíří poloměr tlakové vlny při dopadu blesku o +25%%."
+
+            StringKey.THUNDERSTRIKE_CRIT_TITLE -> "Nebeská přesnost"
+            StringKey.THUNDERSTRIKE_CRIT_DESC -> "Zvýší šanci na kritický zásah (2x damage) o +15%% (Aktuálně: %d%%)."
+
+            StringKey.THUNDERSTRIKE_BURST_TITLE -> "Bouřková salva"
+            StringKey.THUNDERSTRIKE_BURST_DESC -> "Spustí +1 následnou salvu blesků z oblohy v sérii (Aktuálně: %d)."
+
+            StringKey.THUNDERSTRIKE_BADGE -> "THUNDERSTRIKE (%d/15)"
+
             StringKey.NEW_WEAPON_BADGE -> "NOVÁ ZBRAŇ"
 
             StringKey.UNLOCK_THROWING_AXE_TITLE -> "Odomknout: Vrhací Sekera"
@@ -1048,6 +1138,9 @@ object LanguageManager {
 
             StringKey.UNLOCK_CHAIN_LIGHTNING_TITLE -> "Odomknout: Řetězový Blesk"
             StringKey.UNLOCK_CHAIN_LIGHTNING_DESC -> "Odomkne kouzlo Řetězový Blesk přesakující mezi nepřáteli v okolí."
+
+            StringKey.UNLOCK_THUNDERSTRIKE_TITLE -> "Odomknout: Thunderstrike"
+            StringKey.UNLOCK_THUNDERSTRIKE_DESC -> "Přivolá blesk přímo z oblohy na náhodného nepřítele s upřednostněním nepřátel s vyšším HP."
         }
     }
 }

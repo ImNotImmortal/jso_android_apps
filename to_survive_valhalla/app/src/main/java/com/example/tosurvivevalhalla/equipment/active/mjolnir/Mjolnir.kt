@@ -1,6 +1,6 @@
 package com.example.tosurvivevalhalla.equipment.active.mjolnir
 
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.enemies.Enemy
 import com.example.tosurvivevalhalla.equipment.active.ActiveEquipment
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -98,7 +98,7 @@ class Mjolnir : ActiveEquipment {
         deltaTime: Float,
         playerX: Float,
         playerY: Float,
-        enemies: List<WalkingTree>,
+        enemies: List<Enemy>,
         screenWidth: Int,
         screenHeight: Int
     ) {
@@ -157,7 +157,7 @@ class Mjolnir : ActiveEquipment {
     /**
      * Vrhne požadovaný počet kladív Mjolnir k najbližšiemu nepriateľovi alebo v smere pohľadu.
      */
-    private fun throwHammers(playerX: Float, playerY: Float, aliveEnemies: List<WalkingTree>) {
+    private fun throwHammers(playerX: Float, playerY: Float, aliveEnemies: List<Enemy>) {
         val sortedTargets = aliveEnemies.sortedBy { enemy ->
             val dx = enemy.x - playerX
             val dy = enemy.y - playerY

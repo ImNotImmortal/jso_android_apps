@@ -1,6 +1,6 @@
 package com.example.tosurvivevalhalla.equipment.active.sword
 
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.enemies.Enemy
 import com.example.tosurvivevalhalla.equipment.active.ActiveEquipment
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -99,7 +99,7 @@ class Sword : ActiveEquipment {
         deltaTime: Float,
         playerX: Float,
         playerY: Float,
-        enemies: List<WalkingTree>,
+        enemies: List<Enemy>,
         screenWidth: Int,
         screenHeight: Int
     ) {
@@ -139,7 +139,7 @@ class Sword : ActiveEquipment {
     /**
      * Vykoná seknutie mečom v určitejšom radiuse pred hrdinom a zasiahne VŠETKÝCH nepriateľov vo výseku.
      */
-    private fun performSlash(playerX: Float, playerY: Float, aliveEnemies: List<WalkingTree>) {
+    private fun performSlash(playerX: Float, playerY: Float, aliveEnemies: List<Enemy>) {
         // Vyhľadanie najbližších nepriateľov v dosahu seknutia
         val sortedTargets = aliveEnemies.filter { enemy ->
             val dx = enemy.x - playerX
@@ -165,7 +165,7 @@ class Sword : ActiveEquipment {
             val offsetFactor = if (i % 2 == 1) (i + 1) / 2 else -(i / 2)
             val slashAngle = baseAngle + (offsetFactor * offsetStep)
 
-            // Vytvorenie animácie seknutia mečom (s náhodným smerom zhora/zdola)
+            // Vytvorenie animácie seknutia mečom s náhodným smerom švihu (zhora nadol alebo zdola nahor)
             slashEffects.add(
                 SwordSlashEffect(
                     x = playerX,

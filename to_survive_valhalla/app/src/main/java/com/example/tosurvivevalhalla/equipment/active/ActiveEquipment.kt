@@ -1,6 +1,6 @@
 package com.example.tosurvivevalhalla.equipment.active
 
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.enemies.Enemy
 
 /**
  * Základné rozhranie pre všetky aktívne útoky a zbrane v hre (napr. Luk, Sekera, Kúzla).
@@ -20,7 +20,7 @@ interface ActiveEquipment {
         deltaTime: Float,
         playerX: Float,
         playerY: Float,
-        enemies: List<WalkingTree>,
+        enemies: List<Enemy>,
         screenWidth: Int,
         screenHeight: Int
     )

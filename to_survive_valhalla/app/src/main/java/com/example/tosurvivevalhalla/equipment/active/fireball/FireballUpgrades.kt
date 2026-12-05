@@ -94,25 +94,7 @@ object FireballUpgrades {
             )
         }
 
-        // 5. Rýchlejší let ohnivej gule (+25%)
-        if (fireball.fireballSpeed < 1800f) {
-            pool.add(
-                UpgradeOption(
-                    id = "fireball_attr_flyspeed",
-                    titleKey = StringKey.FIREBALL_FLYSPEED_TITLE,
-                    descriptionKey = StringKey.FIREBALL_FLYSPEED_DESC,
-                    levelBadgeKey = StringKey.FIREBALL_BADGE,
-                    type = UpgradeType.FIREBALL_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.fireball.fireballSpeed *= 1.25f
-                        state.fireball.totalUpgrades += 1
-                        state.fireball.resetCooldown()
-                    }
-                )
-            )
-        }
+
 
         // 6. Kritický zásah (max 60%)
         if (fireball.critChance < 0.60f) {

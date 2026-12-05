@@ -6,12 +6,13 @@ import android.view.MotionEvent
  * Herná logika. Riadi aktualizáciu stavu hry a dotykové vstupy.
  */
 class GameEngine {
-    val gameState = GameState()
+    val gameState = GameState(isMainMenuOpen = true)
     
     // Callback na ukončenie aplikácie (zavolá Activity.finish)
     var onExitApp: (() -> Unit)? = null
 
     fun update(deltaTime: Float) {
+        if (gameState.isMainMenuOpen) return
         gameState.update(deltaTime)
     }
 
@@ -22,19 +23,7 @@ class GameEngine {
         val screenWidth = if (gameState.screenWidth > 0) gameState.screenWidth.toFloat() else 1080f
         val screenHeight = if (gameState.screenHeight > 0) gameState.screenHeight.toFloat() else 2400f
 
-        // 1. Reštart po prehre (Game Over) - kliknutie na tlačidlo "ZNOVA HRAŤ"
-        if (gameState.isGameOver) {
-            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-                val retryBtnRect = GameRenderer.getGameOverRetryBtnRect(screenWidth, screenHeight)
-                if (retryBtnRect.contains(x, y)) {
-                    gameState.reset()
-                    return true
-                }
-            }
-            return true
-        }
-
-        // 1a. Ovládanie v Hlavnom Menu (Main Menu)
+        // 1. Ovládanie v Hlavnom Menu (Main Menu) – rovnaká priorita ako v GameRenderer
         if (gameState.isMainMenuOpen) {
             if (event.actionMasked == MotionEvent.ACTION_DOWN) {
                 val startRect = GameRenderer.getMainMenuStartBtnRect(screenWidth, screenHeight)
@@ -46,6 +35,18 @@ class GameEngine {
                 val exitRect = GameRenderer.getMainMenuExitBtnRect(screenWidth, screenHeight)
                 if (exitRect.contains(x, y)) {
                     onExitApp?.invoke()
+                    return true
+                }
+            }
+            return true
+        }
+
+        // 1a. Reštart po prehre (Game Over) - kliknutie na tlačidlo "ZNOVA HRAŤ"
+        if (gameState.isGameOver) {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                val retryBtnRect = GameRenderer.getGameOverRetryBtnRect(screenWidth, screenHeight)
+                if (retryBtnRect.contains(x, y)) {
+                    gameState.reset()
                     return true
                 }
             }
@@ -183,7 +184,9 @@ class GameEngine {
     }
 
     fun pause() {
-        gameState.isPaused = true
+        if (!gameState.isMainMenuOpen && !gameState.isGameOver) {
+            gameState.isPaused = true
+        }
     }
 
     fun resume() {

@@ -65,8 +65,8 @@ class BowUpgradeTest {
 
         assertFalse("Level up modal should close after selection", state.isLevelUpModalOpen)
         assertFalse("Game should resume after selection", state.isPaused)
-        val totalUnlocked = listOf(state.bow, state.throwingAxe, state.sword, state.flameSpheres, state.mjolnir, state.fallingAxe, state.fireball, state.chainLightning).count { it.isUnlocked }
-        val totalUpgradesSum = state.bow.totalUpgrades + state.throwingAxe.totalUpgrades + state.sword.totalUpgrades + state.flameSpheres.totalUpgrades + state.mjolnir.totalUpgrades + state.fallingAxe.totalUpgrades + state.fireball.totalUpgrades + state.chainLightning.totalUpgrades
+        val totalUnlocked = listOf(state.bow, state.throwingAxe, state.sword, state.flameSpheres, state.mjolnir, state.fallingAxe, state.fireball, state.chainLightning, state.thunderstrike).count { it.isUnlocked }
+        val totalUpgradesSum = state.bow.totalUpgrades + state.throwingAxe.totalUpgrades + state.sword.totalUpgrades + state.flameSpheres.totalUpgrades + state.mjolnir.totalUpgrades + state.fallingAxe.totalUpgrades + state.fireball.totalUpgrades + state.chainLightning.totalUpgrades + state.thunderstrike.totalUpgrades
         assertTrue("Either a weapon was upgraded or a new weapon was unlocked", totalUpgradesSum == 1 || totalUnlocked == 2)
     }
 
@@ -94,6 +94,7 @@ class BowUpgradeTest {
         state.fallingAxe.isUnlocked = true; state.fallingAxe.totalUpgrades = 15
         state.fireball.isUnlocked = true; state.fireball.totalUpgrades = 15
         state.chainLightning.isUnlocked = true; state.chainLightning.totalUpgrades = 15
+        state.thunderstrike.isUnlocked = true; state.thunderstrike.totalUpgrades = 15
 
         // Hráč má ubraté zdravie
         state.player.hp = 50f
