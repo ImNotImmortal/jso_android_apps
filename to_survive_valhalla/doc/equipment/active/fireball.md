@@ -7,6 +7,7 @@ Súbory v kóde:
 * `com/example/tosurvivevalhalla/equipment/active/fireball/FireballProjectile.kt`
 * `com/example/tosurvivevalhalla/equipment/active/fireball/Fireball.kt`
 * `com/example/tosurvivevalhalla/equipment/active/fireball/FireballUpgrades.kt`
+* `com/example/tosurvivevalhalla/equipment/active/fireball/FireballRenderer.kt`
 
 ---
 

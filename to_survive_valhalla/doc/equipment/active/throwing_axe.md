@@ -7,6 +7,7 @@ Súbory v kóde:
 * `com/example/tosurvivevalhalla/equipment/active/throwingaxe/ThrowingAxeProjectile.kt`
 * `com/example/tosurvivevalhalla/equipment/active/throwingaxe/ThrowingAxe.kt`
 * `com/example/tosurvivevalhalla/equipment/active/throwingaxe/ThrowingAxeUpgrades.kt`
+* `com/example/tosurvivevalhalla/equipment/active/throwingaxe/ThrowingAxeRenderer.kt`
 
 ---
 

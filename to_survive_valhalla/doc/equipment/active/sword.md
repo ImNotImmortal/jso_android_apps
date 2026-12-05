@@ -7,6 +7,7 @@ Súbory v kóde:
 * `com/example/tosurvivevalhalla/equipment/active/sword/SwordSlashEffect.kt`
 * `com/example/tosurvivevalhalla/equipment/active/sword/Sword.kt`
 * `com/example/tosurvivevalhalla/equipment/active/sword/SwordUpgrades.kt`
+* `com/example/tosurvivevalhalla/equipment/active/sword/SwordRenderer.kt`
 
 ---
 

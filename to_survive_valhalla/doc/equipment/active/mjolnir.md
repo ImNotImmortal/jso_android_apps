@@ -7,6 +7,7 @@ Súbory v kóde:
 * `com/example/tosurvivevalhalla/equipment/active/mjolnir/MjolnirProjectile.kt`
 * `com/example/tosurvivevalhalla/equipment/active/mjolnir/Mjolnir.kt`
 * `com/example/tosurvivevalhalla/equipment/active/mjolnir/MjolnirUpgrades.kt`
+* `com/example/tosurvivevalhalla/equipment/active/mjolnir/MjolnirRenderer.kt`
 
 ---
 

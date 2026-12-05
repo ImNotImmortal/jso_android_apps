@@ -7,6 +7,7 @@ Súbory v kóde:
 * `com/example/tosurvivevalhalla/equipment/active/chainlightning/ChainLightningBoltEffect.kt`
 * `com/example/tosurvivevalhalla/equipment/active/chainlightning/ChainLightning.kt`
 * `com/example/tosurvivevalhalla/equipment/active/chainlightning/ChainLightningUpgrades.kt`
+* `com/example/tosurvivevalhalla/equipment/active/chainlightning/ChainLightningRenderer.kt`
 
 ---
 

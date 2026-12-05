@@ -79,7 +79,7 @@ Zoznam 30 nápadov na nové zbrane, nepriateľov, mechaniky, vizuálne vylepšen
   Pridanie zvukov pre výstrely luku, švih meča, údery Mjolniru, praskanie bleskov, zavýjanie vlkov, zbieranie XP a atmosférickej severskej hudby s ovládaním hlasitosti v nastaveniach.
 - [ ] **26. Hit-flash, Knockback a časticové efekty (Game Juice)**  
   Krátke biele prebliknutie nepriateľa pri zásahu, jemné odhodenie po údere, mierny *screen shake* pri kritických zásahoch/výbuchoch, červená vineta pri zranení hráča a efekt rozpadu pri smrti nepriateľa.
-- [ ] **27. Detailná animácia hrdinu a ostatných nepriateľov**  
+- [x] **27. Detailná animácia hrdinu a ostatných nepriateľov**  
   Prepracovanie hrdinu (Viking) a `WalkingTree` do rovnako detailného a plynulo animovaného štýlu ako `WildWolf` (krok a vlajúci plášť pri behu, kývajúce sa konáre a korene stromu).
 
 ---

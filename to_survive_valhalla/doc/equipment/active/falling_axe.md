@@ -7,6 +7,7 @@ Súbory v kóde:
 * `com/example/tosurvivevalhalla/equipment/active/fallingaxe/FallingAxeProjectile.kt`
 * `com/example/tosurvivevalhalla/equipment/active/fallingaxe/FallingAxe.kt`
 * `com/example/tosurvivevalhalla/equipment/active/fallingaxe/FallingAxeUpgrades.kt`
+* `com/example/tosurvivevalhalla/equipment/active/fallingaxe/FallingAxeRenderer.kt`
 
 ---
 

@@ -1,6 +1,6 @@
 # To Survive Valhalla - Hlavná Dokumentácia Hry
 
-Vitajte v hlavnej dokumentácii projektu **To Survive Valhalla**, 2D top-down survivor hry vývíjanej v jazyku Kotlin pre platformu Android.
+Vitajte v hlavnej dokumentácii projektu **To Survive Valhalla**, 2D top-down survivor hry vyvíjanej v jazyku Kotlin pre platformu Android.
 
 **Aktuálna stabilná verzia:** `v0.0.1`
 
@@ -16,7 +16,8 @@ doc/                                # Dokumentácia hry
 ├── player.md                       # Hráč a hrdina
 ├── enemies/
 │   ├── README.md                   # Prehľad nepriateľov a Spawneru
-│   └── walking_tree.md             # Špecifikácia nepriateľa WalkingTree
+│   ├── walking_tree.md             # Špecifikácia nepriateľa WalkingTree
+│   └── wild_wolf.md                # Špecifikácia nepriateľa Wild wolf
 ├── equipment/
 │   ├── README.md                   # Prehľad vybavenia (Aktívne a Pasívne)
 │   ├── active/
@@ -28,6 +29,7 @@ doc/                                # Dokumentácia hry
 │   │   ├── falling_axe.md          # Detailná dokumentácia Padajúcej Sekery
 │   │   ├── fireball.md             # Detailná dokumentácia kúzla Ohnivá Guľa (Fireball)
 │   │   ├── chain_lightning.md      # Detailná dokumentácia kúzla Reťazový Blesk
+│   │   ├── thunderstrike.md        # Detailná dokumentácia kúzla Thunderstrike
 │   │   └── active_equipment_proposals.md # Návrhy nových aktívnych útokov
 │   └── passive/
 │       └── README.md               # Pasívne schopnosti a obrana
@@ -36,23 +38,26 @@ doc/                                # Dokumentácia hry
 └── game_engine.md                  # Herný engine, render, kamera a svet
 
 app/src/main/java/com/example/tosurvivevalhalla/
-├── player/                         # Hráč a jeho progresia
+├── player/                         # Hráč, progresia a PlayerRenderer
 ├── enemies/                        # Generovanie nepriateľov
-│   └── walkingtree/                # Konkrétny nepriateľ WalkingTree
+│   ├── walkingtree/                # Nepriateľ WalkingTree a WalkingTreeRenderer
+│   └── wildwolf/                   # Nepriateľ Wild wolf a WildWolfRenderer
 ├── equipment/
-│   ├── active/                     # Útočné zbrane
-│   │   ├── bow/                    # Zbraň Luk
-│   │   ├── throwingaxe/            # Zbraň Vrhacia Sekera
-│   │   ├── sword/                  # Zbraň Meč
-│   │   ├── flamespheres/           # Zbraň Plamenné Sféry v Orbite
-│   │   ├── mjolnir/                # Zbraň Thorovo Kladivo (Mjolnir)
-│   │   ├── fallingaxe/             # Zbraň Padajúca Sekera
-│   │   ├── fireball/               # Kúzlo Ohnivá Guľa (Fireball)
-│   │   └── chainlightning/         # Kúzlo Reťazový Blesk (Chain Lightning)
+│   ├── active/                     # Útočné zbrane a ich renderery
+│   │   ├── bow/                    # Luk a BowRenderer
+│   │   ├── throwingaxe/            # Vrhacia Sekera a ThrowingAxeRenderer
+│   │   ├── sword/                  # Meč a SwordRenderer
+│   │   ├── flamespheres/           # Plamenné Sféry a FlameSpheresRenderer
+│   │   ├── mjolnir/                # Thorovo Kladivo a MjolnirRenderer
+│   │   ├── fallingaxe/             # Padajúca Sekera a FallingAxeRenderer
+│   │   ├── fireball/               # Ohnivá Guľa a FireballRenderer
+│   │   ├── chainlightning/         # Reťazový Blesk a ChainLightningRenderer
+│   │   ├── thunderstrike/          # Blesk z oblohy a ThunderstrikeRenderer
+│   │   └── electricHash.kt         # Zdieľaný deterministický hash efektov
 │   └── passive/                    # Obranné a pasívne traity
 ├── upgrades/                       # Správca vylepšení a UI karta
 ├── language/                       # Lokalizačný systém (i18n)
-├── game/                           # Engine, GameLoop, Renderer, GameState
+├── game/                           # Engine, GameLoop, GameRenderer, GameState, DamageText
 ├── progression/                    # XP Orbs
 └── ui/                             # Dotykový Joystick
 ```
@@ -61,9 +66,9 @@ app/src/main/java/com/example/tosurvivevalhalla/
 
 ## 📚 Odkazy na Podrobnú Dokumentáciu
 
-* 👤 **[Hráč a Postava (Player)](player.md):** Štatistiky hrdinu, pohyb, zdravie (HP), získavanie XP a úroveň.
-* 👹 **[Nepriatelia (Enemies)](enemies/README.md):** Generovanie nepriateľov, relokácia, separácia a špecifikácia [Chodiaceho stroma (WalkingTree)](enemies/walking_tree.md).
-* ⚔️ **[Vybavenie a Zbrane (Equipment)](equipment/README.md):** Rozdelenie na aktívne a pasívne vybavenie, detailné dokumentácie pre [Luk (Bow)](equipment/active/bow.md), [Sekeru (Axe)](equipment/active/axe.md), [Meč (Sword)](equipment/active/sword.md) a [Návrhy Nových Útokov](equipment/active/active_equipment_proposals.md).
+* 👤 **[Hráč a Postava (Player)](player.md):** Štatistiky hrdinu, pohyb, zdravie (HP), získavanie XP, úroveň a `PlayerRenderer`.
+* 👹 **[Nepriatelia (Enemies)](enemies/README.md):** Generovanie nepriateľov, relokácia, separácia, špecifikácia [WalkingTree](enemies/walking_tree.md) a [Wild wolf](enemies/wild_wolf.md).
+* ⚔️ **[Vybavenie a Zbrane (Equipment)](equipment/README.md):** Rozdelenie na aktívne a pasívne vybavenie, detailné dokumentácie pre [Luk (Bow)](equipment/active/bow.md), [Vrhaciu sekeru](equipment/active/throwing_axe.md), [Meč](equipment/active/sword.md), [Plamenné Sféry](equipment/active/flame_spheres.md), [Mjolnir](equipment/active/mjolnir.md), [Padajúcu sekeru](equipment/active/falling_axe.md), [Ohnivú guľu](equipment/active/fireball.md), [Reťazový blesk](equipment/active/chain_lightning.md), [Thunderstrike](equipment/active/thunderstrike.md) a [Návrhy Nových Útokov](equipment/active/active_equipment_proposals.md).
 * 🃏 **[Systém Vylepšení (Upgrades)](upgrades.md):** Atribútové vylepšovanie zbraní, 3 kartičky vedľa seba v modálnom okne a záložné ozdravenie (+30 HP).
 * 🌍 **[Jazyky a Lokalizácia (Language)](language.md):** Podpora angličtiny, slovenčiny, češtiny a systémového nastavenia zariadenia s okamžitým prekladom.
-* ⚙️ **[Herný Engine a Render (Game Engine)](game_engine.md):** Kvázi nekonečný svet, kamera vycentrovaná na hrdinu, čisté HUD, vyskakujúce čísla poškodenia (Damage Text) a pamäťové čistenie XP orbov.
+* ⚙️ **[Herný Engine a Render (Game Engine)](game_engine.md):** 2D cel-shaded vektorový štýl grafiky, modularizovaná architektúra rendererov, kamera vycentrovaná na hrdinu, procedurálna severská krajina, čisté HUD, vyskakujúce čísla poškodenia (Damage Text) a pamäťové čistenie XP orbov.

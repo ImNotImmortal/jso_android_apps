@@ -2,7 +2,9 @@
 
 Dokumentácia hlavného hrdinu (Vikingského bojovníka) v hre **To Survive Valhalla**.
 
-Súbor v kóde: `com/example/tosurvivevalhalla/player/Player.kt`
+Súbory v kóde:
+* `com/example/tosurvivevalhalla/player/Player.kt`
+* `com/example/tosurvivevalhalla/player/PlayerRenderer.kt`
 
 ---
 

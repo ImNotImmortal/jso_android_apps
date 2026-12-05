@@ -7,6 +7,7 @@ Súbory v kóde:
 * `com/example/tosurvivevalhalla/equipment/active/bow/Bow.kt`
 * `com/example/tosurvivevalhalla/equipment/active/bow/Arrow.kt`
 * `com/example/tosurvivevalhalla/equipment/active/bow/BowUpgrades.kt`
+* `com/example/tosurvivevalhalla/equipment/active/bow/BowRenderer.kt`
 
 ---
 

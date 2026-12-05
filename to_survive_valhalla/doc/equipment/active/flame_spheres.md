@@ -6,6 +6,7 @@ Súbory v kóde:
 * `com/example/tosurvivevalhalla/equipment/active/flamespheres/FlameSpheresProperties.kt`
 * `com/example/tosurvivevalhalla/equipment/active/flamespheres/FlameSpheres.kt`
 * `com/example/tosurvivevalhalla/equipment/active/flamespheres/FlameSpheresUpgrades.kt`
+* `com/example/tosurvivevalhalla/equipment/active/flamespheres/FlameSpheresRenderer.kt`
 
 ---
 
