@@ -12,7 +12,9 @@ Súbory v kóde:
   * `com/example/tosurvivevalhalla/player/PlayerRenderer.kt`
   * `com/example/tosurvivevalhalla/enemies/walkingtree/WalkingTreeRenderer.kt`
   * `com/example/tosurvivevalhalla/enemies/wildwolf/WildWolfRenderer.kt`
-  * `com/example/tosurvivevalhalla/equipment/active/*/ *Renderer.kt`
+  * `com/example/tosurvivevalhalla/enemies/walkingtreeboss/WalkingTreeBossRenderer.kt`
+  * `com/example/tosurvivevalhalla/enemies/alphawildwolfboss/AlphaWildWolfBossRenderer.kt`
+  * `com/example/tosurvivevalhalla/equipment/active/*/*Renderer.kt`
 
 ---
 
@@ -32,8 +34,9 @@ V hre **To Survive Valhalla** sa využívá **2D Cel-Shaded Vektorová Grafika (
 
 ### 3. Procedurálna a Kostrová Animácia (Procedural Animation & Physics)
 * **Hrdina (`PlayerRenderer`):** Plynulé dýchanie, odpruženie trupu (`bodyBobY`), náklon pri chôdzi (`bodyLeanDeg`), vlnenie plášťa vo vetre (`cloakFlutter`), kmitanie brady a napínanie tisového luku.
-* **Horský Vlk (`WildWolfRenderer`):** Reálny pohyb cvalu, nezávislé kmitanie hlavy, chvosta, uší, labiek a prachu od labiek.
+* **Divoký Vlk (`WildWolfRenderer`):** Model *Besný lovec* s prikrčeným cvalom, chňapnutím čeľusťou, prášením od labiek a mäkkým červeným pulzovaním pod labami počas bossovho buffu.
 * **Démonický Peň (`WalkingTreeRenderer`):** Ťažkopádny kolísavý krok, kývajúce sa haluze, sukovité korene a pulzujúce červené oči (`eyePulse`).
+* **Bossovia (`WalkingTreeBossRenderer`, `AlphaWildWolfBossRenderer`):** 2,5× hnijúci Skorgmör s dymovou aurou, parabolickým vrhaním dreva a stenami z chápadiel; 2× zjazvený Alfa Wild Wolf (*Krvavý tesák*) s výstražnou šípkou rozbehu, animáciou zavytia k oblohe, pulzujúcou červenou aurou zvnútra von a vlnou privolania svorky.
 
 ### 4. Elementárne a Časticové Efekty (FX)
 * **Blesky (Chain Lightning, Thunderstrike, Mjolnir):** Štvorvrstvový plazmový efekt (tmavofialová aura $\rightarrow$ azúrový obal $\rightarrow$ elektrická žltá $\rightarrow$ bielo-žeravé jadro) doplnený o deterministický kmitajúci jitter (`electricHash`).
@@ -47,9 +50,11 @@ V hre **To Survive Valhalla** sa využívá **2D Cel-Shaded Vektorová Grafika (
 Hlavná vykresľovacia trieda `GameRenderer` riadi transformáciu kamery, svetové pozadie, HUD a modálne okná. Samotné vykresľovanie jednotlivých herných entít a útokov je delegované na samostatné renderery umiestnené priamo v zložkách danej domény:
 
 1. **Hráč (`player/PlayerRenderer.kt`):** Vykresľovanie spritu hrdinu, vlajúceho plášťa, prilby, brady, nôh, luku a stôp prachu.
-2. **Nepriatelia (`enemies/*/ *Renderer.kt`):**
+2. **Nepriatelia a Bossovia (`enemies/*/*Renderer.kt`):**
    * `WalkingTreeRenderer`: Démonický peň, mach, rozštiepená koruna, koreňové nohy, haluzové ruky a svietiace oči.
-   * `WildWolfRenderer`: Dravý horský vlk, vrstvená srsť, plynulý cval, vlnivý chvost a nadočnicové oblúky.
+   * `WildWolfRenderer`: Divoký vlk (*Besný lovec*), vrstvená lesná srsť, prikrčený cval, chňapnutie papuľou a červená pulzujúca žiara pri buffe.
+   * `WalkingTreeBossRenderer`: 2,5× zotletý boss Skorgmör, `450 px` hnijúca dymová aura, vrhnuté hnijúce drevo a nekonečné steny z chápadiel.
+   * `AlphaWildWolfBossRenderer`: 2× zjazvený boss Alfa Wild Wolf (*Krvavý tesák*), výstražná šípka rozbehu, zvukové vlny zavytia, pulzujúca červená radiálna žiara buffu a vlna privolania extra vlkov.
 3. **Aktívne Útoky (`equipment/active/*/ *Renderer.kt`):** Každý útok (Bow, ThrowingAxe, Sword, FlameSpheres, Mjolnir, FallingAxe, Fireball, ChainLightning, Thunderstrike) obsahuje vlastný renderer pre projektily, špeciálne efekty a UI ikonky.
 4. **Nulová Alokácia Pamäte (Zero-Allocation Render Loop):** Všetky renderery udržiavajú vlastné predalokované `Paint`, `Path` a `RectF` objekty pre vysoký počet snímok za sekundu (60+ FPS) bez vyvolávania Garbage Collectora.
 
@@ -78,5 +83,5 @@ Pri každom zásahu nepriateľa vznikne na jeho pozícii vyskakujúce číslo po
 
 ## 🧹 Čistenie Pamäte a XP Orbov
 
-* **Despawn Radius:** Ak sa nezozobraný XP orb vzdiali od hrdinu o viac ako **2 500 px**, automaticky sa vymaže z aktívnej pamäte.
-* **Počítadlo `accumulatedDespawnedXp`:** Hodnota vyčistených orbov sa nezahodí, ale pričítava sa do počítadla pre budúci **Magnet na XP**.
+* **Despawn Radius:** Ak sa bežný nezozobraný XP orb vzdiali od hrdinu o viac ako **2 500 px**, automaticky sa vymaže z aktívnej pamäte. **Červené boss level-up orby (`XpOrbType.LEVEL_UP_RED`) sa nikdy nedespawnujú.**
+* **Počítadlo `accumulatedDespawnedXp`:** Hodnota vyčistených bežných orbov sa nezahodí, ale pričítava sa do počítadla pre budúci **Magnet na XP**.

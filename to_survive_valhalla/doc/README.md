@@ -13,11 +13,14 @@ Projekt je zorganizovaný do modularizovaných balíčkov zodpovedajúcich hern�
 ```text
 doc/                                # Dokumentácia hry
 ├── README.md                       # Hlavný prehľad
+├── architecture.md                 # Architektúra hry, návrhové vzory a dátové toky
 ├── player.md                       # Hráč a hrdina
 ├── enemies/
-│   ├── README.md                   # Prehľad nepriateľov a Spawneru
+│   ├── README.md                   # Prehľad nepriateľov, bossov a Spawneru
 │   ├── walking_tree.md             # Špecifikácia nepriateľa WalkingTree
-│   └── wild_wolf.md                # Špecifikácia nepriateľa Wild wolf
+│   ├── wild_wolf.md                # Špecifikácia nepriateľa Wild wolf
+│   ├── walking_tree_boss.md        # Špecifikácia bossa Skorgmör (Walking Tree Boss)
+│   └── alpha_wild_wolf_boss.md     # Špecifikácia bossa Alfa Wild Wolf (Krvavý tesák)
 ├── equipment/
 │   ├── README.md                   # Prehľad vybavenia (Aktívne a Pasívne)
 │   ├── active/
@@ -39,9 +42,11 @@ doc/                                # Dokumentácia hry
 
 app/src/main/java/com/example/tosurvivevalhalla/
 ├── player/                         # Hráč, progresia a PlayerRenderer
-├── enemies/                        # Generovanie nepriateľov
+├── enemies/                        # Generovanie nepriateľov a bossov
 │   ├── walkingtree/                # Nepriateľ WalkingTree a WalkingTreeRenderer
-│   └── wildwolf/                   # Nepriateľ Wild wolf a WildWolfRenderer
+│   ├── wildwolf/                   # Nepriateľ Wild wolf (Besný lovec) a WildWolfRenderer
+│   ├── walkingtreeboss/            # Boss Skorgmör, renderer, RottingWoodAttack, TentacleWallBarrier
+│   └── alphawildwolfboss/          # Boss Alfa Wild Wolf (Krvavý tesák) a AlphaWildWolfBossRenderer
 ├── equipment/
 │   ├── active/                     # Útočné zbrane a ich renderery
 │   │   ├── bow/                    # Luk a BowRenderer
@@ -66,8 +71,9 @@ app/src/main/java/com/example/tosurvivevalhalla/
 
 ## 📚 Odkazy na Podrobnú Dokumentáciu
 
+* 🏛️ **[Architektúra Hry (Architecture)](architecture.md):** Komplexný prehľad architektúry, komponentov, návrhových vzorov (Engine, Single Source of Truth), konfigurácie HUD (`TopHudConfig`, `BottomBarConfig`) a dátových tokov.
 * 👤 **[Hráč a Postava (Player)](player.md):** Štatistiky hrdinu, pohyb, zdravie (HP), získavanie XP, úroveň a `PlayerRenderer`.
-* 👹 **[Nepriatelia (Enemies)](enemies/README.md):** Generovanie nepriateľov, relokácia, separácia, špecifikácia [WalkingTree](enemies/walking_tree.md) a [Wild wolf](enemies/wild_wolf.md).
+* 👹 **[Nepriatelia a Bossovia (Enemies)](enemies/README.md):** Generovanie nepriateľov, škálovanie HP, relokácia, separácia, špecifikácia [WalkingTree](enemies/walking_tree.md), [Wild wolf](enemies/wild_wolf.md), [Skorgmör (Walking Tree Boss)](enemies/walking_tree_boss.md) a [Alfa Wild Wolf (Boss)](enemies/alpha_wild_wolf_boss.md).
 * ⚔️ **[Vybavenie a Zbrane (Equipment)](equipment/README.md):** Rozdelenie na aktívne a pasívne vybavenie, detailné dokumentácie pre [Luk (Bow)](equipment/active/bow.md), [Vrhaciu sekeru](equipment/active/throwing_axe.md), [Meč](equipment/active/sword.md), [Plamenné Sféry](equipment/active/flame_spheres.md), [Mjolnir](equipment/active/mjolnir.md), [Padajúcu sekeru](equipment/active/falling_axe.md), [Ohnivú guľu](equipment/active/fireball.md), [Reťazový blesk](equipment/active/chain_lightning.md), [Thunderstrike](equipment/active/thunderstrike.md) a [Návrhy Nových Útokov](equipment/active/active_equipment_proposals.md).
 * 🃏 **[Systém Vylepšení (Upgrades)](upgrades.md):** Atribútové vylepšovanie zbraní, 3 kartičky vedľa seba v modálnom okne a záložné ozdravenie (+30 HP).
 * 🌍 **[Jazyky a Lokalizácia (Language)](language.md):** Podpora angličtiny, slovenčiny, češtiny a systémového nastavenia zariadenia s okamžitým prekladom.

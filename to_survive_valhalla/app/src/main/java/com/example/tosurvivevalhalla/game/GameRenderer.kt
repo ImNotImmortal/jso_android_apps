@@ -6,7 +6,11 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import com.example.tosurvivevalhalla.enemies.Enemy
+import com.example.tosurvivevalhalla.enemies.alphawildwolfboss.AlphaWildWolfBoss
+import com.example.tosurvivevalhalla.enemies.alphawildwolfboss.AlphaWildWolfBossRenderer
 import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTreeRenderer
+import com.example.tosurvivevalhalla.enemies.walkingtreeboss.WalkingTreeBoss
+import com.example.tosurvivevalhalla.enemies.walkingtreeboss.WalkingTreeBossRenderer
 import com.example.tosurvivevalhalla.enemies.wildwolf.WildWolf
 import com.example.tosurvivevalhalla.enemies.wildwolf.WildWolfRenderer
 import com.example.tosurvivevalhalla.equipment.active.bow.Arrow
@@ -31,6 +35,7 @@ import com.example.tosurvivevalhalla.language.LanguageManager
 import com.example.tosurvivevalhalla.language.StringKey
 import com.example.tosurvivevalhalla.player.Player
 import com.example.tosurvivevalhalla.player.PlayerRenderer
+import com.example.tosurvivevalhalla.progression.XpOrbType
 import com.example.tosurvivevalhalla.upgrades.UpgradeType
 import java.util.Locale
 import kotlin.math.abs
@@ -49,7 +54,9 @@ class GameRenderer {
     // Vykresľovače hrdinu, nepriateľov a útokov (umiestnené v príslušných zložkách)
     private val playerRenderer = PlayerRenderer()
     private val walkingTreeRenderer = WalkingTreeRenderer()
+    private val walkingTreeBossRenderer = WalkingTreeBossRenderer()
     private val wildWolfRenderer = WildWolfRenderer()
+    private val alphaWildWolfBossRenderer = AlphaWildWolfBossRenderer()
 
     private val bowRenderer = BowRenderer()
     private val chainLightningRenderer = ChainLightningRenderer()
@@ -290,20 +297,82 @@ class GameRenderer {
         // 1. Škandinávska krajina – nekonečné severské lesy a lúky (čisto vizuálne pozadie bez kolízie)
         drawScandinavianLandscape(canvas, cameraX, cameraY, width, height)
 
-        // 2. Vykreslenie Nepriateľov (Walking Tree, Wild wolf, ...)
         val enemySpriteSize = 110f * scale
 
+        // 1b. Hnijúca zelená dymová aura bossov, pripravovaných/aktívnych stien z chápadiel, dopadnutých kusov dreva a šípky rozbehu Alfa Wild Wolf
+        for (enemy in gameState.enemySpawner.enemies) {
+            if (!enemy.isAlive) continue
+            if (enemy is WalkingTreeBoss) {
+                walkingTreeBossRenderer.drawRotAura(canvas, enemy, gameState.survivalTimeSeconds)
+                walkingTreeBossRenderer.drawTentacleWallCastTelegraph(
+                    canvas,
+                    enemy,
+                    cameraX,
+                    cameraY,
+                    width,
+                    height,
+                    gameState.survivalTimeSeconds
+                )
+            }
+            if (enemy is AlphaWildWolfBoss) {
+                alphaWildWolfBossRenderer.drawChargeTelegraph(
+                    canvas,
+                    enemy,
+                    gameState.survivalTimeSeconds,
+                    enemySpriteSize
+                )
+            }
+        }
+        for (wall in gameState.tentacleWalls) {
+            walkingTreeBossRenderer.drawTentacleWallAura(
+                canvas,
+                wall,
+                cameraX,
+                cameraY,
+                width,
+                height,
+                gameState.survivalTimeSeconds
+            )
+        }
+        for (woodAttack in gameState.rottingWoodAttacks) {
+            walkingTreeBossRenderer.drawRottingWoodGroundLayer(canvas, woodAttack, gameState.survivalTimeSeconds)
+        }
+
+        // 1c. Pevné nekonečné steny z chápadiel bossa (bariéry, cez ktoré hráč nemôže prejsť)
+        for (wall in gameState.tentacleWalls) {
+            walkingTreeBossRenderer.drawTentacleWallBody(
+                canvas,
+                wall,
+                cameraX,
+                cameraY,
+                width,
+                height,
+                gameState.survivalTimeSeconds
+            )
+        }
+
+        // 2. Vykreslenie Nepriateľov (Walking Tree, Wild wolf, Walking Tree Boss, ...)
         for (enemy in gameState.enemySpawner.enemies) {
             if (!enemy.isAlive) continue
 
-            if (enemy.typeId == WildWolf.Config.typeId) {
-                wildWolfRenderer.drawWildWolf(canvas, enemy, enemySpriteSize)
-            } else {
-                walkingTreeRenderer.drawWalkingTree(canvas, enemy, enemySpriteSize)
+            when (enemy.typeId) {
+                WildWolf.Config.typeId -> wildWolfRenderer.drawWildWolf(canvas, enemy, enemySpriteSize)
+                AlphaWildWolfBoss.Config.typeId -> alphaWildWolfBossRenderer.drawAlphaWildWolfBoss(
+                    canvas,
+                    enemy,
+                    enemySpriteSize
+                )
+                WalkingTreeBoss.Config.typeId -> walkingTreeBossRenderer.drawWalkingTreeBoss(
+                    canvas,
+                    enemy,
+                    enemySpriteSize,
+                    gameState.survivalTimeSeconds
+                )
+                else -> walkingTreeRenderer.drawWalkingTree(canvas, enemy, enemySpriteSize)
             }
         }
 
-        // 3. Vykreslenie XP guličiek
+        // 3. Vykreslenie XP guličiek (klasická tyrkysová vs. červená boss level-up gulička)
         val xpOrbPaint = Paint().apply {
             color = Color.parseColor("#00FFFF")
             style = Paint.Style.FILL
@@ -314,14 +383,40 @@ class GameRenderer {
             style = Paint.Style.FILL
             isAntiAlias = true
         }
+        val redXpOrbPaint = Paint().apply {
+            color = Color.parseColor("#FF2424")
+            style = Paint.Style.FILL
+            isAntiAlias = true
+        }
+        val redXpOrbGlowPaint = Paint().apply {
+            color = Color.parseColor("#77FF1E1E")
+            style = Paint.Style.FILL
+            isAntiAlias = true
+        }
+        val redXpOrbCorePaint = Paint().apply {
+            color = Color.parseColor("#FFFFB3B3")
+            style = Paint.Style.FILL
+            isAntiAlias = true
+        }
         for (orb in gameState.xpOrbs) {
-            canvas.drawCircle(orb.x, orb.y, orb.radius * 2f, xpOrbGlowPaint)
-            canvas.drawCircle(orb.x, orb.y, orb.radius, xpOrbPaint)
+            if (orb.type == XpOrbType.LEVEL_UP_RED) {
+                canvas.drawCircle(orb.x, orb.y, orb.radius * 2.2f, redXpOrbGlowPaint)
+                canvas.drawCircle(orb.x, orb.y, orb.radius, redXpOrbPaint)
+                canvas.drawCircle(orb.x - orb.radius * 0.25f, orb.y - orb.radius * 0.25f, orb.radius * 0.35f, redXpOrbCorePaint)
+            } else {
+                canvas.drawCircle(orb.x, orb.y, orb.radius * 2f, xpOrbGlowPaint)
+                canvas.drawCircle(orb.x, orb.y, orb.radius, xpOrbPaint)
+            }
         }
 
         // 4. Vykreslenie Vikingského lukostrelca (VYCENTROVANÉHO UPROSTRED OBRAZOVKY)
         val playerSpriteSize = 128f * scale
         playerRenderer.drawVikingArcher(canvas, player, playerSpriteSize)
+
+        // 4b. Vykreslenie letiacich kusov hnijúceho dreva (vrhnutých bossom vzduchom)
+        for (woodAttack in gameState.rottingWoodAttacks) {
+            walkingTreeBossRenderer.drawFlyingRottingWood(canvas, woodAttack)
+        }
 
         // 5a. Vykreslenie Šípov z Luku
         for (arrow in gameState.bow.arrows) {
@@ -446,31 +541,33 @@ class GameRenderer {
 
     private fun renderHUD(canvas: Canvas, gameState: GameState, screenWidth: Float) {
         val player = gameState.player
+        val layout = TopHudConfig.calculateLayout(screenWidth)
+        val scale = layout.scale
+        val top = layout.top
+        val bannerHeight = layout.bannerHeight
 
-        val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
-        val hpBannerWidth = 270f * scale
-        val timeBannerWidth = 260f * scale
-        val xpBannerWidth = 270f * scale
-        val pauseButtonWidth = 90f * scale
-        val bannerHeight = 100f * scale
-        val spacing = 10f * scale
-        val top = 160f * scale
+        // --- 1. SURVIVAL TIME (PRESNÝ STRED OBRAZOVKY) ---
+        canvas.drawRoundRect(layout.timeRect, 18f * scale, 18f * scale, hudBgPaint)
 
-        val totalWidth = hpBannerWidth + spacing + timeBannerWidth + spacing + xpBannerWidth + spacing + pauseButtonWidth
-        val startLeft = (screenWidth - totalWidth) / 2f
+        val seconds = gameState.survivalTimeSeconds.toInt()
+        val minutes = seconds / 60
+        val remainingSeconds = seconds % 60
+        val timeString = String.format(Locale.getDefault(), "%02d:%02d", minutes, remainingSeconds)
 
-        // --- 1. ŽIVOTY (VĽAVO - BEZ POPISKU, CENTROVANÝ BAR) ---
-        val hpRect = RectF(startLeft, top, startLeft + hpBannerWidth, top + bannerHeight)
-        canvas.drawRoundRect(hpRect, 18f * scale, 18f * scale, hudBgPaint)
+        val timeTextPaint = Paint(textPaint).apply { textSize = TopHudConfig.FONT_SIZE_TIME_TEXT * scale }
+        canvas.drawText(timeString, layout.timeRect.centerX(), top + (bannerHeight * 0.68f), timeTextPaint)
+
+        // --- 2. ŽIVOTY (VĽAVO OD ČASU) ---
+        canvas.drawRoundRect(layout.hpRect, 18f * scale, 18f * scale, hudBgPaint)
 
         val barMarginX = 18f * scale
         val barTop = top + (20f * scale)
         val barHeight = bannerHeight - (40f * scale)
-        val barWidth = hpBannerWidth - (barMarginX * 2)
+        val barWidth = layout.hpBannerWidth - (barMarginX * 2)
         val hpRatio = (player.hp / player.maxHp).coerceIn(0f, 1f)
 
-        val bgBarRect = RectF(startLeft + barMarginX, barTop, startLeft + barMarginX + barWidth, barTop + barHeight)
-        val fillBarRect = RectF(startLeft + barMarginX, barTop, startLeft + barMarginX + (barWidth * hpRatio), barTop + barHeight)
+        val bgBarRect = RectF(layout.hpRect.left + barMarginX, barTop, layout.hpRect.left + barMarginX + barWidth, barTop + barHeight)
+        val fillBarRect = RectF(layout.hpRect.left + barMarginX, barTop, layout.hpRect.left + barMarginX + (barWidth * hpRatio), barTop + barHeight)
 
         canvas.drawRoundRect(bgBarRect, 8f * scale, 8f * scale, hpBgPaint)
         if (hpRatio > 0f) {
@@ -480,36 +577,21 @@ class GameRenderer {
         val hpText = "${player.hp.toInt()} / ${player.maxHp.toInt()}"
         val hpTextPaint = Paint(labelPaint).apply {
             color = Color.parseColor("#FFFFFF")
-            textSize = 26f * scale
+            textSize = TopHudConfig.FONT_SIZE_HP_TEXT * scale
             isFakeBoldText = true
         }
-        canvas.drawText(hpText, startLeft + hpBannerWidth / 2f, barTop + (barHeight * 0.65f), hpTextPaint)
+        canvas.drawText(hpText, layout.hpRect.centerX(), barTop + (barHeight * 0.65f), hpTextPaint)
 
-        // --- 2. SURVIVAL TIME (UPROSTRED - BEZ POPISKU) ---
-        val timeBannerLeft = startLeft + hpBannerWidth + spacing
-        val timeRect = RectF(timeBannerLeft, top, timeBannerLeft + timeBannerWidth, top + bannerHeight)
-        canvas.drawRoundRect(timeRect, 18f * scale, 18f * scale, hudBgPaint)
-
-        val seconds = gameState.survivalTimeSeconds.toInt()
-        val minutes = seconds / 60
-        val remainingSeconds = seconds % 60
-        val timeString = String.format(Locale.getDefault(), "%02d:%02d", minutes, remainingSeconds)
-
-        val timeTextPaint = Paint(textPaint).apply { textSize = 46f * scale }
-        canvas.drawText(timeString, timeBannerLeft + timeBannerWidth / 2f, top + (bannerHeight * 0.68f), timeTextPaint)
-
-        // --- 3. XP BAR & LEVEL (VPRAVO - BEZ POPISKU) ---
-        val xpBannerLeft = timeBannerLeft + timeBannerWidth + spacing
-        val xpRect = RectF(xpBannerLeft, top, xpBannerLeft + xpBannerWidth, top + bannerHeight)
-        canvas.drawRoundRect(xpRect, 18f * scale, 18f * scale, hudBgPaint)
+        // --- 3. XP BAR & LEVEL (VPRAVO OD ČASU - ROVNAKÁ DĹŽKA AKO HP BAR) ---
+        canvas.drawRoundRect(layout.xpRect, 18f * scale, 18f * scale, hudBgPaint)
 
         val xpBarTop = top + (20f * scale)
         val xpBarHeight = bannerHeight - (40f * scale)
-        val xpBarWidth = xpBannerWidth - (barMarginX * 2)
+        val xpBarWidth = layout.xpBannerWidth - (barMarginX * 2)
 
         val xpRatio = (player.xp.toFloat() / player.xpToNextLevel.toFloat()).coerceIn(0f, 1f)
-        val xpBgBarRect = RectF(xpBannerLeft + barMarginX, xpBarTop, xpBannerLeft + barMarginX + xpBarWidth, xpBarTop + xpBarHeight)
-        val xpFillBarRect = RectF(xpBannerLeft + barMarginX, xpBarTop, xpBannerLeft + barMarginX + (xpBarWidth * xpRatio), xpBarTop + xpBarHeight)
+        val xpBgBarRect = RectF(layout.xpRect.left + barMarginX, xpBarTop, layout.xpRect.left + barMarginX + xpBarWidth, xpBarTop + xpBarHeight)
+        val xpFillBarRect = RectF(layout.xpRect.left + barMarginX, xpBarTop, layout.xpRect.left + barMarginX + (xpBarWidth * xpRatio), xpBarTop + xpBarHeight)
 
         canvas.drawRoundRect(xpBgBarRect, 8f * scale, 8f * scale, xpBgPaint)
         if (xpRatio > 0f) {
@@ -519,30 +601,30 @@ class GameRenderer {
         val xpText = "${player.xp} / ${player.xpToNextLevel} XP"
         val xpTextPaint = Paint(labelPaint).apply {
             color = Color.parseColor("#FFFFFF")
-            textSize = 18f * scale
+            textSize = TopHudConfig.FONT_SIZE_XP_TEXT * scale
             isFakeBoldText = true
+            textAlign = Paint.Align.LEFT
         }
-        canvas.drawText(xpText, xpBannerLeft + barMarginX + xpBarWidth / 2f - (30f * scale), barTop + (barHeight * 0.62f), xpTextPaint)
+        canvas.drawText(xpText, layout.xpRect.left + barMarginX + (10f * scale), barTop + (barHeight * 0.65f), xpTextPaint)
 
         val levelText = "LVL ${player.level}"
         val levelTextPaint = Paint(labelPaint).apply {
             color = Color.parseColor("#00E5FF")
-            textSize = 24f * scale
+            textSize = TopHudConfig.FONT_SIZE_LEVEL_TEXT * scale
             isFakeBoldText = true
+            textAlign = Paint.Align.RIGHT
         }
-        canvas.drawText(levelText, xpBannerLeft + xpBannerWidth - (55f * scale), barTop + (barHeight * 0.65f), levelTextPaint)
+        canvas.drawText(levelText, layout.xpRect.right - barMarginX - (8f * scale), barTop + (barHeight * 0.65f), levelTextPaint)
 
         // --- 4. TLAČIDLO PAUZA (VPRAVO OD XP BARU) ---
-        val pauseBannerLeft = xpBannerLeft + xpBannerWidth + spacing
-        val pauseRect = RectF(pauseBannerLeft, top, pauseBannerLeft + pauseButtonWidth, top + bannerHeight)
-        canvas.drawRoundRect(pauseRect, 18f * scale, 18f * scale, hudBgPaint)
+        canvas.drawRoundRect(layout.pauseRect, 18f * scale, 18f * scale, hudBgPaint)
 
         val pauseBarWidth = 8f * scale
         val pauseBarHeight = 38f * scale
         val pauseBarSpacing = 6f * scale
         val totalPauseWidth = (pauseBarWidth * 2) + pauseBarSpacing
-        val pauseStartX = pauseRect.centerX() - (totalPauseWidth / 2f)
-        val pauseStartY = pauseRect.centerY() - (pauseBarHeight / 2f)
+        val pauseStartX = layout.pauseRect.centerX() - (totalPauseWidth / 2f)
+        val pauseStartY = layout.pauseRect.centerY() - (pauseBarHeight / 2f)
 
         val pauseBarPaint = Paint().apply {
             color = Color.parseColor("#F5E6C8")
@@ -555,49 +637,120 @@ class GameRenderer {
 
         canvas.drawRoundRect(leftBarRect, 3f * scale, 3f * scale, pauseBarPaint)
         canvas.drawRoundRect(rightBarRect, 3f * scale, 3f * scale, pauseBarPaint)
+
+        // --- 5. BOSS HP BARY POD HORNÝM UI (AK SÚ BOSSOVIA AKTÍVNI A ŽIVÍ) ---
+        renderTopBossHealthBars(canvas, gameState, screenWidth)
+    }
+
+    private fun renderTopBossHealthBars(canvas: Canvas, gameState: GameState, screenWidth: Float) {
+        val activeBosses = gameState.enemySpawner.enemies.filter { it.isBoss && it.isAlive }
+        if (activeBosses.isEmpty()) return
+
+        for ((index, boss) in activeBosses.withIndex()) {
+            val bossLayout = TopHudConfig.calculateBossBarLayout(screenWidth, index)
+            val scale = bossLayout.scale
+            val rect = bossLayout.rect
+
+            val bossName = if (boss.name.isNotEmpty()) {
+                boss.name
+            } else if (boss is WalkingTreeBoss) {
+                WalkingTreeBoss.BOSS_NAME
+            } else if (boss is AlphaWildWolfBoss) {
+                AlphaWildWolfBoss.BOSS_NAME
+            } else {
+                "BOSS ${index + 1}"
+            }
+
+            val cardMargin = 8f * scale
+            val cardTop = rect.top - (28f * scale)
+            val cardRect = RectF(rect.left - cardMargin, cardTop, rect.right + cardMargin, rect.bottom + cardMargin)
+            canvas.drawRoundRect(cardRect, 10f * scale, 10f * scale, hudBgPaint)
+
+            val namePaint = Paint(labelPaint).apply {
+                color = Color.parseColor("#FFD700")
+                textSize = TopHudConfig.FONT_SIZE_BOSS_NAME * scale
+                isFakeBoldText = true
+                textAlign = Paint.Align.CENTER
+            }
+            canvas.drawText(bossName.uppercase(Locale.getDefault()), rect.centerX(), rect.top - (6f * scale), namePaint)
+
+            val barBorderPaint = Paint().apply {
+                color = Color.parseColor("#1E293B")
+                style = Paint.Style.STROKE
+                strokeWidth = 3f * scale
+                isAntiAlias = true
+            }
+
+            val bossHpBgPaint = Paint().apply {
+                color = Color.parseColor("#2B0A0A")
+                style = Paint.Style.FILL
+                isAntiAlias = true
+            }
+
+            val bossHpFillPaint = Paint().apply {
+                color = Color.parseColor("#DC2626")
+                style = Paint.Style.FILL
+                isAntiAlias = true
+            }
+
+            val hpRatio = (boss.hp.toFloat() / boss.maxHp.toFloat()).coerceIn(0f, 1f)
+            val cornerRadius = 6f * scale
+
+            canvas.drawRoundRect(rect, cornerRadius, cornerRadius, bossHpBgPaint)
+            if (hpRatio > 0f) {
+                val fillRect = RectF(rect.left, rect.top, rect.left + (rect.width() * hpRatio), rect.bottom)
+                canvas.drawRoundRect(fillRect, cornerRadius, cornerRadius, bossHpFillPaint)
+            }
+            canvas.drawRoundRect(rect, cornerRadius, cornerRadius, barBorderPaint)
+
+            val hpText = "${boss.hp} / ${boss.maxHp}"
+            val hpTextPaint = Paint(labelPaint).apply {
+                color = Color.parseColor("#FFFFFF")
+                textSize = TopHudConfig.FONT_SIZE_BOSS_HP_TEXT * scale
+                isFakeBoldText = true
+                textAlign = Paint.Align.CENTER
+            }
+            canvas.drawText(hpText, rect.centerX(), rect.centerY() + (5f * scale), hpTextPaint)
+        }
     }
 
     private fun renderActionBars(canvas: Canvas, gameState: GameState, screenWidth: Float, screenHeight: Float) {
-        val cols = GameState.MAX_ACTIVE_WEAPONS
-        val rows = 2
-        val slotSize = 112f
-        val spacing = 8f
-
-        val totalRowWidth = cols * slotSize + (cols - 1) * spacing
-        val startX = (screenWidth - totalRowWidth) / 2f
-        val startY = screenHeight - (rows * slotSize + (rows - 1) * spacing) - 120f
+        val cols = BottomBarConfig.COLS
+        val rows = BottomBarConfig.ROWS
+        val cornerRadius = BottomBarConfig.SLOT_CORNER_RADIUS
+        val iconPadding = BottomBarConfig.ICON_PADDING
 
         val slotBorder = Paint().apply {
-            color = Color.parseColor("#445566")
+            color = Color.parseColor(BottomBarConfig.COLOR_SLOT_BORDER)
             style = Paint.Style.STROKE
             strokeWidth = 3f
             isAntiAlias = true
         }
 
         val activeSlotBorder = Paint().apply {
-            color = Color.parseColor("#FFD700")
+            color = Color.parseColor(BottomBarConfig.COLOR_ACTIVE_SLOT_BORDER)
             style = Paint.Style.STROKE
             strokeWidth = 4f
             isAntiAlias = true
         }
 
         val levelTextPaint = Paint().apply {
-            color = Color.parseColor("#FFD700")
-            textSize = 20f
+            color = Color.parseColor(BottomBarConfig.COLOR_LEVEL_TEXT)
+            textSize = BottomBarConfig.FONT_SIZE_LEVEL_TEXT
             isFakeBoldText = true
             textAlign = Paint.Align.RIGHT
             isAntiAlias = true
         }
 
         val cooldownOverlayPaint = Paint().apply {
-            color = Color.parseColor("#990B111E")
+            color = Color.parseColor(BottomBarConfig.COLOR_COOLDOWN_OVERLAY)
             style = Paint.Style.FILL
             isAntiAlias = true
         }
 
         val cooldownTextPaint = Paint().apply {
-            color = Color.parseColor("#E0FFFFFF")
-            textSize = 34f
+            color = Color.parseColor(BottomBarConfig.COLOR_COOLDOWN_TEXT)
+            textSize = BottomBarConfig.FONT_SIZE_COOLDOWN_TEXT
             isFakeBoldText = true
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
@@ -607,24 +760,21 @@ class GameRenderer {
 
         for (r in 0 until rows) {
             for (c in 0 until cols) {
-                val left = startX + c * (slotSize + spacing)
-                val top = startY + r * (slotSize + spacing)
-                val slotRect = RectF(left, top, left + slotSize, top + slotSize)
+                val slotRect = BottomBarConfig.getSlotRect(r, c, screenWidth, screenHeight)
 
                 if (r == 0) {
                     // 1. Riadok: Aktívne zbrane
                     if (c < unlockedWeapons.size) {
                         val (equipment, upgradeType) = unlockedWeapons[c]
-                        canvas.drawRoundRect(slotRect, 16f, 16f, hudBgPaint)
-                        canvas.drawRoundRect(slotRect, 16f, 16f, activeSlotBorder)
+                        canvas.drawRoundRect(slotRect, cornerRadius, cornerRadius, hudBgPaint)
+                        canvas.drawRoundRect(slotRect, cornerRadius, cornerRadius, activeSlotBorder)
 
                         // Vykreslenie ikonky zbrane
-                        val iconPadding = 12f
                         val iconRect = RectF(
                             slotRect.left + iconPadding,
                             slotRect.top + iconPadding,
                             slotRect.right - iconPadding,
-                            slotRect.bottom - iconPadding
+                            slotRect.bottom - iconPadding,
                         )
                         drawUpgradeIcon(canvas, upgradeType, iconRect)
 
@@ -635,7 +785,7 @@ class GameRenderer {
                         if (remCd > 0.01f && cdFrac > 0.001f) {
                             canvas.save()
                             val clipPath = Path().apply {
-                                addRoundRect(slotRect, 16f, 16f, Path.Direction.CW)
+                                addRoundRect(slotRect, cornerRadius, cornerRadius, Path.Direction.CW)
                             }
                             canvas.clipPath(clipPath)
 
@@ -645,7 +795,7 @@ class GameRenderer {
                                 slotRect.centerX() - slotRect.width(),
                                 slotRect.centerY() - slotRect.height(),
                                 slotRect.centerX() + slotRect.width(),
-                                slotRect.centerY() + slotRect.height()
+                                slotRect.centerY() + slotRect.height(),
                             )
                             canvas.drawArc(arcBounds, startAngle, sweepAngle, true, cooldownOverlayPaint)
                             canvas.restore()
@@ -657,13 +807,13 @@ class GameRenderer {
                         val lvlStr = "L${equipment.level}"
                         canvas.drawText(lvlStr, slotRect.right - 8f, slotRect.bottom - 8f, levelTextPaint)
                     } else {
-                        canvas.drawRoundRect(slotRect, 16f, 16f, hudBgPaint)
-                        canvas.drawRoundRect(slotRect, 16f, 16f, slotBorder)
+                        canvas.drawRoundRect(slotRect, cornerRadius, cornerRadius, hudBgPaint)
+                        canvas.drawRoundRect(slotRect, cornerRadius, cornerRadius, slotBorder)
                     }
                 } else {
                     // 2. Riadok: Pasívne zbrane / výbava (vyhradené pre budúce pasívne schopnosti)
-                    canvas.drawRoundRect(slotRect, 16f, 16f, hudBgPaint)
-                    canvas.drawRoundRect(slotRect, 16f, 16f, slotBorder)
+                    canvas.drawRoundRect(slotRect, cornerRadius, cornerRadius, hudBgPaint)
+                    canvas.drawRoundRect(slotRect, cornerRadius, cornerRadius, slotBorder)
                 }
             }
         }
@@ -1444,28 +1594,7 @@ class GameRenderer {
         }
 
         fun getHudPauseBtnRect(screenWidth: Float): RectF {
-            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
-            val hpBannerWidth = 270f * scale
-            val timeBannerWidth = 260f * scale
-            val xpBannerWidth = 270f * scale
-            val pauseButtonWidth = 90f * scale
-            val bannerHeight = 100f * scale
-            val spacing = 10f * scale
-            val top = 160f * scale
-
-            val totalWidth = hpBannerWidth + spacing + timeBannerWidth + spacing + xpBannerWidth + spacing + pauseButtonWidth
-            val startLeft = (screenWidth - totalWidth) / 2f
-            val timeBannerLeft = startLeft + hpBannerWidth + spacing
-            val xpBannerLeft = timeBannerLeft + timeBannerWidth + spacing
-            val pauseBannerLeft = xpBannerLeft + xpBannerWidth + spacing
-
-            val margin = 14f * scale
-            return RectF(
-                pauseBannerLeft - margin,
-                top - margin,
-                pauseBannerLeft + pauseButtonWidth + margin,
-                top + bannerHeight + margin
-            )
+            return TopHudConfig.calculateLayout(screenWidth).pauseTouchRect
         }
 
         fun getPauseResumeBtnRect(screenWidth: Float, screenHeight: Float): RectF {

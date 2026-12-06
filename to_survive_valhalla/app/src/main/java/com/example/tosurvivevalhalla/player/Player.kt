@@ -87,6 +87,16 @@ class Player(
     }
 
     /**
+     * Okamžite zvýši úroveň hrdinu o 1 celý level bez ohľadu na jeho aktuálnu úroveň.
+     * Zachová doterajší progres XP v rámci baru a pridá otváranie modalu vylepšení.
+     */
+    fun addFullLevel() {
+        level += 1
+        pendingLevelUps += 1
+        xpToNextLevel += 5
+    }
+
+    /**
      * Reštartuje stav hrdinu na začiatok novej hry (plné HP, level 1, nulové XP a stred sveta).
      */
     fun reset() {

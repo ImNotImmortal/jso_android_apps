@@ -1,0 +1,110 @@
+# Architektúra Hry (Architecture)
+
+Detailný prehľad architektúry, systémového dizajnu, návrhových vzorov a dátových tokov v 2D survivor hre **To Survive Valhalla**.
+
+---
+
+## 🏛️ Prehľad Architektúry (Architecture Overview)
+
+Aplikácia **To Survive Valhalla** využíva **Custom View / SurfaceView Vektorový Herný Engine** napísaný v jazyku Kotlin pre platformu Android. Architektúra hry je navrhnutá s dôrazom na **vysokú výkonnosť (60+ FPS)**, **nulovú nežiaducu alokáciu pamäte v renderovacej slučke (Zero-Allocation Loop)** a **čistú modularitu domén**.
+
+```text
+                               ┌───────────────────────────┐
+                               │        Activity           │
+                               │      (MainActivity)       │
+                               └─────────────┬─────────────┘
+                                             │
+                               ┌─────────────▼─────────────┐
+                               │         GameView          │
+                               │      (SurfaceView)        │
+                               └──────┬─────────────┬──────┘
+                                      │             │
+                    ┌─────────────────┘             └─────────────────┐
+                    │                                                 │
+      ┌─────────────▼─────────────┐                     ┌─────────────▼─────────────┐
+      │         GameLoop          │                     │        GameEngine         │
+      │   (Runnable Thread)       │                     │    (Logika a update)      │
+      └─────────────┬─────────────┘                     └─────────────┬─────────────┘
+                    │                                                 │
+                    │ updates                                         │ updates state
+                    ▼                                                 ▼
+      ┌───────────────────────────┐                     ┌───────────────────────────┐
+      │       GameRenderer        │◄────────────────────┤         GameState         │
+      │  (Vykresľovanie Canvas)   │    čítanie stavu    │ (Single Source of Truth)  │
+      └─────────────┬─────────────┘                     └───────────────────────────┐
+                    │                                                 │
+        ┌───────────┴───────────┐                                     │
+        ▼                       ▼                                     ▼
+ ┌──────────────┐       ┌──────────────┐                       ┌──────────────┐
+ │ TopHudConfig │       │BottomBarConfig│                      │EnemySpawner  │
+ └──────────────┘       └──────────────┘                       └──────────────┘
+```
+
+---
+
+## 🧩 Hlavné Komponenty a Návrhové Vzory
+
+### 1. Herná Smyčka a Engine Pattern (`GameLoop` & `GameEngine`)
+* **`GameLoop`:** Beží na samostatnom vlákne (Thread). Riadi frekvenciu aktualizácií a synchrónne volá výpočet škôd a pohybov (`update`) spoločne s kreslením na `Canvas`.
+* **`GameEngine`:** Zapuzdruje spracovanie vstupov (`MotionEvent`), pauzovanie, reštart, testovacie režimy spawneru (`bossOnlyTestMode`, `wolfOnlyTestMode`, `alphaWolfBossOnlyTestMode`) a delegovanie aktualizácií na herný stav (`GameState`).
+
+### 2. Stav Hry ako Jediný Zdroj Pravdy (`GameState`)
+* `GameState` drží kompletný stav herného sveta:
+  * **Hráč (`Player`):** Pozícia, HP, rýchlosť, získané XP, úroveň, aktívne zbrane.
+  * **Zoznamy entít:** Zoznam nepriateľov a bossov (`Enemy`), projektilov (`Projectile`), vrhnutého hnijúceho dreva (`RottingWoodAttack`), nekonečných stien z chápadiel (`TentacleWallBarrier`), vyskakujúcich čísel poškodenia (`DamageText`) a XP orbov (`XpOrb` vrátane červených boss level-up orbov).
+  * **Herné príznaky (Flags):** `isMainMenuOpen`, `isPaused`, `isGameOver`, `isLevelUpModalOpen`, `isSettingsOpen`, `survivalTimeSeconds`.
+
+### 3. Modularizované Renderery (Domain Renderers)
+Vykresľovanie neprebieha v jednom obrovskom súbore, ale je rozdelené do špecializovaných tried pre každú hernú doménu:
+* `PlayerRenderer`: Kreslenie spritu postavy, animácií pohybu a vybavenia hrdinu.
+* `WalkingTreeRenderer`, `WildWolfRenderer`, `WalkingTreeBossRenderer` & `AlphaWildWolfBossRenderer`: Renderovanie cel-shaded nepriateľov a bossov.
+* `*Renderer` (v `equipment/active/`): Samostatné renderery pre projektily a vizuálne efekty každej zbrane (Luk, Meč, Thorovo Kladivo, Ohnivá Guľa, Reťazový Blesk, Padajúca Sekera, atď.).
+
+---
+
+## 🎨 Zafixovaná Konfigurácia Užívateľského Rozhrania (HUD)
+
+Pre garantovanie konzistentného vzhľadu pri rôznych rozlíšeniach obrazovky a zamedzenie nežiaducim zmenám rozvrhnutia boli vytvorené dva špecializované konfigurátory:
+
+### 1. Horný HUD (`TopHudConfig`)
+* **Umiestnenie:**
+  * **Odohratý čas:** Presne v strede obrazovky (`screenWidth / 2f`).
+  * **HP bar:** Naľavo od času.
+  * **LVL (XP) bar:** Napravo od času (s rovnakou dĺžkou ako HP bar).
+  * **Tlačidlo pauzy:** Napravo od LVL baru.
+  * **Boss HP bar (`calculateBossBarLayout`):** Zobrazuje sa pod horným HUD vždy, keď je na bojisku aktívny boss (meno bossa + ukazovateľ HP).
+* **Jediný zdroj pravdy pre rendering a dotyky:** Metóda `TopHudConfig.calculateLayout(screenWidth)` poskytuje presné obdĺžniky (`RectF`) pre kreslenie v `GameRenderer` aj pre detekciu dotyku v `GameEngine`.
+
+### 2. Dolný Akčný Bar (`BottomBarConfig`)
+* **Umiestnenie:** Dva riadky po 6 slotov pre aktívne zbrane a pasívnu výbavu umiestnené nad spodným okrajom obrazovky.
+* **Jediný zdroj pravdy:** Metóda `BottomBarConfig.getSlotRect(row, col, width, height)` garantuje presné rozmery slotov, hrán a odpočtov cooldownu.
+
+---
+
+## 🔄 Dátový Tok a Životný Cyklus (Data Flow)
+
+1. **Vstup Užívateľa (Input):**
+   * Dotykový `Joystick` zapíše vektor pohybu (`vectorX`, `vectorY`) do objektu `Player`.
+   * Stlačenie pauzového obdĺžnika z `TopHudConfig` prepne `gameState.togglePause()`.
+2. **Aktualizácia Logiky (Update Phase):**
+   * `Player.update()` posunie postavu na základe rýchlosti a udržuje ju v hraniciach sveta.
+   * `EnemySpawner.update()` vygeneruje alebo relokuje nepriateľov.
+   * Aktívne zbrane (`ActiveEquipment`) vypočítajú odpočet cooldownu a spustia automaty útokov.
+3. **Kolízie a Škodový Systém (Physics & Damage):**
+   * Vyhodnotenie zásahov projektilov a nepriateľov.
+   * Vytvorenie čísel poškodenia `DamageText`.
+   * Dropovanie `XpOrb` po smrti nepriateľov.
+4. **Vykresľovací Krok (Render Phase):**
+   * Kreslenie procedurálne severskej krajiny.
+   * Transformačný posun kamery podľa pozície hráča.
+   * Vykreslenie nepriateľov, projektilov, orby a postavy.
+   * Vykreslenie vrstvy HUD (`TopHudConfig` a `BottomBarConfig`) a prípadných modálnych okien (Pause, Level Up, Game Over).
+
+---
+
+## ⚡ Správa Pamäte a Optimalizácia Výkonu
+
+* **Zero-Allocation Render Loop:** Všetky objekty štýlov (`Paint`), gradientov (`RadialGradient`), ciest (`Path`) a obdĺžnikov (`RectF`) v rendereroch sú vytvorené iba raz pri inicializácii. Počas snímkovania sa nevytvárajú zbytočné objekty na heape.
+* **Čistenie a Relokácia (Memory Cleanup):**
+  * Nepriatelia vzdialení od hráča za hranicu `relocateDist` sú automaticky relokovaní bližšie k okraju obrazovky.
+  * Bežné XP orby vzdialené viac ako **2 500 px** sú vyčistené do akumulátora `accumulatedDespawnedXp` bez straty hráčovho progresu; červené boss level-up orby (`XpOrbType.LEVEL_UP_RED`) sa nikdy nedespawnujú.

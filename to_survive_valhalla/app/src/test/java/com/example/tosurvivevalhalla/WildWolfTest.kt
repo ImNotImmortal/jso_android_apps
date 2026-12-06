@@ -88,4 +88,27 @@ class WildWolfTest {
         assertTrue(!closeWolf.isFacingRight)
         assertTrue(closeWolf.animTime > closeInitial)
     }
+
+    @Test
+    fun wolfOnlyTestModeSpawnsExclusivelyWildWolfEnemies() {
+        val spawner = com.example.tosurvivevalhalla.enemies.EnemySpawner().apply {
+            wolfOnlyTestMode = true
+        }
+
+        for (i in 1..20) {
+            spawner.update(
+                deltaTime = 0.5f,
+                playerX = 0f,
+                playerY = 0f,
+                playerRadius = 40f,
+                screenWidth = 1080,
+                screenHeight = 2400,
+                survivalTimeSeconds = i * 0.5f,
+                playerLevel = 1
+            )
+        }
+
+        assertTrue(spawner.enemies.isNotEmpty())
+        assertTrue(spawner.enemies.all { it.typeId == WildWolf.Config.typeId })
+    }
 }

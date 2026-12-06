@@ -1,10 +1,15 @@
 package com.example.tosurvivevalhalla.game
 
 import com.example.tosurvivevalhalla.enemies.EnemySpawner
+import com.example.tosurvivevalhalla.enemies.alphawildwolfboss.AlphaWildWolfBoss
+import com.example.tosurvivevalhalla.enemies.walkingtreeboss.RottingWoodAttack
+import com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallBarrier
+import com.example.tosurvivevalhalla.enemies.walkingtreeboss.WalkingTreeBoss
 import com.example.tosurvivevalhalla.equipment.active.ActiveEquipment
 import com.example.tosurvivevalhalla.equipment.active.bow.Bow
 import com.example.tosurvivevalhalla.player.Player
 import com.example.tosurvivevalhalla.progression.XpOrb
+import com.example.tosurvivevalhalla.progression.XpOrbType
 import com.example.tosurvivevalhalla.ui.Joystick
 import com.example.tosurvivevalhalla.upgrades.UpgradeType
 import kotlin.math.sqrt
@@ -34,8 +39,9 @@ class GameState(
     val player = Player()
     val joystick = Joystick()
     val enemySpawner = EnemySpawner().apply {
-        onEnemyDied = { deadX, deadY ->
-            xpOrbs.add(XpOrb(deadX, deadY))
+        onEnemyKilled = { enemy ->
+            val orbType = if (enemy.isBoss) XpOrbType.LEVEL_UP_RED else XpOrbType.NORMAL
+            xpOrbs.add(XpOrb(enemy.x, enemy.y, type = orbType))
         }
     }
     val bow = Bow().apply {
@@ -85,6 +91,12 @@ class GameState(
     }
 
     val xpOrbs = mutableListOf<XpOrb>()
+
+    // Zoznam aktívnych vrhnutých kusov hnijúceho dreva (letiace + 10s hnijúce aury po dopade)
+    val rottingWoodAttacks = mutableListOf<RottingWoodAttack>()
+
+    // Zoznam aktívnych horizontálnych nekonečných stien z chápadla bossa (zmiznú po smrti bossa)
+    val tentacleWalls = mutableListOf<TentacleWallBarrier>()
 
     // Zoznam všetkých aktívnych vyskakujúcich čísel poškodenia (Damage Text)
     val damageTexts = mutableListOf<DamageText>()
@@ -218,12 +230,20 @@ class GameState(
         survivalTimeSeconds += deltaTime
 
         // 1. Aktualizácia pohybu hráča (vo svetových súradniciach bez obmedzenia hranicami)
+        val prevPlayerX = player.x
+        val prevPlayerY = player.y
         player.update(deltaTime, joystick.moveX, joystick.moveY)
+
+        // 1b. Kolízia hráča s aktívnymi stenami z chápadiel bossa (hráč cez ne nemôže prejsť)
+        for (wall in tentacleWalls) {
+            wall.resolvePlayerCollision(player, prevPlayerX, prevPlayerY)
+        }
 
         // 2. Aktualizácia nepriateľov a ich útoku na blízko (1 HP/s)
         enemySpawner.update(deltaTime, player.x, player.y, player.radius, screenWidth, screenHeight, survivalTimeSeconds, player.level)
 
         val playerRadius = player.radius
+        var pendingWolfSummons: MutableList<Pair<AlphaWildWolfBoss, Int>>? = null
         for (enemy in enemySpawner.enemies) {
             if (!enemy.isAlive) continue
 
@@ -246,6 +266,65 @@ class GameState(
                 if (enemy.isTouchingPlayer) {
                     enemy.onStopTouchPlayer()
                 }
+            }
+
+            // Aplikovanie poškodzujúcej aury nepriateľa (napr. hnijúca aura WalkingTreeBossa)
+            enemy.updateAuraDamage(deltaTime, player)
+
+            // Špeciálne útoky WalkingTreeBossa: horizontálna stena z chápadla + vrhanie hnijúceho dreva
+            if (enemy is WalkingTreeBoss) {
+                enemy.updateTentacleWallAttack(deltaTime, player) { wall ->
+                    tentacleWalls.add(wall)
+                    wall.resolvePlayerCollision(player, prevPlayerX, prevPlayerY)
+                }
+                enemy.updateRottingWoodThrow(deltaTime, player) { woodAttack ->
+                    rottingWoodAttacks.add(woodAttack)
+                }
+            }
+
+            // Špeciálne útoky Alfa Wild Wolf bossa: rozbeh (šípka -> 10 dmg / prebehnutie) + zavytie svorky (10s buff) + privolanie 6 extra vlkov
+            if (enemy is AlphaWildWolfBoss) {
+                enemy.updateChargeAttack(deltaTime, player)
+                enemy.updateHowlAttack(deltaTime, enemySpawner.enemies)
+                enemy.updateSummonWolvesAttack(deltaTime) { summonCount ->
+                    val list = pendingWolfSummons ?: mutableListOf<Pair<AlphaWildWolfBoss, Int>>().also {
+                        pendingWolfSummons = it
+                    }
+                    list.add(enemy to summonCount)
+                }
+            }
+        }
+
+        // 2a. Spawn extra vlkov privolaných bossom (mimo iteráciu enemySpawner.enemies, bez započítania do maxActiveCount)
+        pendingWolfSummons?.forEach { (boss, count) ->
+            enemySpawner.spawnExtraWolvesAround(
+                centerX = boss.x,
+                centerY = boss.y,
+                count = count,
+                spawnRadius = boss.summonSpawnRadius,
+                survivalTimeSeconds = survivalTimeSeconds,
+                playerLevel = player.level,
+                facingRight = boss.isFacingRight
+            )
+        }
+
+        // 2b. Aktualizácia vrhnutých kusov hnijúceho dreva a ich 10-sekundových hnijúcich áur na zemi
+        val woodIter = rottingWoodAttacks.iterator()
+        while (woodIter.hasNext()) {
+            val wood = woodIter.next()
+            wood.update(deltaTime, player)
+            if (!wood.isActive) {
+                woodIter.remove()
+            }
+        }
+
+        // 2c. Aktualizácia nekonečných stien z chápadiel (hnijúca aura + odstránenie po smrti bossa)
+        val wallIter = tentacleWalls.iterator()
+        while (wallIter.hasNext()) {
+            val wall = wallIter.next()
+            wall.update(deltaTime, player)
+            if (!wall.isActive) {
+                wallIter.remove()
             }
         }
 
@@ -272,8 +351,8 @@ class GameState(
             val dy = player.y - orb.y
             val distSq = dx * dx + dy * dy
 
-            // Čistenie príliš vzdialených XP orbov a odloženie ich XP do počítadla pre budúci magnet
-            if (distSq > orbDespawnDistSq) {
+            // Čistenie príliš vzdialených XP orbov (červenú boss guličku nedespawnujeme)
+            if (orb.type != XpOrbType.LEVEL_UP_RED && distSq > orbDespawnDistSq) {
                 accumulatedDespawnedXp += orb.xpValue
                 orb.isActive = false
                 orbIter.remove()
@@ -284,7 +363,11 @@ class GameState(
             val magnetRadius = 350f // Dosah magnetu pre guličky skúseností
 
             if (distSq <= collectDist * collectDist) {
-                player.addXp(orb.xpValue)
+                if (orb.type == XpOrbType.LEVEL_UP_RED) {
+                    player.addFullLevel()
+                } else {
+                    player.addXp(orb.xpValue)
+                }
                 orb.isActive = false
                 orbIter.remove()
             } else if (distSq <= magnetRadius * magnetRadius) {
@@ -383,6 +466,8 @@ class GameState(
         chainLightning.reset()
         thunderstrike.reset()
         xpOrbs.clear()
+        rottingWoodAttacks.clear()
+        tentacleWalls.clear()
         joystick.onTouchUp()
     }
 }

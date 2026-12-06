@@ -24,6 +24,9 @@ open class Enemy(
     // Akcia spustená pri smrti nepriateľa (vypadnutie XP guličky na mieste smrti)
     private val onDied: (Float, Float) -> Unit = { _, _ -> }
 ) {
+    // Meno nepriateľa / bossa (napr. Skorgmör)
+    var name: String = ""
+
     // Rýchlosť chôdze nepriateľa k hrdinovi
     var speed: Float = 140f
 
@@ -66,6 +69,69 @@ open class Enemy(
     // Udáva, či je nepriateľ stále živý v hernom svete
     var isAlive: Boolean = true
 
+    // Príznak bossa (napr. špeciálne vykresľovanie, HP bar, drop červenej level-up guličky)
+    var isBoss: Boolean = false
+
+    // Určuje, či sa nepriateľ započítava do limitu maxActiveCount v EnemySpawner (extra vlci bossa sú nad rámec)
+    var countsTowardSpawnLimit: Boolean = true
+
+    // Dočasný buff zo zavytia Alfa Wild Wolf bossa (rýchlosť, poškodenie, šanca na crit)
+    var howlBuffRemainingSeconds: Float = 0f
+    private var howlBuffSpeedBonus: Float = 0f
+    private var howlBuffDamageBonus: Float = 0f
+    private var howlBuffCritBonus: Float = 0f
+
+    val isHowlBuffActive: Boolean
+        get() = howlBuffRemainingSeconds > 0f
+
+    // Interný príznak pre EnemySpawner, aby sa zabitie rovnakého nepriateľa nezapočítalo dvakrát
+    internal var killCountedBySpawner: Boolean = false
+
+    /**
+     * Aplikuje alebo obnoví dočasný buff zo zavytia (bez nekonečného sčítavania pri opakovanom zavytí).
+     */
+    fun applyHowlBuff(
+        durationSeconds: Float,
+        speedBonus: Float,
+        damageBonus: Float,
+        critChanceBonus: Float
+    ) {
+        if (!isAlive || durationSeconds <= 0f) return
+        if (howlBuffRemainingSeconds > 0f) {
+            clearHowlBuff()
+        }
+        val appliedCrit = (critChance + critChanceBonus).coerceAtMost(1.0f) - critChance
+        howlBuffSpeedBonus = speedBonus
+        howlBuffDamageBonus = damageBonus
+        howlBuffCritBonus = appliedCrit
+        howlBuffRemainingSeconds = durationSeconds
+
+        speed += howlBuffSpeedBonus
+        attackDamage += howlBuffDamageBonus
+        critChance += howlBuffCritBonus
+    }
+
+    /**
+     * Odpočítava trvanie buffu zo zavytia a po jeho skončení vráti atribúty na pôvodné hodnoty.
+     */
+    protected fun updateHowlBuff(deltaTime: Float) {
+        if (howlBuffRemainingSeconds <= 0f) return
+        howlBuffRemainingSeconds = (howlBuffRemainingSeconds - deltaTime).coerceAtLeast(0f)
+        if (howlBuffRemainingSeconds <= 0f) {
+            clearHowlBuff()
+        }
+    }
+
+    private fun clearHowlBuff() {
+        speed -= howlBuffSpeedBonus
+        attackDamage -= howlBuffDamageBonus
+        critChance = (critChance - howlBuffCritBonus).coerceAtLeast(0f)
+        howlBuffSpeedBonus = 0f
+        howlBuffDamageBonus = 0f
+        howlBuffCritBonus = 0f
+        howlBuffRemainingSeconds = 0f
+    }
+
     /**
      * Vykoná útok na hrdinu a reštartuje časovač cooldownu pre nasledujúce útoky.
      * Ak má nepriateľ nastavenú critChance, má šancu na kritický zásah (2x poškodenie).
@@ -77,6 +143,11 @@ open class Enemy(
         player.takeDamage(finalDamage)
         attackCooldownTimer = attackCooldownDuration
     }
+
+    /**
+     * Voliteľný efekt aury nepriateľa (napr. hnijúca aura bossa poškodzujúca hráča na diaľku).
+     */
+    open fun updateAuraDamage(deltaTime: Float, player: Player) {}
 
     /**
      * Spustené pri nadviazaní dotyku s hráčom.
@@ -103,6 +174,8 @@ open class Enemy(
      */
     open fun update(deltaTime: Float, targetX: Float, targetY: Float, playerRadius: Float = 40f) {
         if (!isAlive) return
+
+        updateHowlBuff(deltaTime)
 
         if (attackCooldownTimer > 0f) {
             attackCooldownTimer = (attackCooldownTimer - deltaTime).coerceAtLeast(0f)

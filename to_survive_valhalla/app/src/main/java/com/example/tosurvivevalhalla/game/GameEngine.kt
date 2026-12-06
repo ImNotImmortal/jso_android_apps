@@ -6,7 +6,12 @@ import android.view.MotionEvent
  * Herná logika. Riadi aktualizáciu stavu hry a dotykové vstupy.
  */
 class GameEngine {
-    val gameState = GameState(isMainMenuOpen = true)
+    val gameState = GameState(isMainMenuOpen = true).apply {
+        // Dočasný testovací režim: spawnovať výhradne 1× bossa Alfa Wild Wolf
+        enemySpawner.bossOnlyTestMode = false
+        enemySpawner.wolfOnlyTestMode = false
+        enemySpawner.alphaWolfBossOnlyTestMode = true
+    }
     
     // Callback na ukončenie aplikácie (zavolá Activity.finish)
     var onExitApp: (() -> Unit)? = null
