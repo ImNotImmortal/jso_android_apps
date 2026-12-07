@@ -2,11 +2,15 @@ package com.example.tosurvivevalhalla.game
 
 import com.example.tosurvivevalhalla.enemies.EnemySpawner
 import com.example.tosurvivevalhalla.enemies.alphawildwolfboss.AlphaWildWolfBoss
+import com.example.tosurvivevalhalla.enemies.jotunnaurochsboss.JotunnAurochsBoss
 import com.example.tosurvivevalhalla.enemies.walkingtreeboss.RottingWoodAttack
 import com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallBarrier
 import com.example.tosurvivevalhalla.enemies.walkingtreeboss.WalkingTreeBoss
 import com.example.tosurvivevalhalla.equipment.active.ActiveEquipment
 import com.example.tosurvivevalhalla.equipment.active.bow.Bow
+import com.example.tosurvivevalhalla.levels.GameLevel
+import com.example.tosurvivevalhalla.levels.LevelObjective
+import com.example.tosurvivevalhalla.levels.defaultsurvival.DefaultSurvivalLevel
 import com.example.tosurvivevalhalla.player.Player
 import com.example.tosurvivevalhalla.progression.XpOrb
 import com.example.tosurvivevalhalla.progression.XpOrbType
@@ -15,16 +19,25 @@ import com.example.tosurvivevalhalla.upgrades.UpgradeType
 import kotlin.math.sqrt
 
 /**
- * Udržiava stav celej hry - pozíciu hráča, joystick, nepriateľov, zbrane, skúsenosti (XP), HP, pauzu a Game Over.
+ * Udržiava stav celej hry - aktívny level, pozíciu hráča, joystick, nepriateľov, zbrane, skúsenosti (XP), HP, pauzu a Game Over.
  */
 class GameState(
     // Boolean pre hlavné menu (v GameEngine štartuje aplikácia s otvoreným Main Menu)
-    var isMainMenuOpen: Boolean = false
+    var isMainMenuOpen: Boolean = false,
+    initialLevel: GameLevel = DefaultSurvivalLevel
 ) {
     companion object {
         // Maximálny počet aktívnych zbraní / útokov, ktoré si hráč môže v jednej hre vybrať (8 slotov v Action Bare)
         const val MAX_ACTIVE_WEAPONS: Int = 8
     }
+
+    // Aktuálne spustený herný level (napr. TestingLevel, DefaultSurvivalLevel alebo budúce kampaňové levely)
+    var currentLevel: GameLevel = initialLevel
+        private set
+
+    // Odvodený príznak: či aktuálny level sprístupňuje testovacie nastavenia (TEST SETTINGS)
+    val isTestGameMode: Boolean
+        get() = currentLevel.supportsTestSettings
 
     var screenWidth: Int = 0
     var screenHeight: Int = 0
@@ -38,7 +51,7 @@ class GameState(
 
     val player = Player()
     val joystick = Joystick()
-    val enemySpawner = EnemySpawner().apply {
+    val enemySpawner = EnemySpawner(initialLevel).apply {
         onEnemyKilled = { enemy ->
             val orbType = if (enemy.isBoss) XpOrbType.LEVEL_UP_RED else XpOrbType.NORMAL
             xpOrbs.add(XpOrb(enemy.x, enemy.y, type = orbType))
@@ -127,8 +140,19 @@ class GameState(
     var survivalTimeSeconds: Float = 0f
     var isPaused: Boolean = false
     var isGameOver: Boolean = false
+    var isLevelCompleted: Boolean = false
     var isSettingsOpen: Boolean = false
     var isRestartConfirmOpen: Boolean = false
+    var isTestSettingsOpen: Boolean = false
+
+    /**
+     * Načíta zadaný [GameLevel], nakonfiguruje jeho spawner, štartovacie zbrane a reštartuje herný stav.
+     */
+    fun loadLevel(level: GameLevel) {
+        currentLevel = level
+        enemySpawner.loadLevel(level)
+        reset()
+    }
 
     // Udáva, či je aktívne otvorený modal s výberom vylepšení pri Level Up
     var isLevelUpModalOpen: Boolean = false
@@ -138,6 +162,85 @@ class GameState(
 
     // Poradie odomknutých zbraní pre vykreslenie v Action Bare
     val unlockedWeaponOrder = mutableListOf<UpgradeType>(UpgradeType.BOW_UPGRADE)
+
+    fun getActiveEquipment(type: UpgradeType): ActiveEquipment? {
+        return when (type) {
+            UpgradeType.BOW_UPGRADE -> bow
+            UpgradeType.THROWING_AXE_UPGRADE -> throwingAxe
+            UpgradeType.SWORD_UPGRADE -> sword
+            UpgradeType.FLAME_SPHERES_UPGRADE -> flameSpheres
+            UpgradeType.MJOLNIR_UPGRADE -> mjolnir
+            UpgradeType.FALLING_AXE_UPGRADE -> fallingAxe
+            UpgradeType.FIREBALL_UPGRADE -> fireball
+            UpgradeType.CHAIN_LIGHTNING_UPGRADE -> chainLightning
+            UpgradeType.THUNDERSTRIKE_UPGRADE -> thunderstrike
+            UpgradeType.HEAL_FALLBACK -> null
+        }
+    }
+
+    fun isWeaponEnabled(type: UpgradeType): Boolean {
+        return getActiveEquipment(type)?.isUnlocked == true
+    }
+
+    /**
+     * Prepne (zapne/vypne) vybranú aktívnu zbraň alebo kúzlo v režime Test Settings.
+     * Pri vypnutí okamžite vyčistí jej aktívne projektily / efekty a odoberie ju z Action Baru.
+     * Pri zapnutí ju odomkne, pridá do Action Baru a resetuje jej cooldown pre okamžité použitie.
+     */
+    fun toggleTestWeapon(type: UpgradeType): Boolean {
+        val equipment = getActiveEquipment(type) ?: return false
+        val nowEnabled = !equipment.isUnlocked
+        equipment.isUnlocked = nowEnabled
+
+        if (nowEnabled) {
+            if (!unlockedWeaponOrder.contains(type)) {
+                unlockedWeaponOrder.add(type)
+            }
+            resetWeaponCooldown(type)
+        } else {
+            unlockedWeaponOrder.remove(type)
+            clearWeaponActiveEffects(type)
+        }
+        return nowEnabled
+    }
+
+    private fun resetWeaponCooldown(type: UpgradeType) {
+        when (type) {
+            UpgradeType.BOW_UPGRADE -> bow.resetCooldown()
+            UpgradeType.THROWING_AXE_UPGRADE -> throwingAxe.resetCooldown()
+            UpgradeType.SWORD_UPGRADE -> sword.resetCooldown()
+            UpgradeType.FLAME_SPHERES_UPGRADE -> flameSpheres.resetCooldown()
+            UpgradeType.MJOLNIR_UPGRADE -> mjolnir.resetCooldown()
+            UpgradeType.FALLING_AXE_UPGRADE -> fallingAxe.resetCooldown()
+            UpgradeType.FIREBALL_UPGRADE -> fireball.resetCooldown()
+            UpgradeType.CHAIN_LIGHTNING_UPGRADE -> chainLightning.resetCooldown()
+            UpgradeType.THUNDERSTRIKE_UPGRADE -> thunderstrike.resetCooldown()
+            UpgradeType.HEAL_FALLBACK -> Unit
+        }
+    }
+
+    private fun clearWeaponActiveEffects(type: UpgradeType) {
+        when (type) {
+            UpgradeType.BOW_UPGRADE -> bow.arrows.clear()
+            UpgradeType.THROWING_AXE_UPGRADE -> throwingAxe.projectiles.clear()
+            UpgradeType.SWORD_UPGRADE -> sword.slashEffects.clear()
+            UpgradeType.FLAME_SPHERES_UPGRADE -> {
+                flameSpheres.isOrbitActive = false
+                flameSpheres.activeTimer = 0f
+                flameSpheres.isVanishing = false
+                flameSpheres.vanishingTimer = 0f
+            }
+            UpgradeType.MJOLNIR_UPGRADE -> mjolnir.projectiles.clear()
+            UpgradeType.FALLING_AXE_UPGRADE -> fallingAxe.projectiles.clear()
+            UpgradeType.FIREBALL_UPGRADE -> {
+                fireball.projectiles.clear()
+                fireball.burningEnemies.clear()
+            }
+            UpgradeType.CHAIN_LIGHTNING_UPGRADE -> chainLightning.boltEffects.clear()
+            UpgradeType.THUNDERSTRIKE_UPGRADE -> thunderstrike.strikeEffects.clear()
+            UpgradeType.HEAL_FALLBACK -> Unit
+        }
+    }
 
     fun getOrderedUnlockedWeapons(): List<Pair<ActiveEquipment, UpgradeType>> {
         val map = mapOf(
@@ -172,6 +275,8 @@ class GameState(
                 isRestartConfirmOpen = false
             } else if (isMainMenuConfirmOpen) {
                 isMainMenuConfirmOpen = false
+            } else if (isTestSettingsOpen) {
+                isTestSettingsOpen = false
             } else if (isSettingsOpen) {
                 isSettingsOpen = false
             } else {
@@ -292,6 +397,11 @@ class GameState(
                     }
                     list.add(enemy to summonCount)
                 }
+            }
+
+            // Špeciálne útoky Jotunn Aurochs bossa: Aurochs Charge (75/50/25 %), Drtivý dupot (90/60/40 %), Zemný otras (95/50/20 %)
+            if (enemy is JotunnAurochsBoss) {
+                enemy.updateSpecialAttacks(deltaTime, player)
             }
         }
 
@@ -437,18 +547,62 @@ class GameState(
                 textIter.remove()
             }
         }
+
+        // 7. Vyhodnotenie cieľa aktuálneho levelu (pripravené pre kampaňové levely s časovým / boss cieľom)
+        evaluateLevelObjective()
+    }
+
+    private fun evaluateLevelObjective() {
+        if (isLevelCompleted || isGameOver) return
+        when (val objective = currentLevel.objective) {
+            LevelObjective.Endless -> Unit
+            is LevelObjective.SurviveDuration -> {
+                if (survivalTimeSeconds >= objective.durationSeconds) {
+                    isLevelCompleted = true
+                }
+            }
+            is LevelObjective.DefeatBoss -> {
+                if (enemySpawner.getKilledCount(objective.bossTypeId) >= objective.requiredCount) {
+                    isLevelCompleted = true
+                }
+            }
+        }
+    }
+
+    private fun applyLevelStartingWeapons() {
+        val startingSet = currentLevel.startingWeapons.toSet()
+        val allWeapons = listOf(
+            UpgradeType.BOW_UPGRADE to bow,
+            UpgradeType.THROWING_AXE_UPGRADE to throwingAxe,
+            UpgradeType.SWORD_UPGRADE to sword,
+            UpgradeType.FLAME_SPHERES_UPGRADE to flameSpheres,
+            UpgradeType.MJOLNIR_UPGRADE to mjolnir,
+            UpgradeType.FALLING_AXE_UPGRADE to fallingAxe,
+            UpgradeType.FIREBALL_UPGRADE to fireball,
+            UpgradeType.CHAIN_LIGHTNING_UPGRADE to chainLightning,
+            UpgradeType.THUNDERSTRIKE_UPGRADE to thunderstrike
+        )
+        unlockedWeaponOrder.clear()
+        for ((type, equipment) in allWeapons) {
+            equipment.isUnlocked = startingSet.contains(type)
+        }
+        for (type in currentLevel.startingWeapons) {
+            if (getActiveEquipment(type) != null && !unlockedWeaponOrder.contains(type)) {
+                unlockedWeaponOrder.add(type)
+            }
+        }
     }
 
     fun reset() {
         survivalTimeSeconds = 0f
         isPaused = false
         isGameOver = false
+        isLevelCompleted = false
         isSettingsOpen = false
         isRestartConfirmOpen = false
+        isTestSettingsOpen = false
         isLevelUpModalOpen = false
         currentUpgradeOptions.clear()
-        unlockedWeaponOrder.clear()
-        unlockedWeaponOrder.add(UpgradeType.BOW_UPGRADE)
         accumulatedDespawnedXp = 0
         damageTexts.clear()
         isMainMenuOpen = false
@@ -465,6 +619,7 @@ class GameState(
         fireball.reset()
         chainLightning.reset()
         thunderstrike.reset()
+        applyLevelStartingWeapons()
         xpOrbs.clear()
         rottingWoodAttacks.clear()
         tentacleWalls.clear()

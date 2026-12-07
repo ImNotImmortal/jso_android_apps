@@ -32,6 +32,7 @@ class EnemyInstantAttackTest {
         val state = GameState().apply {
             screenWidth = 1080
             screenHeight = 2400
+            player.hpRegenPerSecond = 0f
         }
         val enemy = WalkingTree(x = state.player.x, y = state.player.y)
         state.enemySpawner.enemies.add(enemy)

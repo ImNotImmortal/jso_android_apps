@@ -178,9 +178,9 @@ class AlphaWildWolfBossTest {
     }
 
     @Test
-    fun alphaWolfBossOnlyTestModeSpawnsExclusivelyAlphaWildWolfBossImmediately() {
-        val spawner = EnemySpawner().apply {
-            alphaWolfBossOnlyTestMode = true
+    fun testingLevelWithAlphaWildWolfBossEnabledSpawnsExclusivelyAlphaWildWolfBossImmediately() {
+        val spawner = EnemySpawner(com.example.tosurvivevalhalla.levels.testing.TestingLevel).apply {
+            toggleTestEnemySpawn(AlphaWildWolfBoss.Config.typeId)
         }
 
         for (i in 1..20) {
@@ -468,8 +468,8 @@ class AlphaWildWolfBossTest {
 
     @Test
     fun summonedExtraWolvesDoNotBlockNormalWildWolfMaxActiveCap() {
-        val spawner = EnemySpawner().apply {
-            wolfOnlyTestMode = true
+        val spawner = EnemySpawner(com.example.tosurvivevalhalla.levels.testing.TestingLevel).apply {
+            toggleTestEnemySpawn(WildWolf.Config.typeId)
         }
 
         // Najprv spawne boss 6 extra vlkov nad rámec limitu

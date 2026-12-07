@@ -24,7 +24,17 @@ enum class StringKey {
     // Main Menu Modal
     MAIN_MENU_TITLE,
     START_GAME_BUTTON,
+    TEST_GAME_BUTTON,
     EXIT_GAME_BUTTON,
+
+    // Test Settings Modal
+    TEST_SETTINGS_BUTTON,
+    TEST_SETTINGS_TITLE,
+    TEST_SETTINGS_SUBTITLE,
+    TEST_SETTINGS_REGULAR_LABEL,
+    TEST_SETTINGS_BOSSES_LABEL,
+    TEST_SETTINGS_WEAPONS_LABEL,
+    CONFIRM_BUTTON,
 
     // Restart & Exit Confirmation Modals
     RESTART_CONFIRM_TITLE,
@@ -340,7 +350,16 @@ object LanguageManager {
 
             StringKey.MAIN_MENU_TITLE -> "TO SURVIVE VALHALLA"
             StringKey.START_GAME_BUTTON -> "START NEW GAME"
+            StringKey.TEST_GAME_BUTTON -> "TEST GAME"
             StringKey.EXIT_GAME_BUTTON -> "EXIT"
+
+            StringKey.TEST_SETTINGS_BUTTON -> "TEST SETTINGS"
+            StringKey.TEST_SETTINGS_TITLE -> "TEST SETTINGS"
+            StringKey.TEST_SETTINGS_SUBTITLE -> "Tap enemies and attacks to toggle"
+            StringKey.TEST_SETTINGS_REGULAR_LABEL -> "REGULAR ENEMIES"
+            StringKey.TEST_SETTINGS_BOSSES_LABEL -> "BOSSES"
+            StringKey.TEST_SETTINGS_WEAPONS_LABEL -> "ATTACKS & SPELLS"
+            StringKey.CONFIRM_BUTTON -> "CONFIRM"
 
             StringKey.PAUSE_TITLE -> "PAUSE"
             StringKey.PAUSE_SUBTITLE -> "Game is paused"
@@ -610,7 +629,16 @@ object LanguageManager {
 
             StringKey.MAIN_MENU_TITLE -> "TO SURVIVE VALHALLA"
             StringKey.START_GAME_BUTTON -> "ZAČAŤ NOVÚ HRU"
+            StringKey.TEST_GAME_BUTTON -> "TEST HRA"
             StringKey.EXIT_GAME_BUTTON -> "UKONČIŤ"
+
+            StringKey.TEST_SETTINGS_BUTTON -> "TEST SETTINGS"
+            StringKey.TEST_SETTINGS_TITLE -> "TEST SETTINGS"
+            StringKey.TEST_SETTINGS_SUBTITLE -> "Kliknutím zapneš alebo vypneš nepriateľov a útoky"
+            StringKey.TEST_SETTINGS_REGULAR_LABEL -> "BEŽNÍ NEPRIATELIA"
+            StringKey.TEST_SETTINGS_BOSSES_LABEL -> "BOSSOVIA"
+            StringKey.TEST_SETTINGS_WEAPONS_LABEL -> "ÚTOKY A KÚZLA"
+            StringKey.CONFIRM_BUTTON -> "POTVRDIŤ"
 
             StringKey.PAUSE_TITLE -> "PAUZA"
             StringKey.PAUSE_SUBTITLE -> "Hra je pozastavená"
@@ -880,7 +908,16 @@ object LanguageManager {
 
             StringKey.MAIN_MENU_TITLE -> "TO SURVIVE VALHALLA"
             StringKey.START_GAME_BUTTON -> "ZAČÍT NOVOU HRU"
+            StringKey.TEST_GAME_BUTTON -> "TEST HRA"
             StringKey.EXIT_GAME_BUTTON -> "UKONČIT"
+
+            StringKey.TEST_SETTINGS_BUTTON -> "TEST SETTINGS"
+            StringKey.TEST_SETTINGS_TITLE -> "TEST SETTINGS"
+            StringKey.TEST_SETTINGS_SUBTITLE -> "Kliknutím zapneš nebo vypneš nepřátele a útoky"
+            StringKey.TEST_SETTINGS_REGULAR_LABEL -> "BĚŽNÍ NEPŘÁTELÉ"
+            StringKey.TEST_SETTINGS_BOSSES_LABEL -> "BOSSOVÉ"
+            StringKey.TEST_SETTINGS_WEAPONS_LABEL -> "ÚTOKY A KOUZLA"
+            StringKey.CONFIRM_BUTTON -> "POTVRDIT"
 
             StringKey.PAUSE_TITLE -> "PAUZA"
             StringKey.PAUSE_SUBTITLE -> "Hra je pozastavena"

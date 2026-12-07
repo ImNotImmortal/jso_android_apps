@@ -1,20 +1,43 @@
 package com.example.tosurvivevalhalla.game
 
 import android.view.MotionEvent
+import com.example.tosurvivevalhalla.levels.GameLevel
+import com.example.tosurvivevalhalla.levels.LevelRegistry
 
 /**
- * Herná logika. Riadi aktualizáciu stavu hry a dotykové vstupy.
+ * Herná logika. Riadi spúšťanie levelov, aktualizáciu stavu hry a dotykové vstupy.
  */
 class GameEngine {
-    val gameState = GameState(isMainMenuOpen = true).apply {
-        // Dočasný testovací režim: spawnovať výhradne 1× bossa Alfa Wild Wolf
-        enemySpawner.bossOnlyTestMode = false
-        enemySpawner.wolfOnlyTestMode = false
-        enemySpawner.alphaWolfBossOnlyTestMode = true
-    }
-    
+    val gameState = GameState(
+        isMainMenuOpen = true,
+        initialLevel = LevelRegistry.defaultLevel
+    )
+
     // Callback na ukončenie aplikácie (zavolá Activity.finish)
     var onExitApp: (() -> Unit)? = null
+
+    // Tlačidlo "Začať novú hru" je v hlavnom menu ponechané, ale znefunkčnené
+    var isStartNewGameEnabled: Boolean = false
+
+    fun startLevel(level: GameLevel) {
+        gameState.loadLevel(level)
+    }
+
+    fun startNewGame(): Boolean {
+        if (!isStartNewGameEnabled) return false
+        startLevel(LevelRegistry.defaultLevel)
+        return true
+    }
+
+    fun startTestGame() {
+        startLevel(LevelRegistry.testingLevel)
+    }
+
+    fun confirmTestSettings() {
+        gameState.enemySpawner.refreshEnabledTestBossSpawns()
+        gameState.isTestSettingsOpen = false
+        gameState.isPaused = false
+    }
 
     fun update(deltaTime: Float) {
         if (gameState.isMainMenuOpen) return
@@ -31,12 +54,21 @@ class GameEngine {
         // 1. Ovládanie v Hlavnom Menu (Main Menu) – rovnaká priorita ako v GameRenderer
         if (gameState.isMainMenuOpen) {
             if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                // 1. Tlačidlo "ZAČAŤ NOVÚ HRU" (ponechané v menu, ale znefunkčnené)
                 val startRect = GameRenderer.getMainMenuStartBtnRect(screenWidth, screenHeight)
                 if (startRect.contains(x, y)) {
-                    gameState.reset()
+                    startNewGame()
                     return true
                 }
-                
+
+                // 2. Tlačidlo "TEST HRA" (spustí aktuálnu verziu hry bez spawnovania nepriateľov)
+                val testGameRect = GameRenderer.getMainMenuTestGameBtnRect(screenWidth, screenHeight)
+                if (testGameRect.contains(x, y)) {
+                    startTestGame()
+                    return true
+                }
+
+                // 3. Tlačidlo "UKONČIŤ"
                 val exitRect = GameRenderer.getMainMenuExitBtnRect(screenWidth, screenHeight)
                 if (exitRect.contains(x, y)) {
                     onExitApp?.invoke()
@@ -136,6 +168,40 @@ class GameEngine {
             return true
         }
 
+        // 1f. Ovládanie v okne Test Settings (výber nepriateľov a útokov/kúziel v režime Test hra)
+        if (gameState.isTestSettingsOpen) {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                for (i in GameRenderer.TEST_SETTINGS_ENEMY_IDS.indices) {
+                    val tileRect = GameRenderer.getTestSettingsEnemyTileRect(i, screenWidth, screenHeight)
+                    if (tileRect.contains(x, y)) {
+                        gameState.enemySpawner.toggleTestEnemySpawn(GameRenderer.TEST_SETTINGS_ENEMY_IDS[i])
+                        return true
+                    }
+                }
+
+                for (i in GameRenderer.TEST_SETTINGS_WEAPON_TYPES.indices) {
+                    val weaponRect = GameRenderer.getTestSettingsWeaponTileRect(i, screenWidth, screenHeight)
+                    if (weaponRect.contains(x, y)) {
+                        gameState.toggleTestWeapon(GameRenderer.TEST_SETTINGS_WEAPON_TYPES[i])
+                        return true
+                    }
+                }
+
+                val confirmRect = GameRenderer.getTestSettingsConfirmBtnRect(screenWidth, screenHeight)
+                if (confirmRect.contains(x, y)) {
+                    confirmTestSettings()
+                    return true
+                }
+
+                val backRect = GameRenderer.getTestSettingsBackBtnRect(screenWidth, screenHeight)
+                if (backRect.contains(x, y)) {
+                    gameState.isTestSettingsOpen = false
+                    return true
+                }
+            }
+            return true
+        }
+
         // 2. Stlačenie tlačidla Pauza v HUD (vpravo hore)
         val hudPauseRect = GameRenderer.getHudPauseBtnRect(screenWidth)
         if (event.actionMasked == MotionEvent.ACTION_DOWN && hudPauseRect.contains(x, y)) {
@@ -146,22 +212,33 @@ class GameEngine {
         // 3. Modálne okno Pauzy (ak je hra pozastavená)
         if (gameState.isPaused) {
             if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                val isTestMode = gameState.isTestGameMode
+
                 // 1. POKRAČOVAŤ (RESUME)
-                val resumeRect = GameRenderer.getPauseResumeBtnRect(screenWidth, screenHeight)
+                val resumeRect = GameRenderer.getPauseResumeBtnRect(screenWidth, screenHeight, isTestMode)
                 if (resumeRect.contains(x, y)) {
                     gameState.isPaused = false
                     return true
                 }
 
-                // 2. REŠTART (RESTART) -> Otvorí potvrdzovací modal na reštart
-                val restartRect = GameRenderer.getPauseRestartBtnRect(screenWidth, screenHeight)
+                // 2. TEST SETTINGS (len v režime Test hra) -> Otvorí modal výberu nepriateľov
+                if (isTestMode) {
+                    val testSettingsRect = GameRenderer.getPauseTestSettingsBtnRect(screenWidth, screenHeight)
+                    if (testSettingsRect.contains(x, y)) {
+                        gameState.isTestSettingsOpen = true
+                        return true
+                    }
+                }
+
+                // 3. REŠTART (RESTART) -> Otvorí potvrdzovací modal na reštart
+                val restartRect = GameRenderer.getPauseRestartBtnRect(screenWidth, screenHeight, isTestMode)
                 if (restartRect.contains(x, y)) {
                     gameState.isRestartConfirmOpen = true
                     return true
                 }
 
-                // 3. UKONČIŤ HRU (EXIT TO MAIN MENU) -> Otvorí potvrdzovací modal na návrat do menu
-                val exitRect = GameRenderer.getPauseExitBtnRect(screenWidth, screenHeight)
+                // 4. UKONČIŤ HRU (EXIT TO MAIN MENU) -> Otvorí potvrdzovací modal na návrat do menu
+                val exitRect = GameRenderer.getPauseExitBtnRect(screenWidth, screenHeight, isTestMode)
                 if (exitRect.contains(x, y)) {
                     gameState.isMainMenuConfirmOpen = true
                     return true

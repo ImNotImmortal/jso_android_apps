@@ -12,8 +12,10 @@ Súbory v kóde:
   * `com/example/tosurvivevalhalla/player/PlayerRenderer.kt`
   * `com/example/tosurvivevalhalla/enemies/walkingtree/WalkingTreeRenderer.kt`
   * `com/example/tosurvivevalhalla/enemies/wildwolf/WildWolfRenderer.kt`
+  * `com/example/tosurvivevalhalla/enemies/aurochs/TundraAurochsRenderer.kt`
   * `com/example/tosurvivevalhalla/enemies/walkingtreeboss/WalkingTreeBossRenderer.kt`
   * `com/example/tosurvivevalhalla/enemies/alphawildwolfboss/AlphaWildWolfBossRenderer.kt`
+  * `com/example/tosurvivevalhalla/enemies/jotunnaurochsboss/JotunnAurochsBossRenderer.kt`
   * `com/example/tosurvivevalhalla/equipment/active/*/*Renderer.kt`
 
 ---
@@ -53,8 +55,10 @@ Hlavná vykresľovacia trieda `GameRenderer` riadi transformáciu kamery, svetov
 2. **Nepriatelia a Bossovia (`enemies/*/*Renderer.kt`):**
    * `WalkingTreeRenderer`: Démonický peň, mach, rozštiepená koruna, koreňové nohy, haluzové ruky a svietiace oči.
    * `WildWolfRenderer`: Divoký vlk (*Besný lovec*), vrstvená lesná srsť, prikrčený cval, chňapnutie papuľou a červená pulzujúca žiara pri buffe.
+   * `TundraAurochsRenderer`: Praveký Tundrový zubor s huňatou hrivou, zahnutými rohmi, nájazdovým sklopením hlavy a parou pri 2 s zrýchlení a vizuálnym zábleskom regenerácie HP.
    * `WalkingTreeBossRenderer`: 2,5× zotletý boss Skorgmör, `450 px` hnijúca dymová aura, vrhnuté hnijúce drevo a nekonečné steny z chápadiel.
    * `AlphaWildWolfBossRenderer`: 2× zjazvený boss Alfa Wild Wolf (*Krvavý tesák*), výstražná šípka rozbehu, zvukové vlny zavytia, pulzujúca červená radiálna žiara buffu a vlna privolania extra vlkov.
+   * `JotunnAurochsBossRenderer`: 2× kráľovský boss Jotunn Aurochs (*Kráľ Tundry*), zlatá zemná aura, telegraf šípky rozbehu (*Aurochs Charge*), dvojité kruhové vlny (*Drtivý dupot* `130`/`200 px`) a vzopnutie s `500 px` seizmickým otrasom predných nôh.
 3. **Aktívne Útoky (`equipment/active/*/ *Renderer.kt`):** Každý útok (Bow, ThrowingAxe, Sword, FlameSpheres, Mjolnir, FallingAxe, Fireball, ChainLightning, Thunderstrike) obsahuje vlastný renderer pre projektily, špeciálne efekty a UI ikonky.
 4. **Nulová Alokácia Pamäte (Zero-Allocation Render Loop):** Všetky renderery udržiavajú vlastné predalokované `Paint`, `Path` a `RectF` objekty pre vysoký počet snímok za sekundu (60+ FPS) bez vyvolávania Garbage Collectora.
 

@@ -90,9 +90,11 @@ class WildWolfTest {
     }
 
     @Test
-    fun wolfOnlyTestModeSpawnsExclusivelyWildWolfEnemies() {
-        val spawner = com.example.tosurvivevalhalla.enemies.EnemySpawner().apply {
-            wolfOnlyTestMode = true
+    fun testingLevelWithWildWolfEnabledSpawnsExclusivelyWildWolfEnemies() {
+        val spawner = com.example.tosurvivevalhalla.enemies.EnemySpawner(
+            com.example.tosurvivevalhalla.levels.testing.TestingLevel
+        ).apply {
+            toggleTestEnemySpawn(WildWolf.Config.typeId)
         }
 
         for (i in 1..20) {

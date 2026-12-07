@@ -176,12 +176,12 @@ class WalkingTreeBossTest {
     }
 
     @Test
-    fun bossOnlyTestModeSpawnsOnlyWalkingTreeBossImmediately() {
-        val spawner = EnemySpawner().apply {
-            bossOnlyTestMode = true
+    fun testingLevelWithWalkingTreeBossEnabledSpawnsOnlyWalkingTreeBossImmediately() {
+        val spawner = EnemySpawner(com.example.tosurvivevalhalla.levels.testing.TestingLevel).apply {
+            toggleTestEnemySpawn(WalkingTreeBoss.Config.typeId)
         }
 
-        // Simulujeme 10 sekúnd hry v testovacom režime
+        // Simulujeme 10 sekúnd hry v testovacom leveli
         for (i in 1..20) {
             spawner.update(
                 deltaTime = 0.5f,
@@ -247,6 +247,7 @@ class WalkingTreeBossTest {
             player.x = 0f
             player.y = 0f
             player.hp = 2f
+            player.hpRegenPerSecond = 0f
             bow.isUnlocked = false
         }
 

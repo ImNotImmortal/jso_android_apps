@@ -11,11 +11,18 @@ class Player(
     var x: Float = 0f,
     var y: Float = 0f
 ) {
+    companion object {
+        const val BASE_HP_REGEN_PER_SECOND: Float = 0.1f
+    }
+
     // Maximálne zdravie postavy. Ak klesne na 0, hra končí (Game Over).
     var maxHp: Float = 100f
 
     // Aktuálny stav zdravia postavy (ubúda pri dotyku s nepriateľmi).
     var hp: Float = 100f
+
+    // Základná regenerácia zdravia hráča za sekundu (0.1 HP/s v základe).
+    var hpRegenPerSecond: Float = BASE_HP_REGEN_PER_SECOND
 
     // Udáva, či je hrdina mrtvý (žiadne HP = koniec hry).
     val isDead: Boolean get() = hp <= 0f
@@ -36,6 +43,16 @@ class Player(
     // --- Pohyb a Fyzika ---
     // Maximálna rýchlosť behu hrdinu (350 px/s = určuje, ako rýchlo postava prebieha svetom).
     var maxSpeed: Float = 350f
+
+    // Dočasné spomalenie hráča (napr. po nabratí bossom Jotunn Aurochs: -50 px/s na 3 s)
+    var slowRemainingSeconds: Float = 0f
+    var slowSpeedReduction: Float = 0f
+
+    val isSlowed: Boolean
+        get() = slowRemainingSeconds > 0f && slowSpeedReduction > 0f
+
+    val effectiveMaxSpeed: Float
+        get() = (maxSpeed - if (isSlowed) slowSpeedReduction else 0f).coerceAtLeast(40f)
 
     // Aktuálna okamžitá rýchlosť v osi X (zabezpečuje plynulé zrýchlenie a dobeh).
     var currentVelX: Float = 0f
@@ -62,6 +79,17 @@ class Player(
     fun takeDamage(amount: Float) {
         if (isDead) return
         hp = (hp - amount).coerceAtLeast(0f)
+    }
+
+    /**
+     * Aplikuje alebo obnoví dočasné spomalenie pohybu hráča (o [speedReduction] px/s na [durationSeconds] s).
+     */
+    fun applySlow(durationSeconds: Float, speedReduction: Float) {
+        if (isDead || durationSeconds <= 0f || speedReduction <= 0f) return
+        if (slowRemainingSeconds <= 0f || speedReduction >= slowSpeedReduction) {
+            slowSpeedReduction = speedReduction
+        }
+        slowRemainingSeconds = maxOf(slowRemainingSeconds, durationSeconds)
     }
 
     /**
@@ -103,10 +131,13 @@ class Player(
         x = 0f
         y = 0f
         hp = maxHp
+        hpRegenPerSecond = BASE_HP_REGEN_PER_SECOND
         xp = 0
         level = 1
         xpToNextLevel = 5
         pendingLevelUps = 0
+        slowRemainingSeconds = 0f
+        slowSpeedReduction = 0f
         currentVelX = 0f
         currentVelY = 0f
         isFacingRight = true
@@ -115,17 +146,30 @@ class Player(
     }
 
     /**
-     * Aktualizuje pohyb hrdinu na základe vstupu z joysticku.
-     * Prepočítava zrýchlenie, spomalenie a novú pozíciu hrdinu vo svete.
+     * Aktualizuje pohyb hrdinu na základe vstupu z joysticku, pasívnu regeneráciu zdravia
+     * a dočasné efekty (napr. spomalenie).
      */
     fun update(deltaTime: Float, inputX: Float, inputY: Float) {
+        // Plynulá regenerácia zdravia (0.1 HP/s v základe), kým je hrdina nažive
+        if (!isDead && hpRegenPerSecond > 0f && hp < maxHp) {
+            heal(hpRegenPerSecond * deltaTime)
+        }
+
+        if (slowRemainingSeconds > 0f) {
+            slowRemainingSeconds = (slowRemainingSeconds - deltaTime).coerceAtLeast(0f)
+            if (slowRemainingSeconds <= 0f) {
+                slowSpeedReduction = 0f
+            }
+        }
+
         val inputMagnitude = sqrt(inputX * inputX + inputY * inputY)
 
         if (inputMagnitude > 0.05f) {
             isMoving = true
 
-            val targetVelX = inputX * maxSpeed
-            val targetVelY = inputY * maxSpeed
+            val currentMaxSpeed = effectiveMaxSpeed
+            val targetVelX = inputX * currentMaxSpeed
+            val targetVelY = inputY * currentMaxSpeed
 
             // Zrýchlenie hrdinu smerom k cieľovej rýchlosti joysticku
             val accel = 60f

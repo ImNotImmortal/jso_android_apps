@@ -46,18 +46,26 @@ Aplikácia **To Survive Valhalla** využíva **Custom View / SurfaceView Vektoro
 
 ### 1. Herná Smyčka a Engine Pattern (`GameLoop` & `GameEngine`)
 * **`GameLoop`:** Beží na samostatnom vlákne (Thread). Riadi frekvenciu aktualizácií a synchrónne volá výpočet škôd a pohybov (`update`) spoločne s kreslením na `Canvas`.
-* **`GameEngine`:** Zapuzdruje spracovanie vstupov (`MotionEvent`), pauzovanie, reštart, testovacie režimy spawneru (`bossOnlyTestMode`, `wolfOnlyTestMode`, `alphaWolfBossOnlyTestMode`) a delegovanie aktualizácií na herný stav (`GameState`).
+* **`GameEngine`:** Zapuzdruje spracovanie vstupov (`MotionEvent`), spúšťanie herných levelov (`startLevel(level)`), pauzovanie, reštart, `TEST SETTINGS` a delegovanie aktualizácií na herný stav (`GameState`).
 
-### 2. Stav Hry ako Jediný Zdroj Pravdy (`GameState`)
+### 2. Systém Levelov (`levels/`)
+* Každý level žije vo vlastnom podpriečinku v balíku `levels/` a implementuje rozhranie `GameLevel` (`levels/GameLevel.kt`):
+  * Definuje vlastné pravidlá spawnovania nepriateľov a bossov (`LevelSpawnRule`), prednastavené modifikátory štatistík a škálovania (`LevelEnemyModifiers`), štartovacie zbrane (`startingWeapons`), biom (`LevelBiome`) a podmienku víťazstva (`LevelObjective`).
+  * Centrálnym zoznamom je `LevelRegistry` (`levels/LevelRegistry.kt`).
+  * `levels/testing/TestingLevel.kt` zapuzdruje režim **Test hra** (bez predvoleného spawnovania, s podporou `TEST SETTINGS` pre prepínanie nepriateľov, bossov a všetkých 9 útokov/kúziel).
+  * `levels/defaultsurvival/DefaultSurvivalLevel.kt` definuje predvolený nekonečný survival level.
+
+### 3. Stav Hry ako Jediný Zdroj Pravdy (`GameState`)
 * `GameState` drží kompletný stav herného sveta:
+  * **Aktívny level (`currentLevel`):** Určuje pravidlá `EnemySpawner`, štartovacie zbrane a cieľ levelu (`isLevelCompleted`).
   * **Hráč (`Player`):** Pozícia, HP, rýchlosť, získané XP, úroveň, aktívne zbrane.
   * **Zoznamy entít:** Zoznam nepriateľov a bossov (`Enemy`), projektilov (`Projectile`), vrhnutého hnijúceho dreva (`RottingWoodAttack`), nekonečných stien z chápadiel (`TentacleWallBarrier`), vyskakujúcich čísel poškodenia (`DamageText`) a XP orbov (`XpOrb` vrátane červených boss level-up orbov).
-  * **Herné príznaky (Flags):** `isMainMenuOpen`, `isPaused`, `isGameOver`, `isLevelUpModalOpen`, `isSettingsOpen`, `survivalTimeSeconds`.
+  * **Herné príznaky (Flags):** `isMainMenuOpen`, `isPaused`, `isGameOver`, `isLevelCompleted`, `isLevelUpModalOpen`, `isSettingsOpen`, `isTestSettingsOpen`, `survivalTimeSeconds`.
 
 ### 3. Modularizované Renderery (Domain Renderers)
 Vykresľovanie neprebieha v jednom obrovskom súbore, ale je rozdelené do špecializovaných tried pre každú hernú doménu:
 * `PlayerRenderer`: Kreslenie spritu postavy, animácií pohybu a vybavenia hrdinu.
-* `WalkingTreeRenderer`, `WildWolfRenderer`, `WalkingTreeBossRenderer` & `AlphaWildWolfBossRenderer`: Renderovanie cel-shaded nepriateľov a bossov.
+* `WalkingTreeRenderer`, `WildWolfRenderer`, `TundraAurochsRenderer`, `WalkingTreeBossRenderer`, `AlphaWildWolfBossRenderer` & `JotunnAurochsBossRenderer`: Renderovanie cel-shaded nepriateľov a bossov.
 * `*Renderer` (v `equipment/active/`): Samostatné renderery pre projektily a vizuálne efekty každej zbrane (Luk, Meč, Thorovo Kladivo, Ohnivá Guľa, Reťazový Blesk, Padajúca Sekera, atď.).
 
 ---

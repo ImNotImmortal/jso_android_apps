@@ -8,6 +8,11 @@ import android.graphics.RectF
 import com.example.tosurvivevalhalla.enemies.Enemy
 import com.example.tosurvivevalhalla.enemies.alphawildwolfboss.AlphaWildWolfBoss
 import com.example.tosurvivevalhalla.enemies.alphawildwolfboss.AlphaWildWolfBossRenderer
+import com.example.tosurvivevalhalla.enemies.aurochs.TundraAurochs
+import com.example.tosurvivevalhalla.enemies.aurochs.TundraAurochsRenderer
+import com.example.tosurvivevalhalla.enemies.jotunnaurochsboss.JotunnAurochsBoss
+import com.example.tosurvivevalhalla.enemies.jotunnaurochsboss.JotunnAurochsBossRenderer
+import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
 import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTreeRenderer
 import com.example.tosurvivevalhalla.enemies.walkingtreeboss.WalkingTreeBoss
 import com.example.tosurvivevalhalla.enemies.walkingtreeboss.WalkingTreeBossRenderer
@@ -57,6 +62,16 @@ class GameRenderer {
     private val walkingTreeBossRenderer = WalkingTreeBossRenderer()
     private val wildWolfRenderer = WildWolfRenderer()
     private val alphaWildWolfBossRenderer = AlphaWildWolfBossRenderer()
+    private val tundraAurochsRenderer = TundraAurochsRenderer()
+    private val jotunnAurochsBossRenderer = JotunnAurochsBossRenderer()
+
+    // Predalokované náhľadové inštancie 6 nepriateľov pre ikonky v modale Test Settings (nulová alokácia)
+    private val previewWalkingTree = WalkingTree().apply { isFacingRight = true; isMoving = false; animTime = 0.4f }
+    private val previewWildWolf = WildWolf().apply { isFacingRight = true; isMoving = false; animTime = 0.6f }
+    private val previewTundraAurochs = TundraAurochs().apply { isFacingRight = true; isMoving = false; animTime = 0.5f }
+    private val previewWalkingTreeBoss = WalkingTreeBoss().apply { isFacingRight = true; isMoving = false; animTime = 0.4f }
+    private val previewAlphaWildWolfBoss = AlphaWildWolfBoss().apply { isFacingRight = true; isMoving = false; animTime = 0.6f }
+    private val previewJotunnAurochsBoss = JotunnAurochsBoss().apply { isFacingRight = true; isMoving = false; animTime = 0.5f }
 
     private val bowRenderer = BowRenderer()
     private val chainLightningRenderer = ChainLightningRenderer()
@@ -322,6 +337,14 @@ class GameRenderer {
                     enemySpriteSize
                 )
             }
+            if (enemy is JotunnAurochsBoss) {
+                jotunnAurochsBossRenderer.drawGroundEffects(
+                    canvas,
+                    enemy,
+                    gameState.survivalTimeSeconds,
+                    enemySpriteSize
+                )
+            }
         }
         for (wall in gameState.tentacleWalls) {
             walkingTreeBossRenderer.drawTentacleWallAura(
@@ -357,10 +380,17 @@ class GameRenderer {
 
             when (enemy.typeId) {
                 WildWolf.Config.typeId -> wildWolfRenderer.drawWildWolf(canvas, enemy, enemySpriteSize)
+                TundraAurochs.Config.typeId -> tundraAurochsRenderer.drawTundraAurochs(canvas, enemy, enemySpriteSize)
                 AlphaWildWolfBoss.Config.typeId -> alphaWildWolfBossRenderer.drawAlphaWildWolfBoss(
                     canvas,
                     enemy,
                     enemySpriteSize
+                )
+                JotunnAurochsBoss.Config.typeId -> jotunnAurochsBossRenderer.drawJotunnAurochsBoss(
+                    canvas,
+                    enemy,
+                    enemySpriteSize,
+                    gameState.survivalTimeSeconds
                 )
                 WalkingTreeBoss.Config.typeId -> walkingTreeBossRenderer.drawWalkingTreeBoss(
                     canvas,
@@ -523,7 +553,7 @@ class GameRenderer {
             renderActionBars(canvas, gameState, width, height)
         }
 
-        // 9. Modálne okná pre Hlavné Menu, Level Up, Potvrdenie reštartu, Potvrdenie návratu do menu, Pauzu a Game Over
+        // 9. Modálne okná pre Hlavné Menu, Level Up, Potvrdenie reštartu, Potvrdenie návratu do menu, Test Settings, Pauzu a Game Over
         if (gameState.isMainMenuOpen) {
             renderMainMenu(canvas, width, height)
         } else if (gameState.isGameOver) {
@@ -534,8 +564,10 @@ class GameRenderer {
             renderRestartConfirmModal(canvas, width, height)
         } else if (gameState.isMainMenuConfirmOpen) {
             renderMainMenuConfirmModal(canvas, width, height)
+        } else if (gameState.isTestSettingsOpen) {
+            renderTestSettingsModal(canvas, gameState, width, height)
         } else if (gameState.isPaused) {
-            renderPauseModal(canvas, width, height)
+            renderPauseModal(canvas, gameState, width, height)
         }
     }
 
@@ -657,6 +689,8 @@ class GameRenderer {
                 WalkingTreeBoss.BOSS_NAME
             } else if (boss is AlphaWildWolfBoss) {
                 AlphaWildWolfBoss.BOSS_NAME
+            } else if (boss is JotunnAurochsBoss) {
+                JotunnAurochsBoss.BOSS_NAME
             } else {
                 "BOSS ${index + 1}"
             }
@@ -819,12 +853,13 @@ class GameRenderer {
         }
     }
 
-    private fun renderPauseModal(canvas: Canvas, screenWidth: Float, screenHeight: Float) {
+    private fun renderPauseModal(canvas: Canvas, gameState: GameState, screenWidth: Float, screenHeight: Float) {
         canvas.drawRect(0f, 0f, screenWidth, screenHeight, overlayPaint)
 
         val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+        val isTestMode = gameState.isTestGameMode
         val cardWidth = 600f * scale
-        val cardHeight = 440f * scale
+        val cardHeight = (if (isTestMode) 525f else 440f) * scale
         val cardLeft = (screenWidth - cardWidth) / 2f
         val cardTop = (screenHeight - cardHeight) / 2f
 
@@ -840,21 +875,339 @@ class GameRenderer {
         val btnTextPaint = Paint(retryBtnTextPaint).apply { textSize = 36f * scale }
 
         // 1. POKRAČOVAŤ (RESUME)
-        val resumeRect = getPauseResumeBtnRect(screenWidth, screenHeight)
+        val resumeRect = getPauseResumeBtnRect(screenWidth, screenHeight, isTestMode)
         canvas.drawRoundRect(resumeRect, 18f * scale, 18f * scale, retryBtnPaint)
         canvas.drawText(LanguageManager.getString(StringKey.RESUME_BUTTON), resumeRect.centerX(), resumeRect.centerY() + (12f * scale), btnTextPaint)
 
-        // 2. REŠTART (RESTART) -> Vyhodí potvrdzovací modal na reštart
-        val restartRect = getPauseRestartBtnRect(screenWidth, screenHeight)
+        // 2. TEST SETTINGS (len v režime Test hra) -> Otvorí modal výberu spawnovania nepriateľov
+        if (isTestMode) {
+            val testSettingsRect = getPauseTestSettingsBtnRect(screenWidth, screenHeight)
+            val testSettingsBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.parseColor("#0284C7")
+                style = Paint.Style.FILL
+            }
+            val testSettingsTextPaint = Paint(retryBtnTextPaint).apply {
+                color = Color.parseColor("#FFFFFF")
+                textSize = 36f * scale
+            }
+            canvas.drawRoundRect(testSettingsRect, 18f * scale, 18f * scale, testSettingsBgPaint)
+            canvas.drawText(
+                LanguageManager.getString(StringKey.TEST_SETTINGS_BUTTON),
+                testSettingsRect.centerX(),
+                testSettingsRect.centerY() + (12f * scale),
+                testSettingsTextPaint
+            )
+        }
+
+        // 3. REŠTART (RESTART) -> Vyhodí potvrdzovací modal na reštart
+        val restartRect = getPauseRestartBtnRect(screenWidth, screenHeight, isTestMode)
         val restartBgPaint = Paint().apply { color = Color.parseColor("#C62828"); style = Paint.Style.FILL }
         canvas.drawRoundRect(restartRect, 18f * scale, 18f * scale, restartBgPaint)
         canvas.drawText(LanguageManager.getString(StringKey.RESTART_BUTTON), restartRect.centerX(), restartRect.centerY() + (12f * scale), btnTextPaint)
 
-        // 3. UKONČIŤ HRU / HLAVNÉ MENU -> Vyhodí potvrdzovací modal na návrat do menu
-        val exitRect = getPauseExitBtnRect(screenWidth, screenHeight)
+        // 4. UKONČIŤ HRU / HLAVNÉ MENU -> Vyhodí potvrdzovací modal na návrat do menu
+        val exitRect = getPauseExitBtnRect(screenWidth, screenHeight, isTestMode)
         val exitBgPaint = Paint().apply { color = Color.parseColor("#37474F"); style = Paint.Style.FILL }
         canvas.drawRoundRect(exitRect, 18f * scale, 18f * scale, exitBgPaint)
         canvas.drawText(LanguageManager.getString(StringKey.EXIT_GAME_BUTTON), exitRect.centerX(), exitRect.centerY() + (12f * scale), btnTextPaint)
+    }
+
+    private fun renderTestSettingsModal(canvas: Canvas, gameState: GameState, screenWidth: Float, screenHeight: Float) {
+        canvas.drawRect(0f, 0f, screenWidth, screenHeight, overlayPaint)
+
+        val scale = getTestSettingsScale(screenWidth, screenHeight)
+        val cardWidth = TEST_SETTINGS_CARD_WIDTH * scale
+        val cardHeight = TEST_SETTINGS_CARD_HEIGHT * scale
+        val cardLeft = (screenWidth - cardWidth) / 2f
+        val cardTop = (screenHeight - cardHeight) / 2f
+
+        val cardRect = RectF(cardLeft, cardTop, cardLeft + cardWidth, cardTop + cardHeight)
+        canvas.drawRoundRect(cardRect, 24f * scale, 24f * scale, hudBgPaint)
+
+        val cardBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#334155")
+            style = Paint.Style.STROKE
+            strokeWidth = 3f * scale
+        }
+        canvas.drawRoundRect(cardRect, 24f * scale, 24f * scale, cardBorderPaint)
+
+        val titlePaint = Paint(pauseTitlePaint).apply { textSize = 44f * scale }
+        val subTitlePaint = Paint(textPaint).apply {
+            color = Color.parseColor("#CBD5E1")
+            textSize = 23f * scale
+        }
+        val sectionPaint = Paint(labelPaint).apply {
+            color = Color.parseColor("#94A3B8")
+            textSize = 21f * scale
+            textAlign = Paint.Align.LEFT
+        }
+
+        canvas.drawText(LanguageManager.getString(StringKey.TEST_SETTINGS_TITLE), screenWidth / 2f, cardTop + (58f * scale), titlePaint)
+        canvas.drawText(LanguageManager.getString(StringKey.TEST_SETTINGS_SUBTITLE), screenWidth / 2f, cardTop + (96f * scale), subTitlePaint)
+
+        val gridLeft = getTestSettingsEnemyTileRect(0, screenWidth, screenHeight).left
+        val gridRight = getTestSettingsEnemyTileRect(2, screenWidth, screenHeight).right
+        canvas.drawText(LanguageManager.getString(StringKey.TEST_SETTINGS_REGULAR_LABEL), gridLeft, cardTop + (140f * scale), sectionPaint)
+        canvas.drawText(LanguageManager.getString(StringKey.TEST_SETTINGS_BOSSES_LABEL), gridLeft, cardTop + (354f * scale), sectionPaint)
+
+        val activeBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#EE143322")
+            style = Paint.Style.FILL
+        }
+        val inactiveBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#DD18202C")
+            style = Paint.Style.FILL
+        }
+        val activeBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#22C55E")
+            style = Paint.Style.STROKE
+            strokeWidth = 4.2f * scale
+        }
+        val inactiveBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#475569")
+            style = Paint.Style.STROKE
+            strokeWidth = 2.4f * scale
+        }
+        val dimOverlayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#5C0B0E14")
+            style = Paint.Style.FILL
+        }
+        val badgeBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+        }
+        val badgeTextPaint = Paint(labelPaint).apply {
+            textSize = 17f * scale
+            textAlign = Paint.Align.CENTER
+        }
+        val bossTagPaint = Paint(labelPaint).apply {
+            color = Color.parseColor("#FACC15")
+            textSize = 16f * scale
+            textAlign = Paint.Align.LEFT
+        }
+        val tileNamePaint = Paint(labelPaint).apply {
+            textSize = 20f * scale
+            textAlign = Paint.Align.CENTER
+        }
+
+        // 1. Sekcia nepriateľov (3 bežní + 3 bossovia)
+        for (i in TEST_SETTINGS_ENEMY_IDS.indices) {
+            val typeId = TEST_SETTINGS_ENEMY_IDS[i]
+            val isEnabled = gameState.enemySpawner.isTestEnemyEnabled(typeId)
+            val isBossEntry = i >= 3
+            val tileRect = getTestSettingsEnemyTileRect(i, screenWidth, screenHeight)
+
+            canvas.drawRoundRect(tileRect, 16f * scale, 16f * scale, if (isEnabled) activeBgPaint else inactiveBgPaint)
+
+            // Vykreslíme živú cel-shaded ikonku príslušného nepriateľa orezanú vnútri dlaždice
+            canvas.save()
+            canvas.clipRect(
+                tileRect.left + (6f * scale),
+                tileRect.top + (6f * scale),
+                tileRect.right - (6f * scale),
+                tileRect.bottom - (34f * scale)
+            )
+            drawTestSettingsEnemyIcon(canvas, typeId, tileRect.centerX(), tileRect.top + (82f * scale), scale)
+            if (!isEnabled) {
+                canvas.drawRect(tileRect, dimOverlayPaint)
+            }
+            canvas.restore()
+
+            // Štítok "BOSS" vľavo hore pre bossov
+            if (isBossEntry) {
+                canvas.drawText("BOSS", tileRect.left + (12f * scale), tileRect.top + (26f * scale), bossTagPaint)
+            }
+
+            // Stavový štítok ON / OFF vpravo hore
+            val pillW = 56f * scale
+            val pillH = 24f * scale
+            val pillRight = tileRect.right - (10f * scale)
+            val pillTop = tileRect.top + (10f * scale)
+            val pillRect = RectF(pillRight - pillW, pillTop, pillRight, pillTop + pillH)
+            badgeBgPaint.color = if (isEnabled) Color.parseColor("#16A34A") else Color.parseColor("#334155")
+            canvas.drawRoundRect(pillRect, 9f * scale, 9f * scale, badgeBgPaint)
+            badgeTextPaint.color = if (isEnabled) Color.parseColor("#FFFFFF") else Color.parseColor("#94A3B8")
+            canvas.drawText(
+                if (isEnabled) "ON" else "OFF",
+                pillRect.centerX(),
+                pillRect.centerY() + (6f * scale),
+                badgeTextPaint
+            )
+
+            // Meno nepriateľa naspodku dlaždice
+            tileNamePaint.color = if (isEnabled) Color.parseColor("#F8FAFC") else Color.parseColor("#94A3B8")
+            canvas.drawText(
+                getTestSettingsEnemyDisplayName(typeId),
+                tileRect.centerX(),
+                tileRect.bottom - (12f * scale),
+                tileNamePaint
+            )
+
+            // Orámovanie aktívnej / neaktívnej dlaždice
+            canvas.drawRoundRect(tileRect, 16f * scale, 16f * scale, if (isEnabled) activeBorderPaint else inactiveBorderPaint)
+        }
+
+        // Oddeľovacia čiara medzi nepriateľmi a útokmi/kúzlami
+        val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#334155")
+            style = Paint.Style.STROKE
+            strokeWidth = 2f * scale
+        }
+        val dividerY = cardTop + (558f * scale)
+        canvas.drawLine(gridLeft, dividerY, gridRight, dividerY, dividerPaint)
+
+        // 2. Sekcia útokov a kúziel (všetkých 9 aktívnych zbraní / kúziel v mriežke 3×3)
+        canvas.drawText(LanguageManager.getString(StringKey.TEST_SETTINGS_WEAPONS_LABEL), gridLeft, cardTop + (592f * scale), sectionPaint)
+
+        for (i in TEST_SETTINGS_WEAPON_TYPES.indices) {
+            val weaponType = TEST_SETTINGS_WEAPON_TYPES[i]
+            val isEnabled = gameState.isWeaponEnabled(weaponType)
+            val tileRect = getTestSettingsWeaponTileRect(i, screenWidth, screenHeight)
+
+            canvas.drawRoundRect(tileRect, 16f * scale, 16f * scale, if (isEnabled) activeBgPaint else inactiveBgPaint)
+
+            // Ikonka zbrane / kúzla vycentrovaná v hornej časti dlaždice
+            val iconSize = 76f * scale
+            val iconLeft = tileRect.centerX() - (iconSize / 2f)
+            val iconTop = tileRect.top + (26f * scale)
+            val iconRect = RectF(iconLeft, iconTop, iconLeft + iconSize, iconTop + iconSize)
+
+            canvas.save()
+            canvas.clipRect(
+                tileRect.left + (6f * scale),
+                tileRect.top + (6f * scale),
+                tileRect.right - (6f * scale),
+                tileRect.bottom - (32f * scale)
+            )
+            drawUpgradeIcon(canvas, weaponType, iconRect)
+            if (!isEnabled) {
+                canvas.drawRect(tileRect, dimOverlayPaint)
+            }
+            canvas.restore()
+
+            // Stavový štítok ON / OFF vpravo hore
+            val pillW = 56f * scale
+            val pillH = 24f * scale
+            val pillRight = tileRect.right - (10f * scale)
+            val pillTop = tileRect.top + (10f * scale)
+            val pillRect = RectF(pillRight - pillW, pillTop, pillRight, pillTop + pillH)
+            badgeBgPaint.color = if (isEnabled) Color.parseColor("#16A34A") else Color.parseColor("#334155")
+            canvas.drawRoundRect(pillRect, 9f * scale, 9f * scale, badgeBgPaint)
+            badgeTextPaint.color = if (isEnabled) Color.parseColor("#FFFFFF") else Color.parseColor("#94A3B8")
+            canvas.drawText(
+                if (isEnabled) "ON" else "OFF",
+                pillRect.centerX(),
+                pillRect.centerY() + (6f * scale),
+                badgeTextPaint
+            )
+
+            // Názov útoku / kúzla naspodku dlaždice
+            tileNamePaint.color = if (isEnabled) Color.parseColor("#F8FAFC") else Color.parseColor("#94A3B8")
+            canvas.drawText(
+                getTestSettingsWeaponDisplayName(weaponType),
+                tileRect.centerX(),
+                tileRect.bottom - (13f * scale),
+                tileNamePaint
+            )
+
+            // Orámovanie aktívnej / neaktívnej dlaždice
+            canvas.drawRoundRect(tileRect, 16f * scale, 16f * scale, if (isEnabled) activeBorderPaint else inactiveBorderPaint)
+        }
+
+        // Spodné tlačidlá: SPÄŤ (návrat do Pauzy) a POTVRDIŤ (potvrdí výber a rovno zruší pauzu)
+        val actionBtnTextPaint = Paint(retryBtnTextPaint).apply {
+            color = Color.parseColor("#FFFFFF")
+            textSize = 32f * scale
+        }
+
+        val backRect = getTestSettingsBackBtnRect(screenWidth, screenHeight)
+        val backBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#455A64")
+            style = Paint.Style.FILL
+        }
+        canvas.drawRoundRect(backRect, 18f * scale, 18f * scale, backBgPaint)
+        canvas.drawText(
+            LanguageManager.getString(StringKey.BACK_BUTTON),
+            backRect.centerX(),
+            backRect.centerY() + (11f * scale),
+            actionBtnTextPaint
+        )
+
+        val confirmRect = getTestSettingsConfirmBtnRect(screenWidth, screenHeight)
+        val confirmBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#16A34A")
+            style = Paint.Style.FILL
+        }
+        canvas.drawRoundRect(confirmRect, 18f * scale, 18f * scale, confirmBgPaint)
+        canvas.drawText(
+            LanguageManager.getString(StringKey.CONFIRM_BUTTON),
+            confirmRect.centerX(),
+            confirmRect.centerY() + (11f * scale),
+            actionBtnTextPaint
+        )
+    }
+
+    private fun drawTestSettingsEnemyIcon(canvas: Canvas, typeId: String, cx: Float, cy: Float, scale: Float) {
+        when (typeId) {
+            WalkingTree.Config.typeId -> {
+                previewWalkingTree.x = cx
+                previewWalkingTree.y = cy
+                walkingTreeRenderer.drawWalkingTree(canvas, previewWalkingTree, 86f * scale)
+            }
+            WildWolf.Config.typeId -> {
+                previewWildWolf.x = cx
+                previewWildWolf.y = cy + (5f * scale)
+                wildWolfRenderer.drawWildWolf(canvas, previewWildWolf, 88f * scale)
+            }
+            TundraAurochs.Config.typeId -> {
+                previewTundraAurochs.x = cx - (4f * scale)
+                previewTundraAurochs.y = cy + (5f * scale)
+                tundraAurochsRenderer.drawTundraAurochs(canvas, previewTundraAurochs, 80f * scale)
+            }
+            WalkingTreeBoss.Config.typeId -> {
+                previewWalkingTreeBoss.x = cx
+                previewWalkingTreeBoss.y = cy + (2f * scale)
+                walkingTreeBossRenderer.drawWalkingTreeBoss(canvas, previewWalkingTreeBoss, 38f * scale, 0.4f)
+            }
+            AlphaWildWolfBoss.Config.typeId -> {
+                previewAlphaWildWolfBoss.x = cx
+                previewAlphaWildWolfBoss.y = cy + (5f * scale)
+                alphaWildWolfBossRenderer.drawAlphaWildWolfBoss(canvas, previewAlphaWildWolfBoss, 44f * scale)
+            }
+            JotunnAurochsBoss.Config.typeId -> {
+                previewJotunnAurochsBoss.x = cx - (4f * scale)
+                previewJotunnAurochsBoss.y = cy + (6f * scale)
+                jotunnAurochsBossRenderer.drawJotunnAurochsBoss(canvas, previewJotunnAurochsBoss, 38f * scale, 0.5f)
+            }
+        }
+    }
+
+    private fun getTestSettingsEnemyDisplayName(typeId: String): String {
+        return when (typeId) {
+            WalkingTree.Config.typeId -> "Walking Tree"
+            WildWolf.Config.typeId -> "Wild Wolf"
+            TundraAurochs.Config.typeId -> "Tundrový zubor"
+            WalkingTreeBoss.Config.typeId -> WalkingTreeBoss.BOSS_NAME
+            AlphaWildWolfBoss.Config.typeId -> AlphaWildWolfBoss.BOSS_NAME
+            JotunnAurochsBoss.Config.typeId -> JotunnAurochsBoss.BOSS_NAME
+            else -> typeId
+        }
+    }
+
+    private fun getTestSettingsWeaponDisplayName(type: UpgradeType): String {
+        val badgeKey = when (type) {
+            UpgradeType.BOW_UPGRADE -> StringKey.BOW_BADGE
+            UpgradeType.THROWING_AXE_UPGRADE -> StringKey.THROWING_AXE_BADGE
+            UpgradeType.SWORD_UPGRADE -> StringKey.SWORD_BADGE
+            UpgradeType.FLAME_SPHERES_UPGRADE -> StringKey.FLAME_SPHERES_BADGE
+            UpgradeType.MJOLNIR_UPGRADE -> StringKey.MJOLNIR_BADGE
+            UpgradeType.FALLING_AXE_UPGRADE -> StringKey.FALLING_AXE_BADGE
+            UpgradeType.FIREBALL_UPGRADE -> StringKey.FIREBALL_BADGE
+            UpgradeType.CHAIN_LIGHTNING_UPGRADE -> StringKey.CHAIN_LIGHTNING_BADGE
+            UpgradeType.THUNDERSTRIKE_UPGRADE -> StringKey.THUNDERSTRIKE_BADGE
+            UpgradeType.HEAL_FALLBACK -> StringKey.HEAL_BADGE
+        }
+        val raw = LanguageManager.getString(badgeKey).substringBefore(" (").lowercase(Locale.getDefault())
+        return raw.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
     }
 
     private fun renderGameOverModal(canvas: Canvas, gameState: GameState, screenWidth: Float, screenHeight: Float) {
@@ -1485,23 +1838,50 @@ class GameRenderer {
 
         // Titulok hry
         val titlePaint = Paint(pauseTitlePaint).apply { textSize = 72f * scale }
-        val titleY = (screenHeight / 2f) - (220f * scale)
+        val titleY = (screenHeight / 2f) - (250f * scale)
         canvas.drawText(LanguageManager.getString(StringKey.MAIN_MENU_TITLE), screenWidth / 2f, titleY, titlePaint)
 
-        // 1. Tlačidlo "ZAČAŤ NOVÚ HRU"
+        // 1. Tlačidlo "ZAČAŤ NOVÚ HRU" (ponechané v menu, ale vizuálne aj funkčne znefunkčnené)
         val startRect = getMainMenuStartBtnRect(screenWidth, screenHeight)
-        canvas.drawRoundRect(startRect, 22f * scale, 22f * scale, retryBtnPaint)
-        val startTextPaint = Paint(retryBtnTextPaint).apply { textSize = 36f * scale }
+        val disabledBtnBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#3E4552")
+            style = Paint.Style.FILL
+        }
+        val disabledBtnBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#5C6678")
+            style = Paint.Style.STROKE
+            strokeWidth = 3f * scale
+        }
+        val disabledBtnTextPaint = Paint(retryBtnTextPaint).apply {
+            color = Color.parseColor("#8E98A8")
+            textSize = 36f * scale
+        }
+        canvas.drawRoundRect(startRect, 22f * scale, 22f * scale, disabledBtnBgPaint)
+        canvas.drawRoundRect(startRect, 22f * scale, 22f * scale, disabledBtnBorderPaint)
         canvas.drawText(
             LanguageManager.getString(StringKey.START_GAME_BUTTON),
             startRect.centerX(),
             startRect.centerY() + (12f * scale),
-            startTextPaint
+            disabledBtnTextPaint
         )
 
-        // 2. Tlačidlo "UKONČIŤ"
+        // 2. Tlačidlo "TEST HRA" (spustí aktuálnu verziu hry bez spawnovania nepriateľov)
+        val testGameRect = getMainMenuTestGameBtnRect(screenWidth, screenHeight)
+        canvas.drawRoundRect(testGameRect, 22f * scale, 22f * scale, retryBtnPaint)
+        val testGameTextPaint = Paint(retryBtnTextPaint).apply { textSize = 36f * scale }
+        canvas.drawText(
+            LanguageManager.getString(StringKey.TEST_GAME_BUTTON),
+            testGameRect.centerX(),
+            testGameRect.centerY() + (12f * scale),
+            testGameTextPaint
+        )
+
+        // 3. Tlačidlo "UKONČIŤ"
         val exitRect = getMainMenuExitBtnRect(screenWidth, screenHeight)
-        val exitBgPaint = Paint().apply { color = Color.parseColor("#C62828"); style = Paint.Style.FILL }
+        val exitBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#C62828")
+            style = Paint.Style.FILL
+        }
         canvas.drawRoundRect(exitRect, 22f * scale, 22f * scale, exitBgPaint)
         val exitTextPaint = Paint(retryBtnTextPaint).apply { textSize = 36f * scale }
         canvas.drawText(
@@ -1518,7 +1898,16 @@ class GameRenderer {
             val btnWidth = 540f * scale
             val btnHeight = 115f * scale
             val cx = screenWidth / 2f
-            val cy = (screenHeight / 2f) - (30f * scale)
+            val cy = (screenHeight / 2f) - (90f * scale)
+            return RectF(cx - btnWidth / 2f, cy - btnHeight / 2f, cx + btnWidth / 2f, cy + btnHeight / 2f)
+        }
+
+        fun getMainMenuTestGameBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+            val btnWidth = 540f * scale
+            val btnHeight = 115f * scale
+            val cx = screenWidth / 2f
+            val cy = (screenHeight / 2f) + (50f * scale)
             return RectF(cx - btnWidth / 2f, cy - btnHeight / 2f, cx + btnWidth / 2f, cy + btnHeight / 2f)
         }
 
@@ -1527,7 +1916,7 @@ class GameRenderer {
             val btnWidth = 540f * scale
             val btnHeight = 115f * scale
             val cx = screenWidth / 2f
-            val cy = (screenHeight / 2f) + (110f * scale)
+            val cy = (screenHeight / 2f) + (190f * scale)
             return RectF(cx - btnWidth / 2f, cy - btnHeight / 2f, cx + btnWidth / 2f, cy + btnHeight / 2f)
         }
 
@@ -1597,9 +1986,81 @@ class GameRenderer {
             return TopHudConfig.calculateLayout(screenWidth).pauseTouchRect
         }
 
-        fun getPauseResumeBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+        private const val TEST_SETTINGS_CARD_WIDTH = 920f
+        private const val TEST_SETTINGS_CARD_HEIGHT = 1280f
+
+        private fun getTestSettingsScale(screenWidth: Float, screenHeight: Float): Float {
+            return minOf(screenWidth / 1080f, screenHeight / 1520f).coerceAtLeast(0.45f)
+        }
+
+        val TEST_SETTINGS_ENEMY_IDS: List<String> =
+            com.example.tosurvivevalhalla.levels.testing.TestingLevel.TEST_ENEMY_TYPE_IDS
+
+        val TEST_SETTINGS_WEAPON_TYPES: List<UpgradeType> =
+            com.example.tosurvivevalhalla.levels.testing.TestingLevel.TEST_WEAPON_TYPES
+
+        fun getTestSettingsEnemyTileRect(index: Int, screenWidth: Float, screenHeight: Float): RectF {
+            val scale = getTestSettingsScale(screenWidth, screenHeight)
+            val cardHeight = TEST_SETTINGS_CARD_HEIGHT * scale
+            val cardTop = (screenHeight - cardHeight) / 2f
+            val tileW = 266f * scale
+            val tileH = 166f * scale
+            val gapX = 20f * scale
+            val totalRowW = (3 * tileW) + (2 * gapX)
+            val startX = (screenWidth - totalRowW) / 2f
+
+            val row = index / 3
+            val col = index % 3
+            val left = startX + col * (tileW + gapX)
+            val top = if (row == 0) cardTop + (152f * scale) else cardTop + (366f * scale)
+            return RectF(left, top, left + tileW, top + tileH)
+        }
+
+        fun getTestSettingsWeaponTileRect(index: Int, screenWidth: Float, screenHeight: Float): RectF {
+            val scale = getTestSettingsScale(screenWidth, screenHeight)
+            val cardHeight = TEST_SETTINGS_CARD_HEIGHT * scale
+            val cardTop = (screenHeight - cardHeight) / 2f
+            val tileW = 266f * scale
+            val tileH = 148f * scale
+            val gapX = 20f * scale
+            val gapY = 16f * scale
+            val totalRowW = (3 * tileW) + (2 * gapX)
+            val startX = (screenWidth - totalRowW) / 2f
+
+            val row = index / 3
+            val col = index % 3
+            val left = startX + col * (tileW + gapX)
+            val top = cardTop + (606f * scale) + row * (tileH + gapY)
+            return RectF(left, top, left + tileW, top + tileH)
+        }
+
+        fun getTestSettingsBackBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+            val scale = getTestSettingsScale(screenWidth, screenHeight)
+            val cardHeight = TEST_SETTINGS_CARD_HEIGHT * scale
+            val cardTop = (screenHeight - cardHeight) / 2f
+            val btnWidth = 390f * scale
+            val btnHeight = 74f * scale
+            val spacing = 24f * scale
+            val btnLeft = (screenWidth / 2f) - btnWidth - (spacing / 2f)
+            val btnTop = cardTop + (1146f * scale)
+            return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
+        }
+
+        fun getTestSettingsConfirmBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+            val scale = getTestSettingsScale(screenWidth, screenHeight)
+            val cardHeight = TEST_SETTINGS_CARD_HEIGHT * scale
+            val cardTop = (screenHeight - cardHeight) / 2f
+            val btnWidth = 390f * scale
+            val btnHeight = 74f * scale
+            val spacing = 24f * scale
+            val btnLeft = (screenWidth / 2f) + (spacing / 2f)
+            val btnTop = cardTop + (1146f * scale)
+            return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
+        }
+
+        fun getPauseResumeBtnRect(screenWidth: Float, screenHeight: Float, isTestGameMode: Boolean = false): RectF {
             val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
-            val cardHeight = 440f * scale
+            val cardHeight = (if (isTestGameMode) 525f else 440f) * scale
             val cardTop = (screenHeight - cardHeight) / 2f
             val btnWidth = 500f * scale
             val btnHeight = 70f * scale
@@ -1608,9 +2069,9 @@ class GameRenderer {
             return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
         }
 
-        fun getPauseRestartBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+        fun getPauseTestSettingsBtnRect(screenWidth: Float, screenHeight: Float): RectF {
             val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
-            val cardHeight = 440f * scale
+            val cardHeight = 525f * scale
             val cardTop = (screenHeight - cardHeight) / 2f
             val btnWidth = 500f * scale
             val btnHeight = 70f * scale
@@ -1619,14 +2080,25 @@ class GameRenderer {
             return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
         }
 
-        fun getPauseExitBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+        fun getPauseRestartBtnRect(screenWidth: Float, screenHeight: Float, isTestGameMode: Boolean = false): RectF {
             val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
-            val cardHeight = 440f * scale
+            val cardHeight = (if (isTestGameMode) 525f else 440f) * scale
             val cardTop = (screenHeight - cardHeight) / 2f
             val btnWidth = 500f * scale
             val btnHeight = 70f * scale
             val btnLeft = (screenWidth - btnWidth) / 2f
-            val btnTop = cardTop + (340f * scale)
+            val btnTop = cardTop + (if (isTestGameMode) 340f else 255f) * scale
+            return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
+        }
+
+        fun getPauseExitBtnRect(screenWidth: Float, screenHeight: Float, isTestGameMode: Boolean = false): RectF {
+            val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+            val cardHeight = (if (isTestGameMode) 525f else 440f) * scale
+            val cardTop = (screenHeight - cardHeight) / 2f
+            val btnWidth = 500f * scale
+            val btnHeight = 70f * scale
+            val btnLeft = (screenWidth - btnWidth) / 2f
+            val btnTop = cardTop + (if (isTestGameMode) 425f else 340f) * scale
             return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
         }
 

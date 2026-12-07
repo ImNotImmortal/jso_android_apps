@@ -142,6 +142,15 @@ class PlayerRenderer {
         color = Color.parseColor("#4FC3F7")
         style = Paint.Style.FILL
     }
+    private val slowFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#4438BDF8")
+        style = Paint.Style.FILL
+    }
+    private val slowRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#BB7DD3FC")
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
     private val archerPath = Path()
     private val archerAccentPath = Path()
     private val archerBowPath = Path()
@@ -173,7 +182,22 @@ class PlayerRenderer {
             canvas.scale(-1f, 1f)
         }
 
-        // 0. Tieň na zemi + jemný prach za čižmami pri behu
+        // 0. Tieň na zemi + jemný prach za čižmami pri behu + vizuál spomalenia
+        if (player.isSlowed) {
+            val slowPulse = 0.85f + 0.15f * sin((p * 2.2f).toDouble()).toFloat()
+            archerShadowRect.set(
+                -34f * u * slowPulse,
+                34f * u,
+                34f * u * slowPulse,
+                51f * u
+            )
+            slowFillPaint.alpha = (75 * slowPulse).toInt().coerceIn(0, 110)
+            canvas.drawOval(archerShadowRect, slowFillPaint)
+            slowRingPaint.strokeWidth = 2.2f * u
+            slowRingPaint.alpha = (165 * slowPulse).toInt().coerceIn(0, 210)
+            canvas.drawOval(archerShadowRect, slowRingPaint)
+        }
+
         val shadowScale = if (moving) 1f - 0.08f * abs(strideSin) else 1f
         archerShadowRect.set(
             -25f * u * shadowScale,

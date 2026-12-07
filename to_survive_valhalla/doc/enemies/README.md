@@ -9,10 +9,14 @@ Súbory v kóde:
 * `com/example/tosurvivevalhalla/enemies/walkingtree/WalkingTreeRenderer.kt`
 * `com/example/tosurvivevalhalla/enemies/wildwolf/WildWolf.kt`
 * `com/example/tosurvivevalhalla/enemies/wildwolf/WildWolfRenderer.kt`
+* `com/example/tosurvivevalhalla/enemies/aurochs/TundraAurochs.kt`
+* `com/example/tosurvivevalhalla/enemies/aurochs/TundraAurochsRenderer.kt`
 * `com/example/tosurvivevalhalla/enemies/walkingtreeboss/WalkingTreeBoss.kt`
 * `com/example/tosurvivevalhalla/enemies/walkingtreeboss/WalkingTreeBossRenderer.kt`
 * `com/example/tosurvivevalhalla/enemies/alphawildwolfboss/AlphaWildWolfBoss.kt`
 * `com/example/tosurvivevalhalla/enemies/alphawildwolfboss/AlphaWildWolfBossRenderer.kt`
+* `com/example/tosurvivevalhalla/enemies/jotunnaurochsboss/JotunnAurochsBoss.kt`
+* `com/example/tosurvivevalhalla/enemies/jotunnaurochsboss/JotunnAurochsBossRenderer.kt`
 
 ---
 
@@ -26,9 +30,9 @@ Každý nepriateľ si definuje svoju vlastnú konfiguráciu v podobe `EnemyTypeC
 * **Aditívne škálovanie zdravia (HP):** Spawner dynamicky zvyšuje HP nepriateľa zo základného HP (`baseHp`, vždy zaokrúhlené nadol cez `floor`):
   * **+100 % zo základného HP** za prvých **5 získaných úrovní** hráča a potom za každé ďalšie **3 úrovne** od momentu odomknutia daného typu nepriateľa.
   * **+50 % zo základného HP** za každých odohraných **80 sekúnd** od `startTimeSeconds`.
-* **Odvodené HP bossov (`hpScaleSourceTypeId`, `hpScaleMultiplier`):** Bossovia odvodzujú svoje HP ako **15× aktuálne škálované HP** zdrojového typu nepriateľa v momente ich spawnu (`WalkingTreeBoss` = `15× WalkingTree`, `AlphaWildWolfBoss` = `15× WildWolf`).
-* **Odomknutie bossov počtom zabití (`requiredKillsTypeId`, `requiredKillsCount`):** Každý boss sa spawne presne **1× za hru** po zabití `100` ks prislúchajúceho typu nepriateľa (v testovacích režimoch `bossOnlyTestMode` / `alphaWolfBossOnlyTestMode` sa podmienka zabití preskakuje).
-* **Limit aktívnych kusov (`maxActiveCount`) a extra spawny nad rámec:** `WalkingTree` má limit `35` a `WildWolf` limit `15` aktívnych kusov naraz. Extra privolaní vlci bossa (`countsTowardSpawnLimit = false`) sa do `maxActiveCount` ani `totalSpawnedCount` **nezapočítavajú**.
+* **Odvodené HP bossov (`hpScaleSourceTypeId`, `hpScaleMultiplier`):** Bossovia odvodzujú svoje HP ako násobok aktuálneho škálovaného HP zdrojového typu nepriateľa v momente spawnu (`WalkingTreeBoss` = `15× WalkingTree`, `AlphaWildWolfBoss` = `15× WildWolf`, `JotunnAurochsBoss` = `10× TundraAurochs`).
+* **Odomknutie bossov počtom zabití (`requiredKillsTypeId`, `requiredKillsCount`):** Každý boss sa spawne presne **1× za hru** po zabití `100` ks prislúchajúceho typu nepriateľa (pravidlo levelu s `bypassKillRequirement = true`, ako napr. v `TestingLevel`, túto podmienku preskakuje).
+* **Limit aktívnych kusov (`maxActiveCount`) a extra spawny nad rámec:** `WalkingTree` má limit `35`, `WildWolf` limit `15` a `TundraAurochs` limit `15` aktívnych kusov naraz. Extra privolaní vlci bossa (`countsTowardSpawnLimit = false`) sa do `maxActiveCount` ani `totalSpawnedCount` **nezapočítavajú**.
 
 ### 2. Časovač a Miesto Vzniku
 * Interval spawnovania definuje nepriateľ (`spawnIntervalSeconds`).
@@ -48,5 +52,7 @@ Aby sa nepriatelia nezbiehali do jedného bodu, v metóde `separateEnemies()` sa
 
 * 🌲 **[WalkingTree (Chodiaci strom / pník)](walking_tree.md):** Pomalý nemŕtvy pník so základným HP `2`, rýchlosťou `140 px/s`, kontaktným poškodením `1 HP/útok` a limitom `35` aktívnych kusov.
 * 🐺 **[Wild wolf (Divoký vlk – Besný lovec)](wild_wolf.md):** Rýchly dravý lovec so základným HP `3`, rýchlosťou `210 px/s`, kontaktným poškodením `2 HP/útok`, `10 %` šancou na crit a limitom `15` aktívnych kusov.
+* 🐃 **[Tundrový zubor (Tundra Aurochs)](tundra_aurochs.md):** Odolný praveký zubor so základným HP `20`, rýchlosťou `180 px/s` (každých `5 s` na `2 s` zrýchli na `220 px/s`), regeneráciou `0.5 HP/s`, kontaktným poškodením `2 HP/s` a limitom `15` aktívnych kusov.
 * 🌳 **[Skorgmör (Walking Tree Boss)](walking_tree_boss.md):** 2,5× väčší boss s `15×` škálovaným HP `WalkingTree`, `450 px` hnijúcou aurou, vrhaním hnijúceho dreva a nekonečnými stenami z chápadiel (spawne sa po 100 zabitiach `WalkingTree`).
 * 🩸 **[Alfa Wild Wolf (Boss – Krvavý tesák)](alpha_wild_wolf_boss.md):** 2× väčší zjazvený alfa vlk s rýchlosťou `260 px/s`, `40 %` šancou na crit, `15×` škálovaným HP `WildWolf` a 3 špeciálnymi útokmi: rozbeh so šípkou (`10 dmg`), zavytie svorky (`10 s` buff každých `-25 % HP`) a privolanie `6` extra vlkov nad rámec limitu (pri `70 %` a `45 % HP`). Spawne sa po 100 zabitiach `WildWolf`.
+* 👑 **[Jotunn Aurochs (Boss – Kráľ Tundry)](jotunn_aurochs_boss.md):** 2× väčší kráľovský zubor s `10×` škálovaným HP `TundraAurochs`, kontaktným poškodením `5 HP/s`, regeneráciou `0.5 HP/s` a 3 HP-prahovými útokmi: *Aurochs Charge* (`75/50/25 %` HP — `10 dmg`, spomalenie o `50 px/s` na `3 s`, liečenie `+5 % maxHp`), *Drtivý dupot* (`90/60/40 %` HP — pauza `1 s`, vlny `130 px` a `200 px` po `5 HP`) a *Zemný otras prednými nohami* (`95/50/20 %` HP — `500 px`, `10 HP`). Spawne sa po 100 zabitiach `TundraAurochs`.

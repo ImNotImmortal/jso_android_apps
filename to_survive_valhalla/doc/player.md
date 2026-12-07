@@ -14,6 +14,7 @@ Súbory v kóde:
 | :--- | :--- | :--- |
 | **`maxHp`** | `100.0` | Maximálne zdravie hrdinu. Ak klesne na 0, hra končí (*Game Over*). |
 | **`hp`** | `100.0` | Aktuálne zdravie. Ubúda pri zásahoch nepriateľmi a bossmi. |
+| **`hpRegenPerSecond`** | `0.1 HP/s` | Základná pasívna regenerácia zdravia hrdinu (plynule dopĺňa HP až po `maxHp`, kým je hrdina nažive). |
 | **`maxSpeed`** | `350.0 px/s` | Rýchlosť behu hrdinu vo svetových súradniciach pri plnom vychýlení joysticku. |
 | **`radius`** | `40.0 px` | Zásahový polomer tela postavy pre kolízie s nepriateľmi a zber XP guličiek. |
 | **`level`** | `1` | Aktuálna úroveň postavy. Postupom sa otvára okno vylepšení. |
@@ -29,7 +30,8 @@ Pohyb je riadený pomocou virtuálneho **Joysticku** (`com/example/tosurvivevalh
 
 1. **Akcelerácia:** Pri vychýlení joysticku hrdina plynule zrýchľuje smerom k cieľovej rýchlosti (`accel = 60f`).
 2. **Spomalenie / Dobeh:** Po pustení joysticku hrdina plynule dobieha a zastaví sa (`decel = 60f`).
-3. **Otočenie spritu (`isFacingRight`):**
+3. **Dočasné spomalenie (Slow debuff):** Nepriatelia/bossovia môžu cez `applySlow(durationSeconds, speedReduction)` dočasne znížiť efektívnu rýchlosť hráča (`effectiveMaxSpeed`, napr. *Aurochs Charge* bossa [Jotunn Aurochs](enemies/jotunn_aurochs_boss.md) zníži rýchlosť o `50 px/s` na `3.0 s` s vizuálnym kruhom pod čižmami).
+4. **Otočenie spritu (`isFacingRight`):**
    * Pri pohybe doprava (`inputX > 0.05f`) sa sprite hrdinu otočí vpravo.
    * Pri pohybe doľava (`inputX < -0.05f`) sa sprite hrdinu horizontálne zrkadlí doľava.
 

@@ -1,9 +1,15 @@
 package com.example.tosurvivevalhalla.enemies
 
 import com.example.tosurvivevalhalla.enemies.alphawildwolfboss.AlphaWildWolfBoss
+import com.example.tosurvivevalhalla.enemies.aurochs.TundraAurochs
+import com.example.tosurvivevalhalla.enemies.jotunnaurochsboss.JotunnAurochsBoss
 import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
 import com.example.tosurvivevalhalla.enemies.walkingtreeboss.WalkingTreeBoss
 import com.example.tosurvivevalhalla.enemies.wildwolf.WildWolf
+import com.example.tosurvivevalhalla.levels.GameLevel
+import com.example.tosurvivevalhalla.levels.LevelEnemyModifiers
+import com.example.tosurvivevalhalla.levels.LevelSpawnRule
+import com.example.tosurvivevalhalla.levels.defaultsurvival.DefaultSurvivalLevel
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
@@ -18,22 +24,22 @@ data class EnemyTypeConfig(
     val typeId: String,
     val name: String,
     val baseHp: Int,
-    
+
     // Čas a parametre štartu
     val startTimeSeconds: Float,      // Čas od začiatku hry, kedy sa tento typ začne objavovať
     val spawnIntervalSeconds: Float,  // Frekvencia spawnu novej vlny (v sekundách)
-    
-    // Náběhová fáza a množstvá
+
+    // Nábehová fáza a množstvá
     val warmupDurationSeconds: Float = 0f, // Ako dlho trvá "nábehová" fáza od startTimeSeconds
     val warmupSpawnQuantity: Int = 1,      // Počet kusov vo vlne počas nábehovej fázy
     val targetSpawnQuantity: Int = 1,      // Počet kusov vo vlne PO nábehovej fáze
-    
+
     // Podmienky ukončenia spawnu (nullable)
     val endTimeSeconds: Float? = null,     // Čas hry, kedy sa spawn tohto nepriateľa nadobro vypne
     val endPlayerLevel: Int? = null,       // Úroveň hráča, pri ktorej sa spawn tohto nepriateľa nadobro vypne
     val maxTotalSpawns: Int? = null,       // Maximálny celkový počet spawnutých kusov za celú hru
     val maxActiveCount: Int? = null,       // Maximálny okamžitý počet živých kusov na mape naraz (napr. 35)
-    
+
     // Podmienky odomknutia počtom zabitých nepriateľov (napr. Boss po zabití 100 ks WalkingTree)
     val requiredKillsTypeId: String? = null,
     val requiredKillsCount: Int? = null,
@@ -59,16 +65,19 @@ class EnemyTypeState(
     val config: EnemyTypeConfig,
     var spawnTimer: Float = 0f,
     var unlockPlayerLevel: Int? = null,
-    var totalSpawnedCount: Int = 0,        // Koľko kusov tohto typu sa už celkovo spawnlo
-    var isDespawnedPermanently: Boolean = false // Flag, či bol spawn už natrvalo vypnutý (kvôli limitom)
+    var totalSpawnedCount: Int = 0,               // Koľko kusov tohto typu sa už celkovo spawnlo
+    var isDespawnedPermanently: Boolean = false,  // Flag, či bol spawn už natrvalo vypnutý (kvôli limitom)
+    val enabledByDefault: Boolean = true,         // Či je pravidlo v leveli aktívne bez ručného zapnutia
+    val bypassKillRequirement: Boolean = false    // Či pravidlo v tomto leveli preskakuje podmienku počtu zabití
 )
 
 /**
  * Generátor a správca nepriateľov (Enemy Spawner).
- * Pravidelne vytvára nových nepriateľov mimo obrazovku, škáluje ich HP podľa ubehnutého času
- * a získaných úrovní hráča od momentu ich štartu, a zabezpečuje ich relokáciu pri odbehnutí hráča.
+ * Pravidlá spawnovania, bossov a modifikátory štatistík načítava z aktívneho [GameLevel].
  */
-class EnemySpawner {
+class EnemySpawner(
+    initialLevel: GameLevel = DefaultSurvivalLevel
+) {
 
     // Zoznam všetkých aktívnych nepriateľov prítomných v hernom svete
     val enemies: MutableList<Enemy> = mutableListOf()
@@ -79,27 +88,91 @@ class EnemySpawner {
     // Rozšírená akcia spustená pri smrti nepriateľa s prístupom k celej inštancii (napr. isBoss, typeId)
     var onEnemyKilled: ((Enemy) -> Unit)? = null
 
-    // Dočasný testovací režim: na začiatku spawne len WalkingTreeBossa (bez podmienky 100 zabití), klasickí nepriatelia sa nespawnujú
-    var bossOnlyTestMode: Boolean = false
+    // Aktuálne načítaný level a jeho prednastavené modifikátory nepriateľov
+    var currentLevel: GameLevel = initialLevel
+        private set
 
-    // Dočasný testovací režim: spawnuje výhradne nepriateľov typu Wild wolf
-    var wolfOnlyTestMode: Boolean = false
+    var enemyModifiers: LevelEnemyModifiers = initialLevel.enemyModifiers
+        private set
 
-    // Dočasný testovací režim: na začiatku spawne výhradne bossa Alfa Wild Wolf (bez podmienky 100 zabití)
-    var alphaWolfBossOnlyTestMode: Boolean = false
+    // Manuálny filter spawnovania (využíva napr. TestingLevel + TEST SETTINGS)
+    var useCustomSpawnFilter: Boolean = initialLevel.useManualSpawnFilter
+    val testEnabledEnemyTypeIds: MutableSet<String> = mutableSetOf()
 
-    // Počítadlo zabitých nepriateľov podľa typu (využíva sa napr. na odomknutie Bossov po 100 zabitiach)
+    // Počítadlo zabitých nepriateľov podľa typu (využíva sa napr. na odomknutie Bossov alebo cieľ levelu)
     private val killedCountsByType: MutableMap<String, Int> = mutableMapOf()
 
-    // Sledovanie runtime stavov pre rôzne typy nepriateľov, ktorí prichádzajú do hry postupne
+    // Sledovanie runtime stavov pre jednotlivé typy nepriateľov definované v aktuálnom leveli
     private val enemyTypeStates = mutableListOf<EnemyTypeState>()
 
     init {
-        // Zaregistrujeme jednotlivé typy nepriateľov a ich štartovacie pravidlá
-        registerEnemyType(WalkingTree.Config)
-        registerEnemyType(WildWolf.Config)
-        registerEnemyType(WalkingTreeBoss.Config)
-        registerEnemyType(AlphaWildWolfBoss.Config)
+        loadLevel(initialLevel)
+    }
+
+    /**
+     * Načíta kompletnú spawnovaciu konfiguráciu a modifikátory zo zadaného [GameLevel].
+     */
+    fun loadLevel(level: GameLevel) {
+        currentLevel = level
+        enemyModifiers = level.enemyModifiers
+        useCustomSpawnFilter = level.useManualSpawnFilter
+
+        enemies.clear()
+        killedCountsByType.clear()
+        enemyTypeStates.clear()
+        testEnabledEnemyTypeIds.clear()
+
+        for (rule in level.spawnRules) {
+            registerSpawnRule(rule)
+            if (level.useManualSpawnFilter && rule.enabledByDefault) {
+                testEnabledEnemyTypeIds.add(rule.enemyConfig.typeId)
+            }
+        }
+    }
+
+    /**
+     * Overí, či je daný typ nepriateľa aktívny pre spawnovanie v Test Settings.
+     */
+    fun isTestEnemyEnabled(typeId: String): Boolean = testEnabledEnemyTypeIds.contains(typeId)
+
+    /**
+     * Prepne spawnovanie zadaného typu nepriateľa v Test Settings (zapne / vypne).
+     * Pri opätovnom zapnutí bossa vynuluje jeho spawn limit, aby sa dal znova otestovať.
+     */
+    fun toggleTestEnemySpawn(typeId: String): Boolean {
+        return if (testEnabledEnemyTypeIds.contains(typeId)) {
+            testEnabledEnemyTypeIds.remove(typeId)
+            false
+        } else {
+            testEnabledEnemyTypeIds.add(typeId)
+            enemyTypeStates.firstOrNull { it.config.typeId == typeId }?.let { state ->
+                state.totalSpawnedCount = 0
+                state.isDespawnedPermanently = false
+                state.spawnTimer = 0f
+            }
+            true
+        }
+    }
+
+    /**
+     * Po potvrdení TEST SETTINGS umožní znova spawnúť každého zapnutého bossa,
+     * ktorý už v hre zomrel (na mape nie je žiadna jeho živá inštancia).
+     * Ak boss na bojisku stále žije, nespawne sa duplicitne.
+     */
+    fun refreshEnabledTestBossSpawns() {
+        if (!useCustomSpawnFilter) return
+        for (state in enemyTypeStates) {
+            val config = state.config
+            if (!config.isBoss) continue
+            if (!testEnabledEnemyTypeIds.contains(config.typeId)) continue
+
+            val hasLivingBoss = enemies.any { it.isAlive && it.typeId == config.typeId }
+            if (!hasLivingBoss) {
+                state.totalSpawnedCount = 0
+                state.isDespawnedPermanently = false
+                state.spawnTimer = 0f
+            }
+        }
     }
 
     /**
@@ -112,16 +185,28 @@ class EnemySpawner {
     }
 
     /**
-     * Zaregistruje nový typ nepriateľa do Spawneru.
-     * Túto metódu môžete volať pri pridávaní ďalších príšer bez zmeny jadrovej logiky.
+     * Zaregistruje pravidlo spawnovania z definície levelu.
      */
-    fun registerEnemyType(config: EnemyTypeConfig) {
-        enemyTypeStates.add(EnemyTypeState(config))
+    fun registerSpawnRule(rule: LevelSpawnRule) {
+        enemyTypeStates.add(
+            EnemyTypeState(
+                config = rule.enemyConfig,
+                enabledByDefault = rule.enabledByDefault,
+                bypassKillRequirement = rule.bypassKillRequirement
+            )
+        )
     }
 
     /**
-     * Hlavný cyklus pre nepriateľov. Vytvára nových nepriateľov podľa ich času štartu a frekvencie,
-     * škáluje ich životy (HP), posúva ich k hráčovi a relokuje vzdialených nepriateľov.
+     * Zaregistruje nový typ nepriateľa priamo cez jeho [EnemyTypeConfig].
+     */
+    fun registerEnemyType(config: EnemyTypeConfig) {
+        registerSpawnRule(LevelSpawnRule(enemyConfig = config))
+    }
+
+    /**
+     * Hlavný cyklus pre nepriateľov. Vytvára nových nepriateľov podľa pravidiel aktívneho levelu,
+     * škáluje ich životy (HP), aplikuje modifikátory levelu, posúva ich k hráčovi a relokuje vzdialených.
      */
     fun update(
         deltaTime: Float,
@@ -143,20 +228,18 @@ class EnemySpawner {
             }
         }
 
-        // 1. Spawnovanie nových nepriateľov podľa ich konfigurácií
+        // 1. Spawnovanie nových nepriateľov podľa pravidiel aktuálneho levelu
         for (state in enemyTypeStates) {
             if (state.isDespawnedPermanently) continue
 
             val config = state.config
 
-            // V dočasnom testovacom režime pre vlkov sa spawnuje výhradne Wild wolf
-            if (wolfOnlyTestMode && config.typeId != WildWolf.Config.typeId) continue
-
-            // V dočasnom testovacom režime pre Alfa Wild Wolf bossa sa spawnuje výhradne Alfa Wild Wolf
-            if (alphaWolfBossOnlyTestMode && config.typeId != AlphaWildWolfBoss.Config.typeId) continue
-
-            // V dočasnom testovacom režime pre WalkingTreeBossa sa spawnuje výhradne WalkingTreeBoss
-            if (bossOnlyTestMode && config.typeId != WalkingTreeBoss.Config.typeId) continue
+            if (useCustomSpawnFilter) {
+                // V TestingLevel sa spawnuje len to, čo si používateľ zaklikol v TEST SETTINGS
+                if (!testEnabledEnemyTypeIds.contains(config.typeId)) continue
+            } else if (!state.enabledByDefault) {
+                continue
+            }
 
             // Kontrola podmienok pre DEFINITÍVNE ukončenie spawnu
             if ((config.endTimeSeconds != null && survivalTimeSeconds >= config.endTimeSeconds) ||
@@ -167,8 +250,8 @@ class EnemySpawner {
                 continue
             }
 
-            // Kontrola podmienky počtu zabití konkrétneho typu nepriateľa (v testovacích režimoch bossov ju preskočíme)
-            val bypassKillRequirement = bossOnlyTestMode || alphaWolfBossOnlyTestMode
+            // Kontrola podmienky počtu zabití konkrétneho typu nepriateľa (napr. Boss po 100 zabitiach)
+            val bypassKillRequirement = useCustomSpawnFilter || state.bypassKillRequirement
             if (!bypassKillRequirement && config.requiredKillsTypeId != null && config.requiredKillsCount != null) {
                 if (getKilledCount(config.requiredKillsTypeId) < config.requiredKillsCount) {
                     continue
@@ -182,8 +265,11 @@ class EnemySpawner {
                     state.unlockPlayerLevel = playerLevel
                 }
 
+                val effectiveSpawnInterval = (config.spawnIntervalSeconds * enemyModifiers.spawnIntervalMultiplier)
+                    .coerceAtLeast(0.05f)
+
                 state.spawnTimer += deltaTime
-                if (state.spawnTimer >= config.spawnIntervalSeconds) {
+                if (state.spawnTimer >= effectiveSpawnInterval) {
                     state.spawnTimer = 0f
 
                     val currentActiveCount = enemies.count {
@@ -213,7 +299,7 @@ class EnemySpawner {
 
                     val actualSpawnQuantity = allowedSpawnQuantity.coerceAtLeast(0)
 
-                    // Výpočet škálovaného HP pre tento typ nepriateľa
+                    // Výpočet škálovaného HP s ohľadom na modifikátory aktívneho levelu
                     val scaledHp = calculateScaledHp(config, state, survivalTimeSeconds, playerLevel)
 
                     // Vygenerujeme požadované množstvo nepriateľov v tejto vlne
@@ -251,11 +337,11 @@ class EnemySpawner {
     }
 
     /**
-     * Vypočíta škálované HP pre nepriateľa podľa času štartu, pričom sa sčítava 
-     * fixné percento z ich ZÁKLADNÉHO HP (Base HP) (Aditívne škálovanie):
+     * Vypočíta škálované HP pre nepriateľa podľa času štartu, úrovne hráča a modifikátorov aktívneho levelu.
+     * Predvolené aditívne škálovanie (pri `LevelEnemyModifiers()`):
      * - +100% z Base HP za prvých 5 získaných úrovní a potom za každé ďalšie 3 úrovne od momentu štartu.
-     * - +50% z Base HP za každých odohraných 80 sekúnd OD MOMENTU ŠTARTU tohto nepriateľa.
-     * Výsledok sa pri desatinnom čísle vždy zaokrúhľuje nadol.
+     * - +50% z Base HP za každých odohraných 80 sekúnd od momentu štartu.
+     * Výsledok sa násobí level modifikátorom (`hpMultiplier` / `bossHpMultiplier`) a zaokrúhľuje nadol.
      */
     fun calculateScaledHp(
         config: EnemyTypeConfig,
@@ -273,7 +359,8 @@ class EnemySpawner {
                     survivalTimeSeconds,
                     playerLevel
                 )
-                return (sourceCurrentHp * config.hpScaleMultiplier).coerceAtLeast(1)
+                val bossMult = if (config.isBoss) enemyModifiers.bossHpMultiplier else 1.0f
+                return floor(sourceCurrentHp * config.hpScaleMultiplier * bossMult).toInt().coerceAtLeast(1)
             }
         }
 
@@ -281,28 +368,35 @@ class EnemySpawner {
 
         // 1. Získané úrovne hráča od momentu štartu nepriateľa
         val levelsGained = (playerLevel - unlockLevel).coerceAtLeast(0)
+        val firstStep = enemyModifiers.scalingLevelFirstStep.coerceAtLeast(1)
+        val subsequentStep = enemyModifiers.scalingLevelSubsequentStep.coerceAtLeast(1)
 
-        // Výpočet poctu navýšení (scaling steps) pre úrovne:
-        // Prvý bonus je za 5 úrovní, každý ďalší je za každé 3 úrovne
-        val levelScalingSteps = if (levelsGained >= 5) {
-            1 + ((levelsGained - 5) / 3)
+        val levelScalingSteps = if (levelsGained >= firstStep) {
+            1 + ((levelsGained - firstStep) / subsequentStep)
         } else {
             0
         }
 
-        // 2. Uplynutý čas (intervaly 80s) od momentu štartu nepriateľa
+        // 2. Uplynutý čas od momentu štartu nepriateľa
         val timeActive = (survivalTimeSeconds - config.startTimeSeconds).coerceAtLeast(0f)
-        val intervals80s = floor(timeActive / 80.0f).toInt()
+        val intervals = if (enemyModifiers.scalingIntervalSeconds > 0f) {
+            floor(timeActive / enemyModifiers.scalingIntervalSeconds).toInt()
+        } else {
+            0
+        }
 
-        // Sčítame celkový bonus z Base HP: (100% za scale step úrovní) + (50% za každých 80s)
-        val totalBonusMultiplier = 1.0f + (1.0f * levelScalingSteps) + (0.50f * intervals80s)
+        // Sčítame celkový bonus z Base HP + modifikátor levelu
+        val totalBonusMultiplier = 1.0f +
+            (enemyModifiers.scalingLevelBonusPerStep * levelScalingSteps) +
+            (enemyModifiers.scalingTimeBonusPerInterval * intervals)
 
-        // Výsledné škálované HP (zaokrúhlené vždy nadol = floor)
-        return floor(config.baseHp * totalBonusMultiplier).toInt().coerceAtLeast(1)
+        val levelHpMult = enemyModifiers.hpMultiplier * if (config.isBoss) enemyModifiers.bossHpMultiplier else 1.0f
+
+        return floor(config.baseHp * totalBonusMultiplier * levelHpMult).toInt().coerceAtLeast(1)
     }
 
     /**
-     * Vytvorí inštanciu nepriateľa so škálovanými HP mimo viditeľnú plochu.
+     * Vytvorí inštanciu nepriateľa so škálovanými HP a aplikovanými modifikátormi levelu mimo viditeľnú plochu.
      */
     private fun spawnEnemyInstance(
         config: EnemyTypeConfig,
@@ -323,13 +417,15 @@ class EnemySpawner {
         }
         enemy = when (config.typeId) {
             WildWolf.Config.typeId -> WildWolf(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
+            TundraAurochs.Config.typeId -> TundraAurochs(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
             AlphaWildWolfBoss.Config.typeId -> AlphaWildWolfBoss(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
+            JotunnAurochsBoss.Config.typeId -> JotunnAurochsBoss(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
             WalkingTreeBoss.Config.typeId -> WalkingTreeBoss(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
             else -> WalkingTree(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
         }
-        enemy.speed = config.speed
-        enemy.damagePerSecond = config.damagePerSecond
-        enemy.critChance = config.critChance
+        enemy.speed = config.speed * enemyModifiers.speedMultiplier
+        enemy.damagePerSecond = config.damagePerSecond * enemyModifiers.damageMultiplier
+        enemy.critChance = (config.critChance + enemyModifiers.critChanceBonus).coerceIn(0f, 1f)
         enemy.radius = config.radius
         enemy.isBoss = config.isBoss
         enemy.name = config.name
@@ -360,8 +456,13 @@ class EnemySpawner {
         facingRight: Boolean = true
     ): List<WildWolf> {
         if (count <= 0) return emptyList()
-        val config = WildWolf.Config
-        val scaledHp = getCurrentScaledHp(config.typeId, survivalTimeSeconds, playerLevel)
+        val existingConfig = enemyTypeStates.firstOrNull { it.config.typeId == WildWolf.Config.typeId }?.config
+        val config = existingConfig ?: WildWolf.Config
+        val scaledHp = if (existingConfig != null) {
+            getCurrentScaledHp(config.typeId, survivalTimeSeconds, playerLevel)
+        } else {
+            calculateScaledHp(config, EnemyTypeState(config), survivalTimeSeconds, playerLevel)
+        }
         val spawned = ArrayList<WildWolf>(count)
         val angleStep = (2.0 * PI) / count
         val startAngle = Random.nextDouble() * 2.0 * PI
@@ -387,9 +488,9 @@ class EnemySpawner {
                 maxHp = scaledHp,
                 onDied = handleDeath
             )
-            wolf.speed = config.speed
-            wolf.damagePerSecond = config.damagePerSecond
-            wolf.critChance = config.critChance
+            wolf.speed = config.speed * enemyModifiers.speedMultiplier
+            wolf.damagePerSecond = config.damagePerSecond * enemyModifiers.damageMultiplier
+            wolf.critChance = (config.critChance + enemyModifiers.critChanceBonus).coerceIn(0f, 1f)
             wolf.radius = config.radius
             wolf.isBoss = false
             wolf.name = config.name
