@@ -1,11 +1,13 @@
 package com.example.tosurvivevalhalla
 
-import com.example.tosurvivevalhalla.enemies.alphawildwolfboss.AlphaWildWolfBoss
-import com.example.tosurvivevalhalla.enemies.aurochs.TundraAurochs
-import com.example.tosurvivevalhalla.enemies.jotunnaurochsboss.JotunnAurochsBoss
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
-import com.example.tosurvivevalhalla.enemies.walkingtreeboss.WalkingTreeBoss
-import com.example.tosurvivevalhalla.enemies.wildwolf.WildWolf
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.alphawildwolfboss.AlphaWildWolfBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.aurochs.TundraAurochs
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrraider.DraugrRaider
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.WalkingTreeBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.wildwolf.WildWolf
 import com.example.tosurvivevalhalla.game.GameEngine
 import com.example.tosurvivevalhalla.game.GameRenderer
 import org.junit.Assert.assertEquals
@@ -86,16 +88,18 @@ class MainMenuBehaviorTest {
     }
 
     @Test
-    fun testSettingsContainsAllSixEnemiesAndTogglesSpawningIndividually() {
-        assertEquals(6, GameRenderer.TEST_SETTINGS_ENEMY_IDS.size)
+    fun testSettingsContainsAllEightEnemiesAndTogglesSpawningIndividually() {
+        assertEquals(8, GameRenderer.TEST_SETTINGS_ENEMY_IDS.size)
         assertEquals(
             listOf(
                 WalkingTree.Config.typeId,
                 WildWolf.Config.typeId,
                 TundraAurochs.Config.typeId,
+                DraugrRaider.Config.typeId,
                 WalkingTreeBoss.Config.typeId,
                 AlphaWildWolfBoss.Config.typeId,
-                JotunnAurochsBoss.Config.typeId
+                JotunnAurochsBoss.Config.typeId,
+                DreadJarlBoss.Config.typeId
             ),
             GameRenderer.TEST_SETTINGS_ENEMY_IDS
         )

@@ -1,11 +1,12 @@
 package com.example.tosurvivevalhalla.game
 
-import com.example.tosurvivevalhalla.enemies.EnemySpawner
-import com.example.tosurvivevalhalla.enemies.alphawildwolfboss.AlphaWildWolfBoss
-import com.example.tosurvivevalhalla.enemies.jotunnaurochsboss.JotunnAurochsBoss
-import com.example.tosurvivevalhalla.enemies.walkingtreeboss.RottingWoodAttack
-import com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallBarrier
-import com.example.tosurvivevalhalla.enemies.walkingtreeboss.WalkingTreeBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemySpawner
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.alphawildwolfboss.AlphaWildWolfBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.RottingWoodAttack
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallBarrier
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.WalkingTreeBoss
 import com.example.tosurvivevalhalla.equipment.active.ActiveEquipment
 import com.example.tosurvivevalhalla.equipment.active.bow.Bow
 import com.example.tosurvivevalhalla.levels.GameLevel
@@ -146,6 +147,16 @@ class GameState(
     var isTestSettingsOpen: Boolean = false
 
     /**
+     * True, keď v leveli s cieľom [LevelObjective.SurviveAndClear] vypršal čas spawnovania
+     * a hráč dozabíja zvyšných živých nepriateľov na mape.
+     */
+    val isInCleanUpPhase: Boolean
+        get() {
+            val objective = currentLevel.objective as? LevelObjective.SurviveAndClear ?: return false
+            return !isLevelCompleted && !isGameOver && survivalTimeSeconds >= objective.spawnStopTimeSeconds
+        }
+
+    /**
      * Načíta zadaný [GameLevel], nakonfiguruje jeho spawner, štartovacie zbrane a reštartuje herný stav.
      */
     fun loadLevel(level: GameLevel) {
@@ -270,7 +281,7 @@ class GameState(
     }
 
     fun togglePause() {
-        if (!isMainMenuOpen && !isGameOver && !isLevelUpModalOpen) {
+        if (!isMainMenuOpen && !isGameOver && !isLevelCompleted && !isLevelUpModalOpen) {
             if (isRestartConfirmOpen) {
                 isRestartConfirmOpen = false
             } else if (isMainMenuConfirmOpen) {
@@ -322,7 +333,7 @@ class GameState(
         if (isMainMenuOpen) return
 
         // Ak čaká postup na novú úroveň, otvoríme modálne okno výberu
-        if (player.pendingLevelUps > 0 && !isLevelUpModalOpen && !isGameOver) {
+        if (player.pendingLevelUps > 0 && !isLevelUpModalOpen && !isGameOver && !isLevelCompleted) {
             isLevelUpModalOpen = true
             isPaused = true
             joystick.onTouchUp()
@@ -330,7 +341,7 @@ class GameState(
             currentUpgradeOptions.addAll(com.example.tosurvivevalhalla.upgrades.UpgradeManager.generateOptions(this))
         }
 
-        if (isPaused || isGameOver) return
+        if (isPaused || isGameOver || isLevelCompleted) return
 
         survivalTimeSeconds += deltaTime
 
@@ -401,6 +412,11 @@ class GameState(
 
             // Špeciálne útoky Jotunn Aurochs bossa: Aurochs Charge (75/50/25 %), Drtivý dupot (90/60/40 %), Zemný otras (95/50/20 %)
             if (enemy is JotunnAurochsBoss) {
+                enemy.updateSpecialAttacks(deltaTime, player)
+            }
+
+            // Špeciálne útoky Dread Jarl bossa: Sek bradatou sekerou (2 HP), Náraz štítom (140 px, 4 HP + odhodenie), Posmrtný zúfalý švih (< 25 % HP, 360°, 6 HP)
+            if (enemy is DreadJarlBoss) {
                 enemy.updateSpecialAttacks(deltaTime, player)
             }
         }
@@ -554,18 +570,22 @@ class GameState(
 
     private fun evaluateLevelObjective() {
         if (isLevelCompleted || isGameOver) return
-        when (val objective = currentLevel.objective) {
-            LevelObjective.Endless -> Unit
-            is LevelObjective.SurviveDuration -> {
-                if (survivalTimeSeconds >= objective.durationSeconds) {
-                    isLevelCompleted = true
-                }
+        val completed = when (val objective = currentLevel.objective) {
+            LevelObjective.Endless -> false
+            is LevelObjective.SurviveDuration -> survivalTimeSeconds >= objective.durationSeconds
+            is LevelObjective.SurviveAndClear -> {
+                survivalTimeSeconds >= objective.spawnStopTimeSeconds &&
+                    enemySpawner.enemies.none { it.isAlive }
             }
             is LevelObjective.DefeatBoss -> {
-                if (enemySpawner.getKilledCount(objective.bossTypeId) >= objective.requiredCount) {
-                    isLevelCompleted = true
-                }
+                enemySpawner.getKilledCount(objective.bossTypeId) >= objective.requiredCount
             }
+        }
+        if (completed) {
+            isLevelCompleted = true
+            isPaused = true
+            isLevelUpModalOpen = false
+            joystick.onTouchUp()
         }
     }
 

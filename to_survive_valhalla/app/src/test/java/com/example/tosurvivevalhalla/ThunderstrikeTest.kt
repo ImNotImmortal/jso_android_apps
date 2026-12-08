@@ -1,7 +1,7 @@
 package com.example.tosurvivevalhalla
 
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
-import com.example.tosurvivevalhalla.enemies.wildwolf.WildWolf
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.wildwolf.WildWolf
 import com.example.tosurvivevalhalla.equipment.active.thunderstrike.Thunderstrike
 import com.example.tosurvivevalhalla.equipment.active.thunderstrike.ThunderstrikeUpgrades
 import com.example.tosurvivevalhalla.game.GameState

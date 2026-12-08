@@ -124,8 +124,8 @@ class BowUpgradeTest {
         state.bow.ricochetCount = 1
 
         // Pridáme dvoch nepriateľov v dosahu
-        val enemy1 = com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree(100f, 0f, hp = 2)
-        val enemy2 = com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree(200f, 0f, hp = 2)
+        val enemy1 = com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree(100f, 0f, hp = 2)
+        val enemy2 = com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree(200f, 0f, hp = 2)
         state.enemySpawner.enemies.add(enemy1)
         state.enemySpawner.enemies.add(enemy2)
 
@@ -148,8 +148,8 @@ class BowUpgradeTest {
         state.bow.ricochetRadius = 550f
 
         // Prvý nepriateľ blízko (100 px), druhý nepriateľ veľmi ďaleko v osi Y (1300 px > 550 px)
-        val nearEnemy = com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree(100f, 0f, hp = 100)
-        val farEnemy = com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree(0f, 1300f, hp = 100)
+        val nearEnemy = com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree(100f, 0f, hp = 100)
+        val farEnemy = com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree(0f, 1300f, hp = 100)
         state.enemySpawner.enemies.add(nearEnemy)
         state.enemySpawner.enemies.add(farEnemy)
 
@@ -168,7 +168,7 @@ class BowUpgradeTest {
             screenHeight = 2400
         }
 
-        val enemy = com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree(100f, 0f, hp = 10)
+        val enemy = com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree(100f, 0f, hp = 10)
         state.enemySpawner.enemies.add(enemy)
 
         // Test bežného zásahu (damage = 1, non-crit)

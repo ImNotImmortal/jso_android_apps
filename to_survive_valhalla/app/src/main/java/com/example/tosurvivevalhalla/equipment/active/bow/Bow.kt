@@ -1,6 +1,6 @@
 package com.example.tosurvivevalhalla.equipment.active.bow
 
-import com.example.tosurvivevalhalla.enemies.Enemy
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.Enemy
 import com.example.tosurvivevalhalla.equipment.active.ActiveEquipment
 import kotlin.math.atan2
 import kotlin.math.cos

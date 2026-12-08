@@ -1,7 +1,7 @@
 package com.example.tosurvivevalhalla
 
-import com.example.tosurvivevalhalla.enemies.EnemySpawner
-import com.example.tosurvivevalhalla.enemies.aurochs.TundraAurochs
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemySpawner
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.aurochs.TundraAurochs
 import com.example.tosurvivevalhalla.player.Player
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,15 +15,15 @@ class TundraAurochsTest {
         val cfg = TundraAurochs.Config
         assertEquals("tundra_aurochs", cfg.typeId)
         assertEquals("Tundrový zubor", cfg.name)
-        assertEquals(20, cfg.baseHp)
+        assertEquals(5, cfg.baseHp)
         assertEquals(180f, cfg.speed, 0.001f)
         assertEquals(2.0f, cfg.damagePerSecond, 0.001f)
         assertEquals(15, cfg.maxActiveCount)
         assertFalse(cfg.isBoss)
 
         val aurochs = TundraAurochs()
-        assertEquals(20, aurochs.hp)
-        assertEquals(20, aurochs.maxHp)
+        assertEquals(5, aurochs.hp)
+        assertEquals(5, aurochs.maxHp)
         assertEquals(180f, aurochs.speed, 0.001f)
         assertEquals(2.0f, aurochs.attackDamage, 0.001f)
         assertEquals(1.0f, aurochs.attackCooldownDuration, 0.001f)
@@ -150,6 +150,6 @@ class TundraAurochsTest {
 
         assertEquals(15, spawner.enemies.size)
         assertTrue(spawner.enemies.all { it is TundraAurochs && it.typeId == TundraAurochs.Config.typeId })
-        assertTrue(spawner.enemies.all { it.maxHp == 20 })
+        assertTrue(spawner.enemies.all { it.maxHp == 5 })
     }
 }

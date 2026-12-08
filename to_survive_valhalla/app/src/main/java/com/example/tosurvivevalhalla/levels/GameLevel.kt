@@ -1,6 +1,6 @@
 package com.example.tosurvivevalhalla.levels
 
-import com.example.tosurvivevalhalla.enemies.EnemyTypeConfig
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemyTypeConfig
 import com.example.tosurvivevalhalla.upgrades.UpgradeType
 
 /**
@@ -23,6 +23,12 @@ sealed class LevelObjective {
 
     /** Prežiť zadaný počet sekúnd. */
     data class SurviveDuration(val durationSeconds: Float) : LevelObjective()
+
+    /**
+     * V čase [spawnStopTimeSeconds] sa zastaví spawnovanie všetkých nepriateľov
+     * a hráč vyhrá, len čo dozabíja všetkých zvyšných živých nepriateľov na mape.
+     */
+    data class SurviveAndClear(val spawnStopTimeSeconds: Float) : LevelObjective()
 
     /** Poraziť určeného bossa (prípadne zadaný počet kusov). */
     data class DefeatBoss(
@@ -51,13 +57,24 @@ data class LevelEnemyModifiers(
 
 /**
  * Pravidlo spawnovania jedného typu nepriateľa alebo bossa v rámci konkrétneho levelu.
- * Umožňuje použiť východiskový [EnemyTypeConfig] a upraviť mu frekvenciu, množstvá,
- * čas štartu/konca, limity alebo podmienky pre príchod bossa.
+ * Umožňuje definovať viacero fáz pre toho istého nepriateľa, hybridné spúšťače (čas ALEBO zabitia)
+ * a prechody viazané na porazenie konkrétnych bossov.
  */
 data class LevelSpawnRule(
     val enemyConfig: EnemyTypeConfig,
     val enabledByDefault: Boolean = true,
-    val bypassKillRequirement: Boolean = false
+    val bypassKillRequirement: Boolean = false,
+    /** Pravidlo sa spustí až po tom, čo bol daný typ (napr. predchádzajúci boss) aspoň 1× porazený. */
+    val startAfterDefeatedTypeId: String? = null,
+    /** Pravidlo sa trvalo vypne hneď po tom, čo bol daný typ (napr. boss fázy) porazený. */
+    val stopAfterDefeatedTypeId: String? = null,
+    /**
+     * Hybridný spúšťač: ak je nastavený spolu s `requiredKillsTypeId`/`requiredKillsCount`,
+     * pravidlo sa odomkne pri splnení počtu zabití ALEBO pri dosiahnutí tohto času (čo nastane skôr).
+     */
+    val orStartAtTimeSeconds: Float? = null,
+    /** Minimálny odstup v sekundách od porazenia [startAfterDefeatedTypeId] pred spustením pravidla. */
+    val delayAfterDefeatedSeconds: Float = 0f
 )
 
 /**
@@ -94,4 +111,16 @@ interface GameLevel {
      */
     val useManualSpawnFilter: Boolean
         get() = false
+
+    /**
+     * Ak je false, na mape nemôžu byť naraz dvaja bossovia — ďalší boss čaká na smrť predchádzajúceho.
+     */
+    val allowMultipleBossesSimultaneously: Boolean
+        get() = false
+
+    /**
+     * Minimálny odstup v sekundách po smrti jedného bossa pred spawnom ďalšieho bossa.
+     */
+    val bossCooldownAfterDeathSeconds: Float
+        get() = 5.0f
 }

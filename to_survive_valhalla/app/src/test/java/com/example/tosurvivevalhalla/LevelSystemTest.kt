@@ -1,8 +1,8 @@
 package com.example.tosurvivevalhalla
 
-import com.example.tosurvivevalhalla.enemies.aurochs.TundraAurochs
-import com.example.tosurvivevalhalla.enemies.jotunnaurochsboss.JotunnAurochsBoss
-import com.example.tosurvivevalhalla.enemies.wildwolf.WildWolf
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.aurochs.TundraAurochs
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.wildwolf.WildWolf
 import com.example.tosurvivevalhalla.game.GameEngine
 import com.example.tosurvivevalhalla.levels.GameLevel
 import com.example.tosurvivevalhalla.levels.LevelBiome
@@ -42,7 +42,7 @@ class LevelSystemTest {
         assertTrue(engine.gameState.currentLevel.supportsTestSettings)
         assertTrue(engine.gameState.currentLevel.useManualSpawnFilter)
         assertEquals(LevelObjective.Endless, engine.gameState.currentLevel.objective)
-        assertEquals(6, TestingLevel.spawnRules.size)
+        assertEquals(8, TestingLevel.spawnRules.size)
         assertTrue(TestingLevel.spawnRules.all { !it.enabledByDefault && it.bypassKillRequirement })
     }
 
@@ -109,16 +109,16 @@ class LevelSystemTest {
         assertEquals(2, aurochs.size)
         assertEquals(1, bosses.size)
 
-        // Bežný TundraAurochs: baseHp 20 * 2.0x = 40 HP, speed 180 * 1.25 = 225, dmg 2 * 2 = 4, crit 0 + 0.15 = 0.15
+        // Bežný TundraAurochs: baseHp 5 * 2.0x = 10 HP, speed 180 * 1.25 = 225, dmg 2 * 2 = 4, crit 0 + 0.15 = 0.15
         val regular = aurochs.first()
-        assertEquals(40, regular.maxHp)
+        assertEquals(10, regular.maxHp)
         assertEquals(225f, regular.speed, 0.01f)
         assertEquals(4.0f, regular.damagePerSecond, 0.01f)
         assertEquals(0.15f, regular.critChance, 0.001f)
 
-        // Boss JotunnAurochs: 10× aktuálne HP zubra (40) * bossHpMultiplier (1.5) = 600 HP
+        // Boss JotunnAurochs: 15× aktuálne HP zubra (10) * bossHpMultiplier (1.5) = 225 HP
         val boss = bosses.first()
-        assertEquals(600, boss.maxHp)
+        assertEquals(225, boss.maxHp)
         assertEquals(JotunnAurochsBoss.Config.speed * 1.25f, boss.speed, 0.01f)
         assertEquals(JotunnAurochsBoss.Config.damagePerSecond * 2.0f, boss.damagePerSecond, 0.01f)
 

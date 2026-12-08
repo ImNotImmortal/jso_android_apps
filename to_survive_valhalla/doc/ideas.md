@@ -26,8 +26,8 @@ Zoznam 30 nápadov na nové zbrane, nepriateľov, mechaniky, vizuálne vylepšen
 
 ## 👹 Noví nepriatelia a bossovia
 
-- [ ] **8. Draugr Bojovník (Undead Viking)**  
-  Stredne rýchly nemŕtvy bojovník so štítom a sekerou, vyšším HP a občasným krátkym výpadom (dash) smerom k hráčovi.
+- [x] **8. Draugr Bojovník (Undead Viking)**  
+  Implementovaný ako bežný nepriateľ **[Draugr Bojovník](enemies/draugr_raider.md)** (`DraugrRaider`) a jeho boss variant **[Dread Jarl](enemies/dread_jarl_boss.md)** (`DreadJarlBoss` so sekom sekerou, nárazom štítom s odhodením a 360° posmrtným švihom).
 - [ ] **9. Ľadový Troll (Jötunn Brute)**  
   Pomalý, masívny nepriateľ s veľkým počtom životov, odolný voči odhodeniu, ktorý sa pri smrti roztriešti na ľadové úlomky zraňujúce okolie.
 - [ ] **10. Draugr Lukostrelec / Hádzač kopijí (Ranged Enemy)**  

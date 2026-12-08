@@ -3,8 +3,8 @@
 Dokumentácia pre bossa **Alfa Wild Wolf** (`AlphaWildWolfBoss`), ktorý vychádza z nepriateľa **Wild wolf** a používa 2× zväčšený bojmi zjazvený model **Krvavý tesák (Battle-Scarred Alpha)**.
 
 Súbory v kóde:
-* `com/example/tosurvivevalhalla/enemies/alphawildwolfboss/AlphaWildWolfBoss.kt`
-* `com/example/tosurvivevalhalla/enemies/alphawildwolfboss/AlphaWildWolfBossRenderer.kt`
+* `com/example/tosurvivevalhalla/nonplayercharacters/enemies/alphawildwolfboss/AlphaWildWolfBoss.kt`
+* `com/example/tosurvivevalhalla/nonplayercharacters/enemies/alphawildwolfboss/AlphaWildWolfBossRenderer.kt`
 
 ---
 
@@ -40,11 +40,13 @@ Súbory v kóde:
 
 ---
 
-## 🌊 Podmienky Spawnu (`Config`)
+## 🌊 Podmienky Spawnu (`Config` a Levely)
 
 | Vlastnosť | Hodnota | Popis |
 | :--- | :--- | :--- |
-| **Podmienka odomknutia** | `100` zabití `wild_wolf` | Spawne sa okamžite po zabití 100 ks bežných `WildWolf`. |
+| **Základná podmienka (`Config`)** | `100` zabití `wild_wolf` | Spawne sa okamžite po zabití 100 ks bežných `WildWolf`. |
+| **V [Level 1](../levels/level1.md)** | `7:30` (`450 s`) **ALEBO** `80` zabití `WildWolf` *(min. `5 s` po smrti Skorgmöra)* | Druhý boss levelu; po jeho smrti sa `WildWolf` prestanú spawnovať a `TundraAurochs` prejde na plný režim. |
+| **V `TestingLevel`** | Okamžite po zapnutí | Obchádza podmienku zabití; po smrti sa znova spawne pri ďalšom kliknutí na **POTVRDIŤ** v `TEST SETTINGS`. |
 | **Maximálny počet za hru (`maxTotalSpawns`)** | `1` | Spawne sa presne 1× za hru (resetuje sa pri novej hre). |
 | **Max aktívnych naraz (`maxActiveCount`)** | `1` | Maximálne 1 boss na bojisku. |
 

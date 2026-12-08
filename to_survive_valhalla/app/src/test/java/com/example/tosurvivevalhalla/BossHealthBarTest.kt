@@ -1,6 +1,6 @@
 package com.example.tosurvivevalhalla
 
-import com.example.tosurvivevalhalla.enemies.walkingtreeboss.WalkingTreeBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.WalkingTreeBoss
 import com.example.tosurvivevalhalla.game.GameState
 import com.example.tosurvivevalhalla.game.TopHudConfig
 import org.junit.Assert.assertEquals

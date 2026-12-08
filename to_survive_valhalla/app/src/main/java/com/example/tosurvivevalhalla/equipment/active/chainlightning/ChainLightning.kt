@@ -1,6 +1,6 @@
 package com.example.tosurvivevalhalla.equipment.active.chainlightning
 
-import com.example.tosurvivevalhalla.enemies.Enemy
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.Enemy
 import com.example.tosurvivevalhalla.equipment.active.ActiveEquipment
 import kotlin.math.sqrt
 import kotlin.random.Random

@@ -1,6 +1,6 @@
 package com.example.tosurvivevalhalla.equipment.active
 
-import com.example.tosurvivevalhalla.enemies.Enemy
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.Enemy
 
 /**
  * Základné rozhranie pre všetky aktívne útoky a zbrane v hre (napr. Luk, Sekera, Kúzla).

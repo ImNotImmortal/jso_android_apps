@@ -3,8 +3,8 @@
 Dokumentácia pre rýchleho dravého nepriateľa **Wild wolf (Divoký vlk)**.
 
 Súbory v kóde:
-* `com/example/tosurvivevalhalla/enemies/wildwolf/WildWolf.kt`
-* `com/example/tosurvivevalhalla/enemies/wildwolf/WildWolfRenderer.kt`
+* `com/example/tosurvivevalhalla/nonplayercharacters/enemies/wildwolf/WildWolf.kt`
+* `com/example/tosurvivevalhalla/nonplayercharacters/enemies/wildwolf/WildWolfRenderer.kt`
 
 ---
 
@@ -38,7 +38,7 @@ Tento nepriateľ sa spawnuje od 0. sekundy hry s limitom maximálne 15 aktívnyc
 
 ## 🎨 Vykresľovanie (`WildWolfRenderer`)
 
-Vlky sú vykresľované pomocou dedikovanej triedy `WildWolfRenderer` v balíčku `enemies/wildwolf/` podľa agresívneho modelu **Besný lovec (Feral Timber Alpha)**:
+Vlky sú vykresľované pomocou dedikovanej triedy `WildWolfRenderer` v balíčku `nonplayercharacters/enemies/wildwolf/` podľa agresívneho modelu **Besný lovec (Feral Timber Alpha)**:
 * 2D cel-shaded vektorový dizajn s prikrčeným loveckým cvalom, hlavou vysunutou v línii chrbtice, sklopenými ušami, zubatou naježenou srsťou, ostrými pazúrmi a rozďavenou vrčiacou papuľou s hornými aj spodnými tesákmi a slinami.
 * Tmavá studená lesná paleta (`#181B20` – `#777E87`) s mesačným rim-lightom (`#9AB0C4`) a jantárovými predátorskými očami pre výrazný kontrast na tmavom pozadí bojiska.
 * Dynamická animácia cvalu s prášením od labiek a chňapnutie čeľusťou s výpadom pri boji zblízka synchronizované s `attackCooldownTimer`.

@@ -3,8 +3,8 @@
 Dokumentácia pre bossa **Skorgmör** (`WalkingTreeBoss`), ktorý vychádza z ideológie nepriateľa **WalkingTree**.
 
 Súbory v kóde:
-* `com/example/tosurvivevalhalla/enemies/walkingtreeboss/WalkingTreeBoss.kt`
-* `com/example/tosurvivevalhalla/enemies/walkingtreeboss/WalkingTreeBossRenderer.kt`
+* `com/example/tosurvivevalhalla/nonplayercharacters/enemies/walkingtreeboss/WalkingTreeBoss.kt`
+* `com/example/tosurvivevalhalla/nonplayercharacters/enemies/walkingtreeboss/WalkingTreeBossRenderer.kt`
 
 ---
 
@@ -30,16 +30,18 @@ Súbory v kóde:
 
 * Model vychádza z `WalkingTree` (2,5× väčší), prerobený do hnijúcej podoby: sivohnedá zotletá kôra, hlboké rany s kvapkajúcim toxickým zeleným slizom, parazitické choroše/huby na kmeni, zvädnutá pleseň, žiariace toxicky zelené oči a stúpajúce výpary z koruny.
 * Pod bossom sa vykresľuje animovaná **450 px hnijúca zelená dymová aura** z mäkkých pretiahnutých oblakov dymu (radiálne gradienty do stratena bez tvrdej obvodovej kružnice) a vznášajúcich sa spór.
-* Vrhnutý kus hnijúceho dreva ([`RottingWoodAttack`](../../app/src/main/java/com/example/tosurvivevalhalla/enemies/walkingtreeboss/RottingWoodAttack.kt)) letí `1.5 s` po parabolickom oblúku so stopou dymu a jemným tieňom miesta dopadu; po dopade na zemi zostane rozlámané drevo s 10-sekundovou 300 px hnijúcou aurou.
-* Nekonečná horizontálna alebo vertikálna stena z chápadla ([`TentacleWallBarrier`](../../app/src/main/java/com/example/tosurvivevalhalla/enemies/walkingtreeboss/TentacleWallBarrier.kt)) sa spúšťa pri poklese HP na 75 % a 50 % v jednom náhodnom smere a pri 25 % v oboch smeroch naraz – počas 1,5 s sa najprv ohlási praskajúcou zemou a zeleným dymom, potom vyrastie ako hrubý zotletý tŕnitý konár s hnijúcou aurou, ktorý nemožno prekročiť (hráč ho musí obísť z opačnej strany okolo koreňového uzla).
+* Vrhnutý kus hnijúceho dreva ([`RottingWoodAttack`](../../app/src/main/java/com/example/tosurvivevalhalla/nonplayercharacters/enemies/walkingtreeboss/RottingWoodAttack.kt)) letí `1.5 s` po parabolickom oblúku so stopou dymu a jemným tieňom miesta dopadu; po dopade na zemi zostane rozlámané drevo s 10-sekundovou 300 px hnijúcou aurou.
+* Nekonečná horizontálna alebo vertikálna stena z chápadla ([`TentacleWallBarrier`](../../app/src/main/java/com/example/tosurvivevalhalla/nonplayercharacters/enemies/walkingtreeboss/TentacleWallBarrier.kt)) sa spúšťa pri poklese HP na 75 % a 50 % v jednom náhodnom smere a pri 25 % v oboch smeroch naraz – počas 1,5 s sa najprv ohlási praskajúcou zemou a zeleným dymom, potom vyrastie ako hrubý zotletý tŕnitý konár s hnijúcou aurou, ktorý nemožno prekročiť (hráč ho musí obísť z opačnej strany okolo koreňového uzla).
 
 ---
 
-## 🌊 Podmienky Spawnu (`Config`)
+## 🌊 Podmienky Spawnu (`Config` a Levely)
 
 | Vlastnosť | Hodnota | Popis |
 | :--- | :--- | :--- |
-| **Podmienka odomknutia** | `100` zabití `walking_tree` | Spawne sa okamžite po zabití 100 ks `WalkingTree`. |
+| **Základná podmienka (`Config`)** | `100` zabití `walking_tree` | Spawne sa okamžite po zabití 100 ks `WalkingTree`. |
+| **V [Level 1](../levels/level1.md)** | `4:00` (`240 s`) **ALEBO** `100` zabití `WalkingTree` | Prvý boss levelu; po jeho smrti sa `WalkingTree` prestanú spawnovať a `WildWolf` prejdú na plný režim. |
+| **V `TestingLevel`** | Okamžite po zapnutí | Obchádza podmienku zabití; po smrti sa znova spawne pri ďalšom kliknutí na **POTVRDIŤ** v `TEST SETTINGS`. |
 | **Maximálny počet za hru (`maxTotalSpawns`)** | `1` | Spawne sa presne 1× za hru (resetuje sa pri novej hre). |
 | **Max aktívnych naraz (`maxActiveCount`)** | `1` | Maximálne 1 boss na bojisku. |
 

@@ -60,6 +60,14 @@ class Player(
     // Aktuálna okamžitá rýchlosť v osi Y (zabezpečuje plynulé zrýchlenie a dobeh).
     var currentVelY: Float = 0f
 
+    // Dočasné odhodenie hráča (napr. po Náraze štítom bossa Dread Jarl)
+    var knockbackVelX: Float = 0f
+    var knockbackVelY: Float = 0f
+    var knockbackRemainingSeconds: Float = 0f
+
+    val isKnockedBack: Boolean
+        get() = knockbackRemainingSeconds > 0f
+
     // Zásahový polomer postavy (veľkosť tela pre dotyk s nepriateľmi a zber XP guličiek).
     var radius: Float = 40f
 
@@ -90,6 +98,25 @@ class Player(
             slowSpeedReduction = speedReduction
         }
         slowRemainingSeconds = maxOf(slowRemainingSeconds, durationSeconds)
+    }
+
+    /**
+     * Aplikuje krátke plynulé odhodenie hráča v zadanom smere o vzdialenosť [distance] počas [durationSeconds].
+     */
+    fun applyKnockback(dirX: Float, dirY: Float, distance: Float, durationSeconds: Float = 0.18f) {
+        if (isDead || distance <= 0f) return
+        val len = sqrt(dirX * dirX + dirY * dirY)
+        if (len <= 0.0001f) return
+        val nx = dirX / len
+        val ny = dirY / len
+        if (durationSeconds <= 0f) {
+            x += nx * distance
+            y += ny * distance
+            return
+        }
+        knockbackVelX = nx * (distance / durationSeconds)
+        knockbackVelY = ny * (distance / durationSeconds)
+        knockbackRemainingSeconds = durationSeconds
     }
 
     /**
@@ -138,6 +165,9 @@ class Player(
         pendingLevelUps = 0
         slowRemainingSeconds = 0f
         slowSpeedReduction = 0f
+        knockbackVelX = 0f
+        knockbackVelY = 0f
+        knockbackRemainingSeconds = 0f
         currentVelX = 0f
         currentVelY = 0f
         isFacingRight = true
@@ -198,9 +228,20 @@ class Player(
             }
         }
 
-        // Aktualizácia pozície hrdinu vo svete
+        // Aktualizácia pozície hrdinu vo svete (+ prípadné odhodenie)
         x += currentVelX * deltaTime
         y += currentVelY * deltaTime
+
+        if (knockbackRemainingSeconds > 0f) {
+            val kbStep = minOf(deltaTime, knockbackRemainingSeconds)
+            x += knockbackVelX * kbStep
+            y += knockbackVelY * kbStep
+            knockbackRemainingSeconds = (knockbackRemainingSeconds - deltaTime).coerceAtLeast(0f)
+            if (knockbackRemainingSeconds <= 0f) {
+                knockbackVelX = 0f
+                knockbackVelY = 0f
+            }
+        }
 
         // Posun fázy animácie podľa aktuálnej rýchlosti behu (alebo pokojné dýchanie pri státí)
         val currentSpeed = sqrt(currentVelX * currentVelX + currentVelY * currentVelY)

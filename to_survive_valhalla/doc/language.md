@@ -31,8 +31,9 @@ Kódový základ využíva **Angličtinu** ako hlavný jazyk. Hra podporuje 4 mo
 
 ---
 
-## 🎛️ Okno Nastavení (Settings Modal)
+## 🎛️ Okno Nastavení a Lokalizované Obrazovky
 
-* V Pause menu pribudlo tlačidlo **"SETTINGS" / "NASTAVENIA"**.
-* Po kliknutí sa otvorí modal nastavení so 4 tlačidlami jazykov a tlačidlom **"BACK" / "SPÄŤ"**.
+* V Pause menu sa nachádza tlačidlo **"SETTINGS" / "NASTAVENIA"**.
+* Po kliknutí sa otvorí modal nastavení so 4 tlačidlami jazykov (`SYSTEM`, `SLOVAK`, `CZECH`, `ENGLISH`) a tlačidlom **"BACK" / "SPÄŤ"**.
 * Práve zvolený jazyk je zvýraznený **zlatým pozadím a rámikom**.
+* Lokalizácia pokrýva všetky obrazovky a prvky UI: **Hlavné menu** (vrátane `LEVEL 1`, `TEST HRA`), **HUD**, **Pause**, **Settings**, **TEST SETTINGS**, **Level Up** karty vylepšení, **Clean-up banner** (`CLEANUP_BANNER`), **Game Over** a **Victory obrazovku** (`VICTORY_TITLE`, `VICTORY_SUBTITLE`).

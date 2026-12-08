@@ -3,8 +3,8 @@
 Dokumentácia pre odolného bežného nepriateľa **Tundrový zubor** (`TundraAurochs`), vychádzajúceho z vizuálneho návrhu č. 1 (*Tundrový Zubor / Tundra Aurochs*).
 
 Súbory v kóde:
-* `com/example/tosurvivevalhalla/enemies/aurochs/TundraAurochs.kt`
-* `com/example/tosurvivevalhalla/enemies/aurochs/TundraAurochsRenderer.kt`
+* `com/example/tosurvivevalhalla/nonplayercharacters/enemies/aurochs/TundraAurochs.kt`
+* `com/example/tosurvivevalhalla/nonplayercharacters/enemies/aurochs/TundraAurochsRenderer.kt`
 
 ---
 
@@ -12,7 +12,7 @@ Súbory v kóde:
 
 | Vlastnosť | Hodnota | Popis |
 | :--- | :--- | :--- |
-| **`baseHp`** | `20` | Základný počet životov (škáluje sa aditívne podľa levelu a 80 s intervalov). |
+| **`baseHp`** | `5` | Základný počet životov (škáluje sa aditívne podľa levelu a 80 s intervalov). |
 | **`speed`** | `180.0 px/s` | Základná rýchlosť behu zubra. |
 | **Útok – Zrýchlený nájazd** | každých `5.0 s` na `2.0 s` → `220.0 px/s` | Každých 5 sekúnd na 2 sekundy zrýchli zo `180` na `220 px/s` (`+40 px/s`) so zníženým nájazdovým postojom a prúdom pary. |
 | **Regenerácia životov** | `0.5 HP / s` | Priebežne si obnovuje `0.5 HP` každú sekundu (`+1 HP` každé 2 sekundy), nikdy nepresiahne `maxHp`. |

@@ -3,8 +3,8 @@
 Dokumentácia boss nepriateľa **Jotunn Aurochs** (*vizuálny model Kráľ Tundry*), vychádzajúceho z línie [Tundrového zubra](tundra_aurochs.md).
 
 Súbory v kóde:
-* `com/example/tosurvivevalhalla/enemies/jotunnaurochsboss/JotunnAurochsBoss.kt`
-* `com/example/tosurvivevalhalla/enemies/jotunnaurochsboss/JotunnAurochsBossRenderer.kt`
+* `com/example/tosurvivevalhalla/nonplayercharacters/enemies/jotunnaurochsboss/JotunnAurochsBoss.kt`
+* `com/example/tosurvivevalhalla/nonplayercharacters/enemies/jotunnaurochsboss/JotunnAurochsBossRenderer.kt`
 
 ---
 
@@ -15,7 +15,7 @@ Súbory v kóde:
 | **Typ (`typeId`)** | `jotunn_aurochs_boss` | Jedinečný identifikátor bossa. |
 | **Meno (`name`)** | `Jotunn Aurochs` | Zobrazené nad hornou boss HP lištou v HUD. |
 | **Veľkosť / Polomer (`radius`)** | `88.0 px` (`2×` zubor) | Dvojnásobné rozmery aj kolízny polomer oproti [Tundrovému zubru](tundra_aurochs.md) (`44 px`). |
-| **Zdravie (`maxHp`)** | `10×` aktuálne HP zubra | Dynamicky sa škáluje ako **10-násobok aktuálneho škálovaného HP** bežného [Tundrového zubra](tundra_aurochs.md) v momente spawnu (základ `200 HP` na Lvl 1 v `0 s`). |
+| **Zdravie (`maxHp`)** | `15×` aktuálne HP zubra | Dynamicky sa škáluje ako **15-násobok aktuálneho škálovaného HP** bežného [Tundrového zubra](tundra_aurochs.md) v momente spawnu (základ `75 HP` na Lvl 1 v `0 s`). |
 | **Rýchlosť pohybu (`speed`)** | `180.0 px/s` | Zhodná základná rýchlosť s bežným Tundrovým zubrom. |
 | **Kontaktné poškodenie** | `5.0 HP` / `1.0 s` | Každú `1.0 s` kontaktu udelí `5 HP`. |
 | **Regenerácia HP** | `0.5 HP/s` | Priebežne si dopĺňa `+1 HP` každé `2.0 s` (nepresiahne `maxHp`, zastaví sa po smrti). |
@@ -53,4 +53,5 @@ Všetky tri špeciálne útoky sa spúšťajú pri prekročení stanovených pra
 
 * **Model:** Dvojhrbý alfa býk v 2× veľkosti, tmavá kráľovská hriva, ťažká zlatá reťaz cez plece, zlaté kmeňové pruhy na boku, zlatý krúžok v nose, vojnová runa na čele a mohutné korunné rohy so zlatými obrúčkami.
 * **Efekty:** Zlatá radiálna aura pod kopytami, prúd pary z nozdier, dynamické vzopnutie pri 3. útoku, zelený `+` pulz pri regenerácii a liečivý kruh pri 5 % obnove z *Aurochs Charge*.
-* **Testovací level:** V `TestingLevel` (tlačidlo **TEST HRA** → Pauza → **TEST SETTINGS**) možno `Jotunn Aurochs` kedykoľvek zapnúť a vyvolať okamžite bez podmienky 100 zabití.
+* **Level 1:** V [Level 1](../levels/level1.md) prichádza ako 3. boss v `10:30` (`630 s`) **ALEBO** po zabití `60` ks `TundraAurochs` (najskôr `5.0 s` po smrti bossa `AlphaWildWolfBoss`). Po jeho smrti sa spúšťa finálna vlna všetkých 3 základných nepriateľov až do `13:00`.
+* **Testovací level:** V `TestingLevel` (tlačidlo **TEST HRA** → Pauza → **TEST SETTINGS**) možno `Jotunn Aurochs` kedykoľvek zapnúť a vyvolať okamžite bez podmienky 100 zabití (po jeho smrti sa znova spawne po ďalšom potvrdení `POTVRDIŤ`).

@@ -1,8 +1,9 @@
 package com.example.tosurvivevalhalla
 
-import com.example.tosurvivevalhalla.enemies.EnemySpawner
-import com.example.tosurvivevalhalla.enemies.EnemyTypeConfig
-import com.example.tosurvivevalhalla.enemies.EnemyTypeState
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemyBaseConfig
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemySpawner
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemyTypeConfig
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemyTypeState
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -12,9 +13,11 @@ class EnemyScalingTest {
     fun enemyHpScalesPlusHundredPercentPerTierAndPlusFiftyPercentPer80SecondsSinceUnlock() {
         val spawner = EnemySpawner()
         val config = EnemyTypeConfig(
-            typeId = "test_enemy",
-            name = "Test Enemy",
-            baseHp = 2,
+            baseConfig = EnemyBaseConfig(
+                typeId = "test_enemy",
+                name = "Test Enemy",
+                baseHp = 2
+            ),
             startTimeSeconds = 0f,
             spawnIntervalSeconds = 1.5f,
             warmupDurationSeconds = 0f,
@@ -34,7 +37,7 @@ class EnemyScalingTest {
         // 3. Pri T = 85s (1 interval po 80s = +50%), Lvl 6 (+5 úrovní = 1x scale step = +100%) -> floor(2 * (1.0 + 1.0 + 0.50)) = floor(2 * 2.5) = 5 HP
         val hp3 = spawner.calculateScaledHp(config, state, survivalTimeSeconds = 85f, playerLevel = 6)
         assertEquals(5, hp3)
-        
+
         // 4. Pri T = 170s (2 intervaly po 80s = +100%), Lvl 9 (+8 úrovní = 2x scale step (5, 8) = +200%) -> floor(2 * (1.0 + 2.0 + 1.0)) = floor(2 * 4.0) = 8 HP
         val hp4 = spawner.calculateScaledHp(config, state, survivalTimeSeconds = 170f, playerLevel = 9)
         assertEquals(8, hp4)
@@ -44,9 +47,11 @@ class EnemyScalingTest {
     fun enemyTypeWithLaterStartTimeOnlyCountsLevelsAndTimeAfterUnlock() {
         val spawner = EnemySpawner()
         val config = EnemyTypeConfig(
-            typeId = "late_enemy",
-            name = "Late Enemy",
-            baseHp = 20,
+            baseConfig = EnemyBaseConfig(
+                typeId = "late_enemy",
+                name = "Late Enemy",
+                baseHp = 20
+            ),
             startTimeSeconds = 40f, // Začne sa objavovať až v čase 40s
             spawnIntervalSeconds = 2.0f,
             warmupDurationSeconds = 0f,

@@ -7,26 +7,49 @@ Súbory v kóde:
 * `com/example/tosurvivevalhalla/game/GameLoop.kt`
 * `com/example/tosurvivevalhalla/game/GameRenderer.kt`
 * `com/example/tosurvivevalhalla/game/GameState.kt`
+* `com/example/tosurvivevalhalla/game/TopHudConfig.kt`
+* `com/example/tosurvivevalhalla/game/BottomBarConfig.kt`
 * `com/example/tosurvivevalhalla/game/DamageText.kt`
 * **Renderery v zložkách domén:**
   * `com/example/tosurvivevalhalla/player/PlayerRenderer.kt`
-  * `com/example/tosurvivevalhalla/enemies/walkingtree/WalkingTreeRenderer.kt`
-  * `com/example/tosurvivevalhalla/enemies/wildwolf/WildWolfRenderer.kt`
-  * `com/example/tosurvivevalhalla/enemies/aurochs/TundraAurochsRenderer.kt`
-  * `com/example/tosurvivevalhalla/enemies/walkingtreeboss/WalkingTreeBossRenderer.kt`
-  * `com/example/tosurvivevalhalla/enemies/alphawildwolfboss/AlphaWildWolfBossRenderer.kt`
-  * `com/example/tosurvivevalhalla/enemies/jotunnaurochsboss/JotunnAurochsBossRenderer.kt`
+  * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/walkingtree/WalkingTreeRenderer.kt`
+  * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/wildwolf/WildWolfRenderer.kt`
+  * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/aurochs/TundraAurochsRenderer.kt`
+  * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/draugrraider/DraugrRaiderRenderer.kt`
+  * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/walkingtreeboss/WalkingTreeBossRenderer.kt`
+  * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/alphawildwolfboss/AlphaWildWolfBossRenderer.kt`
+  * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/jotunnaurochsboss/JotunnAurochsBossRenderer.kt`
+  * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/dreadjarlboss/DreadJarlBossRenderer.kt`
   * `com/example/tosurvivevalhalla/equipment/active/*/*Renderer.kt`
+
+---
+
+## 🖥️ Obrazovky, Menu a Modálne Okná (`GameRenderer` & `GameEngine`)
+
+1. **Hlavné Menu (Main Menu):**
+   * **`ZAČAŤ NOVÚ HRU`** — ponechané v rozhraní, aktuálne vizuálne aj funkčne neaktívne (`isStartNewGameEnabled = false`).
+   * **`LEVEL 1`** — spustí prvý plnohodnotný 13-minútový [Level 1](levels/level1.md) (`GameEngine.startLevel1()`).
+   * **`TEST HRA`** — spustí testovací [TestingLevel](levels/README.md) bez automatického spawnovania nepriateľov (`GameEngine.startTestGame()`).
+   * **`UKONČIŤ`** — ukončí aplikáciu (`onExitApp`).
+2. **Pauza a Nastavenia (`Pause` / `Settings` / `Test Settings`):**
+   * V pauzovom menu sú tlačidlá **Pokračovať**, **Reštart**, **Nastavenia (jazyk)**, **Hlavné menu** a v `TestingLevel` navyše **TEST SETTINGS**.
+   * **TEST SETTINGS:** Umožňuje jednotlivo zapínať/vypínať všetkých 8 nepriateľov a bossov aj všetkých 9 aktívnych útokov/kúziel. Kliknutie na **POTVRDIŤ** (`confirmTestSettings()`) navyše automaticky znova spawne zapnutých bossov, ktorí už v aktuálnej hre zomreli.
+3. **Clean-up Banner a Victory Obrazovka (`SurviveAndClear`):**
+   * V leveloch s cieľom `SurviveAndClear` (napr. `Level 1` od `13:00`) sa po zastavení spawnov pod horným HUD zobrazuje žltý banner s počtom zvyšných nepriateľov (`renderCleanUpBanner`).
+   * Po zabití posledného nepriateľa sa zobrazí zlaté **Victory** modálne okno (`renderVictoryModal`) s prežitým časom, dosiahnutou úrovňou a tlačidlami **`ZNOVA HRAŤ`** a **`HLAVNÉ MENU`**.
+4. **Level Up a Game Over:**
+   * **Level Up Modal:** 3 vertikálne karty vylepšení vedľa seba.
+   * **Game Over Modal:** Zobrazí prežitý čas, úroveň a tlačidlo **ZNOVA HRAŤ**.
 
 ---
 
 ## 🖌️ Grafický Štýl a Princípy Vykresľovania
 
-V hre **To Survive Valhalla** sa využívá **2D Cel-Shaded Vektorová Grafika (Procedurálne Canvas Kreslenie s Obrysmi)**. Pôvodný 16x16 pixel-art bol nahradený moderným cel-shaded štýlom s vysokou úrovňou detailov.
+V hre **To Survive Valhalla** sa využíva **2D Cel-Shaded Vektorová Grafika (Procedurálne Canvas Kreslenie s Obrysmi)**. Pôvodný 16x16 pixel-art bol nahradený moderným cel-shaded štýlom s vysokou úrovňou detailov.
 
 ### 1. Cel-Shading a Obrysy (Contour & Stroke Outlines)
 * Všetky herné entity, postavy a zbrane sa kreslia procedurálne cez Android `Canvas` pomocou geometrických ciest a primitív (`Path`, `drawCircle`, `drawRoundRect`, `drawArc`, `drawOval`).
-* **Výrazné obrysy:** Objekty využívajú tmavé kontúrové čiary s zaoblenými kĺbmi a koncovkami (`strokeJoin = Paint.Join.ROUND`, `strokeCap = Paint.Cap.ROUND`), čo vytvára komiksový cel-shaded vzhľad.
+* **Výrazné obrysy:** Objekty využívajú tmavé kontúrové čiary so zaoblenými kĺbmi a koncovkami (`strokeJoin = Paint.Join.ROUND`, `strokeCap = Paint.Cap.ROUND`), čo vytvára komiksový cel-shaded vzhľad.
 
 ### 2. Vrstvenie Svetla a Tieňa (Multi-Tone Flat Shading)
 * Každá časť spritu využíva trojstupňové vrstvenie farieb pre dosiahnutie 3D objemu na 2D ploche:
@@ -38,10 +61,12 @@ V hre **To Survive Valhalla** sa využívá **2D Cel-Shaded Vektorová Grafika (
 * **Hrdina (`PlayerRenderer`):** Plynulé dýchanie, odpruženie trupu (`bodyBobY`), náklon pri chôdzi (`bodyLeanDeg`), vlnenie plášťa vo vetre (`cloakFlutter`), kmitanie brady a napínanie tisového luku.
 * **Divoký Vlk (`WildWolfRenderer`):** Model *Besný lovec* s prikrčeným cvalom, chňapnutím čeľusťou, prášením od labiek a mäkkým červeným pulzovaním pod labami počas bossovho buffu.
 * **Démonický Peň (`WalkingTreeRenderer`):** Ťažkopádny kolísavý krok, kývajúce sa haluze, sukovité korene a pulzujúce červené oči (`eyePulse`).
-* **Bossovia (`WalkingTreeBossRenderer`, `AlphaWildWolfBossRenderer`):** 2,5× hnijúci Skorgmör s dymovou aurou, parabolickým vrhaním dreva a stenami z chápadiel; 2× zjazvený Alfa Wild Wolf (*Krvavý tesák*) s výstražnou šípkou rozbehu, animáciou zavytia k oblohe, pulzujúcou červenou aurou zvnútra von a vlnou privolania svorky.
+* **Tundrový Zubor (`TundraAurochsRenderer`):** Praveký zubor so sklonením hlavy, parou z nozdier pri 2 s zrýchlenom nájazde a zeleným zábleskom regenerácie HP.
+* **Draugr Bojovník (`DraugrRaiderRenderer`):** Nemŕtvy vikingský nájazdník (*Classic Draugr Raider*) s vlajúcim plášťom, prasknutým štítom so šípom, bledomodrými očami a sekovou animáciou zhrdzavenej bradatej sekery.
+* **Bossovia (`WalkingTreeBossRenderer`, `AlphaWildWolfBossRenderer`, `JotunnAurochsBossRenderer`, `DreadJarlBossRenderer`):** 2,5× hnijúci Skorgmör s dymovou aurou, parabolickým vrhaním dreva a stenami z chápadiel; 2× zjazvený Alfa Wild Wolf (*Krvavý tesák*) s výstražnou šípkou rozbehu, animáciou zavytia k oblohe, pulzujúcou červenou aurou zvnútra von a vlnou privolania svorky; 2× kráľovský Jotunn Aurochs (*Kráľ Tundry*) so zlatou aurou, šípkou *Aurochs Charge*, dvojitými vlnami *Drtivého dupotu* a `500 px` zemným otrasom; 2× korunovaný **Dread Jarl** (*Mŕtvy Jarl*) s oblúkovým sekom dánskou sekerou, `140 px` výpadom štítom a `360°` posmrtným otočkovým švihom.
 
 ### 4. Elementárne a Časticové Efekty (FX)
-* **Blesky (Chain Lightning, Thunderstrike, Mjolnir):** Štvorvrstvový plazmový efekt (tmavofialová aura $\rightarrow$ azúrový obal $\rightarrow$ elektrická žltá $\rightarrow$ bielo-žeravé jadro) doplnený o deterministický kmitajúci jitter (`electricHash`).
+* **Blesky (Chain Lightning, Thunderstrike, Mjolnir):** Štvorvrstvový plazmový efekt (tmavofialová aura → azúrový obal → elektrická žltá → bielo-žeravé jadro) doplnený o deterministický kmitajúci jitter (`electricHash`).
 * **Oheň (Fireball, Flame Spheres, Burn DoT):** Kométové chvosty s vlniacimi sa bočnými plamennými jazykmi a prúdom odletujúcich žeravých iskier.
 * **Seky a Vír (Sword, Throwing Axe, Falling Axe):** Zlaté a azúrové víry, zužujúce sa polmesiace (crescent slash path) a motion blur.
 
@@ -52,14 +77,16 @@ V hre **To Survive Valhalla** sa využívá **2D Cel-Shaded Vektorová Grafika (
 Hlavná vykresľovacia trieda `GameRenderer` riadi transformáciu kamery, svetové pozadie, HUD a modálne okná. Samotné vykresľovanie jednotlivých herných entít a útokov je delegované na samostatné renderery umiestnené priamo v zložkách danej domény:
 
 1. **Hráč (`player/PlayerRenderer.kt`):** Vykresľovanie spritu hrdinu, vlajúceho plášťa, prilby, brady, nôh, luku a stôp prachu.
-2. **Nepriatelia a Bossovia (`enemies/*/*Renderer.kt`):**
+2. **Nepriatelia a Bossovia (`nonplayercharacters/enemies/*/*Renderer.kt`):**
    * `WalkingTreeRenderer`: Démonický peň, mach, rozštiepená koruna, koreňové nohy, haluzové ruky a svietiace oči.
    * `WildWolfRenderer`: Divoký vlk (*Besný lovec*), vrstvená lesná srsť, prikrčený cval, chňapnutie papuľou a červená pulzujúca žiara pri buffe.
    * `TundraAurochsRenderer`: Praveký Tundrový zubor s huňatou hrivou, zahnutými rohmi, nájazdovým sklopením hlavy a parou pri 2 s zrýchlení a vizuálnym zábleskom regenerácie HP.
+   * `DraugrRaiderRenderer`: Nemŕtvy vikingský Draugr Bojovník (*Classic Draugr Raider*) s hrdzavou prilbou spangenhelm, vyštiepeným okrúhlym štítom so zabodnutým šípom, sekovou animáciou bradatej sekery a bledomodrými očami.
    * `WalkingTreeBossRenderer`: 2,5× zotletý boss Skorgmör, `450 px` hnijúca dymová aura, vrhnuté hnijúce drevo a nekonečné steny z chápadiel.
    * `AlphaWildWolfBossRenderer`: 2× zjazvený boss Alfa Wild Wolf (*Krvavý tesák*), výstražná šípka rozbehu, zvukové vlny zavytia, pulzujúca červená radiálna žiara buffu a vlna privolania extra vlkov.
    * `JotunnAurochsBossRenderer`: 2× kráľovský boss Jotunn Aurochs (*Kráľ Tundry*), zlatá zemná aura, telegraf šípky rozbehu (*Aurochs Charge*), dvojité kruhové vlny (*Drtivý dupot* `130`/`200 px`) a vzopnutie s `500 px` seizmickým otrasom predných nôh.
-3. **Aktívne Útoky (`equipment/active/*/ *Renderer.kt`):** Každý útok (Bow, ThrowingAxe, Sword, FlameSpheres, Mjolnir, FallingAxe, Fireball, ChainLightning, Thunderstrike) obsahuje vlastný renderer pre projektily, špeciálne efekty a UI ikonky.
+   * `DreadJarlBossRenderer`: 2× korunovaný boss Dread Jarl (*Mŕtvy Jarl*), karmínový kráľovský plášť so zlatým lemom, runový štít, obria dánska sekera a telegrafy/efekty pre *Sek bradatou sekerou*, *Náraz štítom* (`140 px`) a *Posmrtný zúfalý švih* (`360°`, `115 px`).
+3. **Aktívne Útoky (`equipment/active/*/*Renderer.kt`):** Každý útok (Bow, ThrowingAxe, Sword, FlameSpheres, Mjolnir, FallingAxe, Fireball, ChainLightning, Thunderstrike) obsahuje vlastný renderer pre projektily, špeciálne efekty a UI ikonky.
 4. **Nulová Alokácia Pamäte (Zero-Allocation Render Loop):** Všetky renderery udržiavajú vlastné predalokované `Paint`, `Path` a `RectF` objekty pre vysoký počet snímok za sekundu (60+ FPS) bez vyvolávania Garbage Collectora.
 
 ---

@@ -1,9 +1,9 @@
 package com.example.tosurvivevalhalla
 
-import com.example.tosurvivevalhalla.enemies.EnemySpawner
-import com.example.tosurvivevalhalla.enemies.aurochs.TundraAurochs
-import com.example.tosurvivevalhalla.enemies.jotunnaurochsboss.JotunnAurochsAttackType
-import com.example.tosurvivevalhalla.enemies.jotunnaurochsboss.JotunnAurochsBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemySpawner
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.aurochs.TundraAurochs
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsAttackType
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
 import com.example.tosurvivevalhalla.game.GameState
 import com.example.tosurvivevalhalla.player.Player
 import com.example.tosurvivevalhalla.progression.XpOrbType
@@ -24,9 +24,9 @@ class JotunnAurochsBossTest {
         assertEquals("jotunn_aurochs_boss", bossCfg.typeId)
         assertEquals("Jotunn Aurochs", bossCfg.name)
         assertTrue(bossCfg.isBoss)
-        assertEquals(aurochsCfg.baseHp * 10, bossCfg.baseHp)
+        assertEquals(aurochsCfg.baseHp * 15, bossCfg.baseHp)
         assertEquals(aurochsCfg.typeId, bossCfg.hpScaleSourceTypeId)
-        assertEquals(10, bossCfg.hpScaleMultiplier)
+        assertEquals(15, bossCfg.hpScaleMultiplier)
         assertEquals(aurochsCfg.typeId, bossCfg.requiredKillsTypeId)
         assertEquals(100, bossCfg.requiredKillsCount)
         assertEquals(1, bossCfg.maxTotalSpawns)
@@ -44,8 +44,8 @@ class JotunnAurochsBossTest {
     }
 
     @Test
-    fun bossHpIsTenTimesCurrentScaledTundraAurochsHpAndSpawnsAfter100Kills() {
-        // Scenár A: T = 0 s, Lvl 1 -> TundraAurochs HP = 20 -> Boss HP = 200
+    fun bossHpIsFifteenTimesCurrentScaledTundraAurochsHpAndSpawnsAfter100Kills() {
+        // Scenár A: T = 0 s, Lvl 1 -> TundraAurochs HP = 5 -> Boss HP = 75
         val spawnerBase = EnemySpawner()
         spawnerBase.update(0.5f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 0f, playerLevel = 1)
         killAurochsViaSpawner(spawnerBase, count = 99)
@@ -57,18 +57,18 @@ class JotunnAurochsBossTest {
 
         val baseBoss = spawnerBase.enemies.firstOrNull { it.typeId == JotunnAurochsBoss.Config.typeId }
         assertNotNull(baseBoss)
-        assertEquals(200, baseBoss!!.hp)
-        assertEquals(200, baseBoss.maxHp)
+        assertEquals(75, baseBoss!!.hp)
+        assertEquals(75, baseBoss.maxHp)
 
-        // Scenár B: T = 85 s (+50 %) a Lvl 6 (+100 %) -> TundraAurochs HP = floor(20 * 2.5) = 50 -> Boss HP = 500
+        // Scenár B: T = 85 s (+50 %) a Lvl 6 (+100 %) -> TundraAurochs HP = floor(5 * 2.5) = 12 -> Boss HP = 180
         val spawnerScaled = EnemySpawner()
         spawnerScaled.update(0.5f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 0f, playerLevel = 1)
         killAurochsViaSpawner(spawnerScaled, count = 100)
         spawnerScaled.update(0.1f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 85f, playerLevel = 6)
 
         val scaledBoss = spawnerScaled.enemies.first { it.typeId == JotunnAurochsBoss.Config.typeId }
-        assertEquals(500, scaledBoss.hp)
-        assertEquals(500, scaledBoss.maxHp)
+        assertEquals(180, scaledBoss.hp)
+        assertEquals(180, scaledBoss.maxHp)
     }
 
     @Test

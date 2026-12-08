@@ -1,9 +1,9 @@
 package com.example.tosurvivevalhalla
 
-import com.example.tosurvivevalhalla.enemies.EnemySpawner
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
-import com.example.tosurvivevalhalla.enemies.walkingtreeboss.WalkingTreeBoss
-import com.example.tosurvivevalhalla.enemies.wildwolf.WildWolf
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemySpawner
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.WalkingTreeBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.wildwolf.WildWolf
 import com.example.tosurvivevalhalla.game.GameState
 import com.example.tosurvivevalhalla.progression.XpOrb
 import com.example.tosurvivevalhalla.progression.XpOrbType
@@ -270,7 +270,7 @@ class WalkingTreeBossTest {
             currentVelY = 0f
         }
 
-        val thrown = mutableListOf<com.example.tosurvivevalhalla.enemies.walkingtreeboss.RottingWoodAttack>()
+        val thrown = mutableListOf<com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.RottingWoodAttack>()
         boss.woodThrowTimer = 0.0f
         boss.updateRottingWoodThrow(0.1f, movingPlayer) { thrown.add(it) }
 
@@ -308,7 +308,7 @@ class WalkingTreeBossTest {
             bow.isUnlocked = false
         }
 
-        val wood = com.example.tosurvivevalhalla.enemies.walkingtreeboss.RottingWoodAttack(
+        val wood = com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.RottingWoodAttack(
             startX = -200f,
             startY = 0f,
             targetX = 200f,
@@ -362,8 +362,8 @@ class WalkingTreeBossTest {
 
         val orientations = ArrayDeque(
             listOf(
-                com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallOrientation.HORIZONTAL,
-                com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallOrientation.VERTICAL
+                com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallOrientation.HORIZONTAL,
+                com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallOrientation.VERTICAL
             )
         )
         val boss = WalkingTreeBoss(x = 0f, y = 0f, hp = 100, maxHp = 100).apply {
@@ -386,7 +386,7 @@ class WalkingTreeBossTest {
         assertTrue(boss.isCastingTentacleWall)
         assertEquals(1, boss.activeTentacleCastSpecs.size)
         assertEquals(
-            com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallOrientation.HORIZONTAL,
+            com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallOrientation.HORIZONTAL,
             boss.activeTentacleCastSpecs[0].orientation
         )
         assertEquals(1f, boss.activeTentacleCastSpecs[0].direction, 0.001f)
@@ -405,7 +405,7 @@ class WalkingTreeBossTest {
         assertFalse(boss.isCastingTentacleWall)
         assertEquals(1, state.tentacleWalls.size)
         assertEquals(
-            com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallOrientation.HORIZONTAL,
+            com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallOrientation.HORIZONTAL,
             state.tentacleWalls[0].orientation
         )
         assertEquals(1f, state.tentacleWalls[0].direction, 0.001f)
@@ -417,7 +417,7 @@ class WalkingTreeBossTest {
         assertTrue(boss.isCastingTentacleWall)
         assertEquals(1, boss.activeTentacleCastSpecs.size)
         assertEquals(
-            com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallOrientation.VERTICAL,
+            com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallOrientation.VERTICAL,
             boss.activeTentacleCastSpecs[0].orientation
         )
         assertEquals(1f, boss.activeTentacleCastSpecs[0].direction, 0.001f)
@@ -426,7 +426,7 @@ class WalkingTreeBossTest {
         assertFalse(boss.isCastingTentacleWall)
         assertEquals(2, state.tentacleWalls.size)
         assertEquals(
-            com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallOrientation.VERTICAL,
+            com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallOrientation.VERTICAL,
             state.tentacleWalls[1].orientation
         )
         assertEquals(1f, state.tentacleWalls[1].direction, 0.001f)
@@ -440,13 +440,13 @@ class WalkingTreeBossTest {
         assertEquals(2, boss.activeTentacleCastSpecs.size)
         assertTrue(
             boss.activeTentacleCastSpecs.any {
-                it.orientation == com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallOrientation.HORIZONTAL &&
+                it.orientation == com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallOrientation.HORIZONTAL &&
                     it.direction == -1f
             }
         )
         assertTrue(
             boss.activeTentacleCastSpecs.any {
-                it.orientation == com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallOrientation.VERTICAL &&
+                it.orientation == com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallOrientation.VERTICAL &&
                     it.direction == -1f
             }
         )
@@ -457,13 +457,13 @@ class WalkingTreeBossTest {
         val finalTwoWalls = state.tentacleWalls.takeLast(2)
         assertTrue(
             finalTwoWalls.any {
-                it.orientation == com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallOrientation.HORIZONTAL &&
+                it.orientation == com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallOrientation.HORIZONTAL &&
                     it.direction == -1f
             }
         )
         assertTrue(
             finalTwoWalls.any {
-                it.orientation == com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallOrientation.VERTICAL &&
+                it.orientation == com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallOrientation.VERTICAL &&
                     it.direction == -1f
             }
         )
@@ -478,11 +478,11 @@ class WalkingTreeBossTest {
     @Test
     fun tentacleWallBlocksPlayerInfinitelyHorizontalAndVerticalAllowsBypassAndDealsAuraDamage() {
         val boss = WalkingTreeBoss(x = 0f, y = 0f)
-        val horizWall = com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallBarrier(
+        val horizWall = com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallBarrier(
             ownerBoss = boss,
             originX = 0f,
             originY = 0f,
-            orientation = com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallOrientation.HORIZONTAL,
+            orientation = com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallOrientation.HORIZONTAL,
             direction = 1f // nekonečne doprava (x >= 0)
         )
         val minClearance = horizWall.wallHalfThickness + 40f // 32 + 40 = 72 px
@@ -503,11 +503,11 @@ class WalkingTreeBossTest {
         assertEquals(-120f, bypassHoriz.y, 0.001f)
 
         // 2. Vertikálna stena (nadol, y >= 0) blokuje aj 50 000 px nadol, ale dá sa obísť zhora
-        val vertWall = com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallBarrier(
+        val vertWall = com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallBarrier(
             ownerBoss = boss,
             originX = 0f,
             originY = 0f,
-            orientation = com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallOrientation.VERTICAL,
+            orientation = com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallOrientation.VERTICAL,
             direction = 1f // nekonečne nadol (y >= 0)
         )
         val farVertPlayer = com.example.tosurvivevalhalla.player.Player(x = 120f, y = 50_000f)
@@ -551,11 +551,11 @@ class WalkingTreeBossTest {
         }
         state.enemySpawner.enemies.add(boss)
 
-        val wall = com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallBarrier(
+        val wall = com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallBarrier(
             ownerBoss = boss,
             originX = 0f,
             originY = 0f,
-            orientation = com.example.tosurvivevalhalla.enemies.walkingtreeboss.TentacleWallOrientation.HORIZONTAL,
+            orientation = com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallOrientation.HORIZONTAL,
             direction = 1f
         )
         state.tentacleWalls.add(wall)

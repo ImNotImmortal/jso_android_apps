@@ -1,11 +1,14 @@
 package com.example.tosurvivevalhalla.levels.testing
 
-import com.example.tosurvivevalhalla.enemies.alphawildwolfboss.AlphaWildWolfBoss
-import com.example.tosurvivevalhalla.enemies.aurochs.TundraAurochs
-import com.example.tosurvivevalhalla.enemies.jotunnaurochsboss.JotunnAurochsBoss
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
-import com.example.tosurvivevalhalla.enemies.walkingtreeboss.WalkingTreeBoss
-import com.example.tosurvivevalhalla.enemies.wildwolf.WildWolf
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemyTypeConfig
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.alphawildwolfboss.AlphaWildWolfBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.aurochs.TundraAurochs
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrraider.DraugrRaider
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.WalkingTreeBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.wildwolf.WildWolf
 import com.example.tosurvivevalhalla.levels.GameLevel
 import com.example.tosurvivevalhalla.levels.LevelBiome
 import com.example.tosurvivevalhalla.levels.LevelEnemyModifiers
@@ -33,37 +36,109 @@ object TestingLevel : GameLevel {
 
     override val supportsTestSettings: Boolean = true
     override val useManualSpawnFilter: Boolean = true
+    override val allowMultipleBossesSimultaneously: Boolean = true
+    override val bossCooldownAfterDeathSeconds: Float = 0f
 
     override val spawnRules: List<LevelSpawnRule> = listOf(
         // 1. riadok: bežní nepriatelia
         LevelSpawnRule(
-            enemyConfig = WalkingTree.Config,
+            enemyConfig = EnemyTypeConfig(
+                baseConfig = WalkingTree.BASE_CONFIG,
+                spawnIntervalSeconds = 0.5f,
+                warmupDurationSeconds = 20f,
+                warmupSpawnQuantity = 2,
+                targetSpawnQuantity = 5,
+                maxActiveCount = 35
+            ),
             enabledByDefault = false,
             bypassKillRequirement = true
         ),
         LevelSpawnRule(
-            enemyConfig = WildWolf.Config,
+            enemyConfig = EnemyTypeConfig(
+                baseConfig = WildWolf.BASE_CONFIG,
+                spawnIntervalSeconds = 0.5f,
+                warmupDurationSeconds = 20f,
+                warmupSpawnQuantity = 2,
+                targetSpawnQuantity = 5,
+                maxActiveCount = 15
+            ),
             enabledByDefault = false,
             bypassKillRequirement = true
         ),
         LevelSpawnRule(
-            enemyConfig = TundraAurochs.Config,
+            enemyConfig = EnemyTypeConfig(
+                baseConfig = TundraAurochs.BASE_CONFIG,
+                spawnIntervalSeconds = 0.5f,
+                warmupDurationSeconds = 20f,
+                warmupSpawnQuantity = 2,
+                targetSpawnQuantity = 5,
+                maxActiveCount = 15
+            ),
+            enabledByDefault = false,
+            bypassKillRequirement = true
+        ),
+        LevelSpawnRule(
+            enemyConfig = EnemyTypeConfig(
+                baseConfig = DraugrRaider.BASE_CONFIG,
+                spawnIntervalSeconds = 0.5f,
+                warmupDurationSeconds = 20f,
+                warmupSpawnQuantity = 2,
+                targetSpawnQuantity = 5,
+                maxActiveCount = 15
+            ),
             enabledByDefault = false,
             bypassKillRequirement = true
         ),
         // 2. riadok: bossovia (okamžitý spawn po zapnutí bez potreby 100 zabití)
         LevelSpawnRule(
-            enemyConfig = WalkingTreeBoss.Config,
+            enemyConfig = EnemyTypeConfig(
+                baseConfig = WalkingTreeBoss.BASE_CONFIG,
+                spawnIntervalSeconds = 0f,
+                warmupDurationSeconds = 0f,
+                warmupSpawnQuantity = 1,
+                targetSpawnQuantity = 1,
+                maxActiveCount = 1,
+                maxTotalSpawns = 1
+            ),
             enabledByDefault = false,
             bypassKillRequirement = true
         ),
         LevelSpawnRule(
-            enemyConfig = AlphaWildWolfBoss.Config,
+            enemyConfig = EnemyTypeConfig(
+                baseConfig = AlphaWildWolfBoss.BASE_CONFIG,
+                spawnIntervalSeconds = 0f,
+                warmupDurationSeconds = 0f,
+                warmupSpawnQuantity = 1,
+                targetSpawnQuantity = 1,
+                maxActiveCount = 1,
+                maxTotalSpawns = 1
+            ),
             enabledByDefault = false,
             bypassKillRequirement = true
         ),
         LevelSpawnRule(
-            enemyConfig = JotunnAurochsBoss.Config,
+            enemyConfig = EnemyTypeConfig(
+                baseConfig = JotunnAurochsBoss.BASE_CONFIG,
+                spawnIntervalSeconds = 0f,
+                warmupDurationSeconds = 0f,
+                warmupSpawnQuantity = 1,
+                targetSpawnQuantity = 1,
+                maxActiveCount = 1,
+                maxTotalSpawns = 1
+            ),
+            enabledByDefault = false,
+            bypassKillRequirement = true
+        ),
+        LevelSpawnRule(
+            enemyConfig = EnemyTypeConfig(
+                baseConfig = DreadJarlBoss.BASE_CONFIG,
+                spawnIntervalSeconds = 0f,
+                warmupDurationSeconds = 0f,
+                warmupSpawnQuantity = 1,
+                targetSpawnQuantity = 1,
+                maxActiveCount = 1,
+                maxTotalSpawns = 1
+            ),
             enabledByDefault = false,
             bypassKillRequirement = true
         )

@@ -1,10 +1,10 @@
 package com.example.tosurvivevalhalla
 
-import com.example.tosurvivevalhalla.enemies.EnemySpawner
-import com.example.tosurvivevalhalla.enemies.alphawildwolfboss.AlphaWildWolfBoss
-import com.example.tosurvivevalhalla.enemies.alphawildwolfboss.AlphaWolfChargeState
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
-import com.example.tosurvivevalhalla.enemies.wildwolf.WildWolf
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemySpawner
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.alphawildwolfboss.AlphaWildWolfBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.alphawildwolfboss.AlphaWolfChargeState
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.wildwolf.WildWolf
 import com.example.tosurvivevalhalla.game.GameState
 import com.example.tosurvivevalhalla.player.Player
 import com.example.tosurvivevalhalla.progression.XpOrbType

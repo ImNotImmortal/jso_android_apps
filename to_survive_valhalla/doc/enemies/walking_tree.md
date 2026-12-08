@@ -3,8 +3,8 @@
 Dokumentácia pre základného nepriateľa **WalkingTree**.
 
 Súbory v kóde:
-* `com/example/tosurvivevalhalla/enemies/walkingtree/WalkingTree.kt`
-* `com/example/tosurvivevalhalla/enemies/walkingtree/WalkingTreeRenderer.kt`
+* `com/example/tosurvivevalhalla/nonplayercharacters/enemies/walkingtree/WalkingTree.kt`
+* `com/example/tosurvivevalhalla/nonplayercharacters/enemies/walkingtree/WalkingTreeRenderer.kt`
 
 ---
 
@@ -37,7 +37,7 @@ Tento nepriateľ sa spawnuje od 0. sekundy hry s limitom maximálne 35 aktívnyc
 
 ## 🎨 Vykresľovanie (`WalkingTreeRenderer`)
 
-WalkingTree je vykresľovaný pomocou dedikovanej triedy `WalkingTreeRenderer` v balíčku `enemies/walkingtree/`:
+WalkingTree je vykresľovaný pomocou dedikovanej triedy `WalkingTreeRenderer` v balíčku `nonplayercharacters/enemies/walkingtree/`:
 * 2D cel-shaded vektorový dizajn pňa s rozštiepenou korunou, sukovitými koreňovými nohami, haluzovými rukami-pazúrmi, zeleným machom a žeravými červenými očami.
 * Pre-alokované `Paint` a `Path` objekty pre nulovú záťaž pamäte.
 

@@ -31,7 +31,8 @@ Pohyb je riadený pomocou virtuálneho **Joysticku** (`com/example/tosurvivevalh
 1. **Akcelerácia:** Pri vychýlení joysticku hrdina plynule zrýchľuje smerom k cieľovej rýchlosti (`accel = 60f`).
 2. **Spomalenie / Dobeh:** Po pustení joysticku hrdina plynule dobieha a zastaví sa (`decel = 60f`).
 3. **Dočasné spomalenie (Slow debuff):** Nepriatelia/bossovia môžu cez `applySlow(durationSeconds, speedReduction)` dočasne znížiť efektívnu rýchlosť hráča (`effectiveMaxSpeed`, napr. *Aurochs Charge* bossa [Jotunn Aurochs](enemies/jotunn_aurochs_boss.md) zníži rýchlosť o `50 px/s` na `3.0 s` s vizuálnym kruhom pod čižmami).
-4. **Otočenie spritu (`isFacingRight`):**
+4. **Odhodenie (Knockback):** Nepriatelia/bossovia môžu cez `applyKnockback(dirX, dirY, distance, durationSeconds)` udeliť hrdinovi krátky plynulý impulz odhodenia (`isKnockedBack`, napr. *Náraz štítom / Shield Bash* bossa [Dread Jarl](enemies/dread_jarl_boss.md) odhodí hrdinu o `110 px` počas `0.18 s`). Odhodenie prebieha v `Player.update()`, takže naďalej rešpektuje prekážky ako steny z chápadiel.
+5. **Otočenie spritu (`isFacingRight`):**
    * Pri pohybe doprava (`inputX > 0.05f`) sa sprite hrdinu otočí vpravo.
    * Pri pohybe doľava (`inputX < -0.05f`) sa sprite hrdinu horizontálne zrkadlí doľava.
 

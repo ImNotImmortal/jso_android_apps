@@ -2,7 +2,7 @@
 
 Vizuálne aj textové návrhy pre nového nepriateľa **Praveký Zubor (Tundra Aurochs)** a jeho **Boss variantu** v 2D cel-shaded vektorovom štýle hry **To Survive Valhalla** na tmavom severskom pozadí (`#16241D`).
 
-Zdrojový Compose náhľad: `app/src/main/java/com/example/tosurvivevalhalla/enemies/aurochs/TundraAurochsProposalsPreview.kt`
+Zdrojový Compose náhľad: `app/src/main/java/com/example/tosurvivevalhalla/nonplayercharacters/enemies/aurochs/TundraAurochsProposalsPreview.kt`
 
 ---
 

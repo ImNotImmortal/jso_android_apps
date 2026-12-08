@@ -1,11 +1,14 @@
 package com.example.tosurvivevalhalla.levels.defaultsurvival
 
-import com.example.tosurvivevalhalla.enemies.alphawildwolfboss.AlphaWildWolfBoss
-import com.example.tosurvivevalhalla.enemies.aurochs.TundraAurochs
-import com.example.tosurvivevalhalla.enemies.jotunnaurochsboss.JotunnAurochsBoss
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
-import com.example.tosurvivevalhalla.enemies.walkingtreeboss.WalkingTreeBoss
-import com.example.tosurvivevalhalla.enemies.wildwolf.WildWolf
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemyTypeConfig
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.alphawildwolfboss.AlphaWildWolfBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.aurochs.TundraAurochs
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrraider.DraugrRaider
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.WalkingTreeBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.wildwolf.WildWolf
 import com.example.tosurvivevalhalla.levels.GameLevel
 import com.example.tosurvivevalhalla.levels.LevelBiome
 import com.example.tosurvivevalhalla.levels.LevelEnemyModifiers
@@ -31,11 +34,93 @@ object DefaultSurvivalLevel : GameLevel {
     override val useManualSpawnFilter: Boolean = false
 
     override val spawnRules: List<LevelSpawnRule> = listOf(
-        LevelSpawnRule(WalkingTree.Config),
-        LevelSpawnRule(WildWolf.Config),
-        LevelSpawnRule(TundraAurochs.Config),
-        LevelSpawnRule(WalkingTreeBoss.Config),
-        LevelSpawnRule(AlphaWildWolfBoss.Config),
-        LevelSpawnRule(JotunnAurochsBoss.Config)
+        LevelSpawnRule(
+            EnemyTypeConfig(
+                baseConfig = WalkingTree.BASE_CONFIG,
+                spawnIntervalSeconds = 0.5f,
+                warmupDurationSeconds = 20f,
+                warmupSpawnQuantity = 2,
+                targetSpawnQuantity = 5,
+                maxActiveCount = 35
+            )
+        ),
+        LevelSpawnRule(
+            EnemyTypeConfig(
+                baseConfig = WildWolf.BASE_CONFIG,
+                spawnIntervalSeconds = 0.5f,
+                warmupDurationSeconds = 20f,
+                warmupSpawnQuantity = 2,
+                targetSpawnQuantity = 5,
+                maxActiveCount = 15
+            )
+        ),
+        LevelSpawnRule(
+            EnemyTypeConfig(
+                baseConfig = TundraAurochs.BASE_CONFIG,
+                spawnIntervalSeconds = 0.5f,
+                warmupDurationSeconds = 20f,
+                warmupSpawnQuantity = 2,
+                targetSpawnQuantity = 5,
+                maxActiveCount = 15
+            )
+        ),
+        LevelSpawnRule(
+            EnemyTypeConfig(
+                baseConfig = DraugrRaider.BASE_CONFIG,
+                spawnIntervalSeconds = 0.5f,
+                warmupDurationSeconds = 20f,
+                warmupSpawnQuantity = 2,
+                targetSpawnQuantity = 5,
+                maxActiveCount = 15
+            )
+        ),
+        LevelSpawnRule(
+            EnemyTypeConfig(
+                baseConfig = WalkingTreeBoss.BASE_CONFIG,
+                spawnIntervalSeconds = 0f,
+                warmupSpawnQuantity = 1,
+                targetSpawnQuantity = 1,
+                maxTotalSpawns = 1,
+                maxActiveCount = 1,
+                requiredKillsTypeId = WalkingTree.BASE_CONFIG.typeId,
+                requiredKillsCount = 100
+            )
+        ),
+        LevelSpawnRule(
+            EnemyTypeConfig(
+                baseConfig = AlphaWildWolfBoss.BASE_CONFIG,
+                spawnIntervalSeconds = 0f,
+                warmupSpawnQuantity = 1,
+                targetSpawnQuantity = 1,
+                maxTotalSpawns = 1,
+                maxActiveCount = 1,
+                requiredKillsTypeId = WildWolf.BASE_CONFIG.typeId,
+                requiredKillsCount = 100
+            )
+        ),
+        LevelSpawnRule(
+            EnemyTypeConfig(
+                baseConfig = JotunnAurochsBoss.BASE_CONFIG,
+                spawnIntervalSeconds = 0f,
+                warmupSpawnQuantity = 1,
+                targetSpawnQuantity = 1,
+                maxTotalSpawns = 1,
+                maxActiveCount = 1,
+                requiredKillsTypeId = TundraAurochs.BASE_CONFIG.typeId,
+                requiredKillsCount = 100
+            )
+        ),
+        LevelSpawnRule(
+            EnemyTypeConfig(
+                baseConfig = DreadJarlBoss.BASE_CONFIG,
+                spawnIntervalSeconds = 0f,
+                warmupSpawnQuantity = 1,
+                targetSpawnQuantity = 1,
+                maxTotalSpawns = 1,
+                maxActiveCount = 1,
+                requiredKillsTypeId = DraugrRaider.BASE_CONFIG.typeId,
+                requiredKillsCount = 100
+            )
+        )
     )
 }

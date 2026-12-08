@@ -1,7 +1,7 @@
 package com.example.tosurvivevalhalla
 
-import com.example.tosurvivevalhalla.enemies.walkingtree.WalkingTree
-import com.example.tosurvivevalhalla.enemies.wildwolf.WildWolf
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.wildwolf.WildWolf
 import com.example.tosurvivevalhalla.player.Player
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -91,7 +91,7 @@ class WildWolfTest {
 
     @Test
     fun testingLevelWithWildWolfEnabledSpawnsExclusivelyWildWolfEnemies() {
-        val spawner = com.example.tosurvivevalhalla.enemies.EnemySpawner(
+        val spawner = com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemySpawner(
             com.example.tosurvivevalhalla.levels.testing.TestingLevel
         ).apply {
             toggleTestEnemySpawn(WildWolf.Config.typeId)

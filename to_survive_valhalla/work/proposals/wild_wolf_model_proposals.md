@@ -2,7 +2,7 @@
 
 Vizuálne aj textové návrhy pre redizajn nepriateľa **Wild Wolf** tak, aby pôsobil ako divoký, agresívny lesný predátor (nie ako domáci pes/husky).
 
-Zdrojový Compose náhľad: `app/src/main/java/com/example/tosurvivevalhalla/enemies/wildwolf/WildWolfModelProposalsPreview.kt`
+Zdrojový Compose náhľad: `app/src/main/java/com/example/tosurvivevalhalla/nonplayercharacters/enemies/wildwolf/WildWolfModelProposalsPreview.kt`
 
 ---
 

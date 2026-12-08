@@ -46,26 +46,27 @@ Aplikácia **To Survive Valhalla** využíva **Custom View / SurfaceView Vektoro
 
 ### 1. Herná Smyčka a Engine Pattern (`GameLoop` & `GameEngine`)
 * **`GameLoop`:** Beží na samostatnom vlákne (Thread). Riadi frekvenciu aktualizácií a synchrónne volá výpočet škôd a pohybov (`update`) spoločne s kreslením na `Canvas`.
-* **`GameEngine`:** Zapuzdruje spracovanie vstupov (`MotionEvent`), spúšťanie herných levelov (`startLevel(level)`), pauzovanie, reštart, `TEST SETTINGS` a delegovanie aktualizácií na herný stav (`GameState`).
+* **`GameEngine`:** Zapuzdruje spracovanie vstupov (`MotionEvent`), spúšťanie herných levelov (`startLevel(level)`, `startLevel1()`, `startTestGame()`), pauzovanie, reštart, `TEST SETTINGS` (`confirmTestSettings()`), Victory obrazovku a delegovanie aktualizácií na herný stav (`GameState`).
 
 ### 2. Systém Levelov (`levels/`)
 * Každý level žije vo vlastnom podpriečinku v balíku `levels/` a implementuje rozhranie `GameLevel` (`levels/GameLevel.kt`):
-  * Definuje vlastné pravidlá spawnovania nepriateľov a bossov (`LevelSpawnRule`), prednastavené modifikátory štatistík a škálovania (`LevelEnemyModifiers`), štartovacie zbrane (`startingWeapons`), biom (`LevelBiome`) a podmienku víťazstva (`LevelObjective`).
+  * Definuje vlastné pravidlá spawnovania nepriateľov a bossov (`LevelSpawnRule`), prednastavené modifikátory štatistík a škálovania (`LevelEnemyModifiers`), ochranu proti dvom bossom naraz (`allowMultipleBossesSimultaneously`, `bossCooldownAfterDeathSeconds`), štartovacie zbrane (`startingWeapons`), biom (`LevelBiome`) a podmienku víťazstva (`LevelObjective`).
   * Centrálnym zoznamom je `LevelRegistry` (`levels/LevelRegistry.kt`).
-  * `levels/testing/TestingLevel.kt` zapuzdruje režim **Test hra** (bez predvoleného spawnovania, s podporou `TEST SETTINGS` pre prepínanie nepriateľov, bossov a všetkých 9 útokov/kúziel).
-  * `levels/defaultsurvival/DefaultSurvivalLevel.kt` definuje predvolený nekonečný survival level.
+  * `levels/testing/TestingLevel.kt` zapuzdruje režim **Test hra** (bez predvoleného spawnovania, s podporou `TEST SETTINGS` pre prepínanie nepriateľov, bossov vrátane opätovného spawnu po smrti a všetkých 9 útokov/kúziel).
+  * `levels/level1/Level1.kt` definuje prvý 13-minútový level s postupnými vlnami (`WalkingTree`, `WildWolf`, `TundraAurochs`), 3 bossmi (vrátane 5 s ochrany proti dvom bossom naraz) a záverečnou fázou dočistenia s Victory obrazovkou (`LevelObjective.SurviveAndClear`).
+  * `levels/defaultsurvival/DefaultSurvivalLevel.kt` definuje predvolený nekonečný survival level pre všetkých 8 nepriateľov a bossov.
 
 ### 3. Stav Hry ako Jediný Zdroj Pravdy (`GameState`)
 * `GameState` drží kompletný stav herného sveta:
-  * **Aktívny level (`currentLevel`):** Určuje pravidlá `EnemySpawner`, štartovacie zbrane a cieľ levelu (`isLevelCompleted`).
-  * **Hráč (`Player`):** Pozícia, HP, rýchlosť, získané XP, úroveň, aktívne zbrane.
-  * **Zoznamy entít:** Zoznam nepriateľov a bossov (`Enemy`), projektilov (`Projectile`), vrhnutého hnijúceho dreva (`RottingWoodAttack`), nekonečných stien z chápadiel (`TentacleWallBarrier`), vyskakujúcich čísel poškodenia (`DamageText`) a XP orbov (`XpOrb` vrátane červených boss level-up orbov).
-  * **Herné príznaky (Flags):** `isMainMenuOpen`, `isPaused`, `isGameOver`, `isLevelCompleted`, `isLevelUpModalOpen`, `isSettingsOpen`, `isTestSettingsOpen`, `survivalTimeSeconds`.
+  * **Aktívny level (`currentLevel`):** Určuje pravidlá `EnemySpawner`, štartovacie zbrane a cieľ levelu (`isLevelCompleted`, `isInCleanUpPhase`).
+  * **Hráč (`Player`):** Pozícia, HP (vrátane základnej regenerácie `0.1 HP/s`), rýchlosť, spomalenie (slow), odhodenie (knockback), získané XP, úroveň, aktívne zbrane.
+  * **Zoznamy entít:** Zoznam nepriateľov a bossov (`nonplayercharacters/enemies/`), projektilov (`Projectile`), vrhnutého hnijúceho dreva (`RottingWoodAttack`), nekonečných stien z chápadiel (`TentacleWallBarrier`), vyskakujúcich čísel poškodenia (`DamageText`) a XP orbov (`XpOrb` vrátane červených boss level-up orbov).
+  * **Herné príznaky (Flags):** `isMainMenuOpen`, `isPaused`, `isGameOver`, `isLevelCompleted`, `isInCleanUpPhase`, `isLevelUpModalOpen`, `isSettingsOpen`, `isTestSettingsOpen`, `survivalTimeSeconds`.
 
-### 3. Modularizované Renderery (Domain Renderers)
+### 4. Modularizované Renderery (Domain Renderers)
 Vykresľovanie neprebieha v jednom obrovskom súbore, ale je rozdelené do špecializovaných tried pre každú hernú doménu:
 * `PlayerRenderer`: Kreslenie spritu postavy, animácií pohybu a vybavenia hrdinu.
-* `WalkingTreeRenderer`, `WildWolfRenderer`, `TundraAurochsRenderer`, `WalkingTreeBossRenderer`, `AlphaWildWolfBossRenderer` & `JotunnAurochsBossRenderer`: Renderovanie cel-shaded nepriateľov a bossov.
+* **NPC / Nepriatelia a Bossovia (`nonplayercharacters/enemies/`):** `WalkingTreeRenderer`, `WildWolfRenderer`, `TundraAurochsRenderer`, `DraugrRaiderRenderer`, `WalkingTreeBossRenderer`, `AlphaWildWolfBossRenderer`, `JotunnAurochsBossRenderer` a `DreadJarlBossRenderer`.
 * `*Renderer` (v `equipment/active/`): Samostatné renderery pre projektily a vizuálne efekty každej zbrane (Luk, Meč, Thorovo Kladivo, Ohnivá Guľa, Reťazový Blesk, Padajúca Sekera, atď.).
 
 ---
@@ -81,6 +82,7 @@ Pre garantovanie konzistentného vzhľadu pri rôznych rozlíšeniach obrazovky 
   * **LVL (XP) bar:** Napravo od času (s rovnakou dĺžkou ako HP bar).
   * **Tlačidlo pauzy:** Napravo od LVL baru.
   * **Boss HP bar (`calculateBossBarLayout`):** Zobrazuje sa pod horným HUD vždy, keď je na bojisku aktívny boss (meno bossa + ukazovateľ HP).
+  * **Clean-up banner (`renderCleanUpBanner`):** V leveloch s cieľom `SurviveAndClear` sa po zastavení spawnov (napr. od `13:00` v `Level 1`) zobrazí pod horným HUD / boss HP barom počet zvyšných nepriateľov.
 * **Jediný zdroj pravdy pre rendering a dotyky:** Metóda `TopHudConfig.calculateLayout(screenWidth)` poskytuje presné obdĺžniky (`RectF`) pre kreslenie v `GameRenderer` aj pre detekciu dotyku v `GameEngine`.
 
 ### 2. Dolný Akčný Bar (`BottomBarConfig`)
@@ -95,18 +97,19 @@ Pre garantovanie konzistentného vzhľadu pri rôznych rozlíšeniach obrazovky 
    * Dotykový `Joystick` zapíše vektor pohybu (`vectorX`, `vectorY`) do objektu `Player`.
    * Stlačenie pauzového obdĺžnika z `TopHudConfig` prepne `gameState.togglePause()`.
 2. **Aktualizácia Logiky (Update Phase):**
-   * `Player.update()` posunie postavu na základe rýchlosti a udržuje ju v hraniciach sveta.
-   * `EnemySpawner.update()` vygeneruje alebo relokuje nepriateľov.
+   * `Player.update()` posunie postavu na základe rýchlosti, aplikuje regeneráciu zdravia (`0.1 HP/s`) a udržuje ju v pohybe.
+   * `EnemySpawner.update()` vygeneruje alebo relokuje nepriateľov podľa pravidiel aktívneho levelu.
    * Aktívne zbrane (`ActiveEquipment`) vypočítajú odpočet cooldownu a spustia automaty útokov.
+   * `GameState.evaluateLevelObjective()` vyhodnocuje splnenie cieľa levelu (vrátane Clean-up a Victory).
 3. **Kolízie a Škodový Systém (Physics & Damage):**
    * Vyhodnotenie zásahov projektilov a nepriateľov.
    * Vytvorenie čísel poškodenia `DamageText`.
    * Dropovanie `XpOrb` po smrti nepriateľov.
 4. **Vykresľovací Krok (Render Phase):**
-   * Kreslenie procedurálne severskej krajiny.
+   * Kreslenie procedurálnej severskej krajiny.
    * Transformačný posun kamery podľa pozície hráča.
-   * Vykreslenie nepriateľov, projektilov, orby a postavy.
-   * Vykreslenie vrstvy HUD (`TopHudConfig` a `BottomBarConfig`) a prípadných modálnych okien (Pause, Level Up, Game Over).
+   * Vykreslenie nepriateľov, projektilov, orbov a postavy.
+   * Vykreslenie vrstvy HUD (`TopHudConfig`, `BottomBarConfig`, Clean-up banner) a prípadných obrazoviek/modálov (`Main Menu`, `Pause`, `Settings`, `Test Settings`, `Level Up`, `Game Over`, `Victory`).
 
 ---
 

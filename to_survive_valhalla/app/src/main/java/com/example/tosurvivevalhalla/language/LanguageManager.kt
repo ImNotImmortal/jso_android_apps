@@ -24,6 +24,7 @@ enum class StringKey {
     // Main Menu Modal
     MAIN_MENU_TITLE,
     START_GAME_BUTTON,
+    LEVEL_1_BUTTON,
     TEST_GAME_BUTTON,
     EXIT_GAME_BUTTON,
 
@@ -53,10 +54,13 @@ enum class StringKey {
     LANG_ENGLISH,
     BACK_BUTTON,
 
-    // Game Over Modal
+    // Game Over & Victory Modals
     GAME_OVER_TITLE,
     SURVIVED_TIME,
     RETRY_BUTTON,
+    VICTORY_TITLE,
+    VICTORY_SUBTITLE,
+    CLEANUP_BANNER,
 
     // Level Up Modal
     LEVEL_UP_TITLE,
@@ -350,6 +354,7 @@ object LanguageManager {
 
             StringKey.MAIN_MENU_TITLE -> "TO SURVIVE VALHALLA"
             StringKey.START_GAME_BUTTON -> "START NEW GAME"
+            StringKey.LEVEL_1_BUTTON -> "LEVEL 1"
             StringKey.TEST_GAME_BUTTON -> "TEST GAME"
             StringKey.EXIT_GAME_BUTTON -> "EXIT"
 
@@ -386,6 +391,9 @@ object LanguageManager {
             StringKey.GAME_OVER_TITLE -> "YOU FELL IN BATTLE"
             StringKey.SURVIVED_TIME -> "Survived: %s"
             StringKey.RETRY_BUTTON -> "RETRY"
+            StringKey.VICTORY_TITLE -> "VICTORY!"
+            StringKey.VICTORY_SUBTITLE -> "You defeated all waves!"
+            StringKey.CLEANUP_BANNER -> "ELIMINATE REMAINING: %d"
 
             StringKey.LEVEL_UP_TITLE -> "LEVEL UP!"
             StringKey.LEVEL_UP_SUBTITLE -> "Choose an upgrade:"
@@ -629,6 +637,7 @@ object LanguageManager {
 
             StringKey.MAIN_MENU_TITLE -> "TO SURVIVE VALHALLA"
             StringKey.START_GAME_BUTTON -> "ZAČAŤ NOVÚ HRU"
+            StringKey.LEVEL_1_BUTTON -> "LEVEL 1"
             StringKey.TEST_GAME_BUTTON -> "TEST HRA"
             StringKey.EXIT_GAME_BUTTON -> "UKONČIŤ"
 
@@ -665,6 +674,9 @@ object LanguageManager {
             StringKey.GAME_OVER_TITLE -> "PADOL SI V BOJI"
             StringKey.SURVIVED_TIME -> "Prežil si: %s"
             StringKey.RETRY_BUTTON -> "ZNOVA HRAŤ"
+            StringKey.VICTORY_TITLE -> "VÍŤAZSTVO!"
+            StringKey.VICTORY_SUBTITLE -> "Porazil si všetky vlny!"
+            StringKey.CLEANUP_BANNER -> "DOZABÍJAJ ZVYŠNÝCH: %d"
 
             StringKey.LEVEL_UP_TITLE -> "NOVÁ ÚROVEŇ!"
             StringKey.LEVEL_UP_SUBTITLE -> "Vyber si jedno z vylepšení:"
@@ -908,6 +920,7 @@ object LanguageManager {
 
             StringKey.MAIN_MENU_TITLE -> "TO SURVIVE VALHALLA"
             StringKey.START_GAME_BUTTON -> "ZAČÍT NOVOU HRU"
+            StringKey.LEVEL_1_BUTTON -> "LEVEL 1"
             StringKey.TEST_GAME_BUTTON -> "TEST HRA"
             StringKey.EXIT_GAME_BUTTON -> "UKONČIT"
 
@@ -944,6 +957,9 @@ object LanguageManager {
             StringKey.GAME_OVER_TITLE -> "PADL JSI V BOJI"
             StringKey.SURVIVED_TIME -> "Přežil jsi: %s"
             StringKey.RETRY_BUTTON -> "HRÁT ZNOVU"
+            StringKey.VICTORY_TITLE -> "VÍTĚZSTVÍ!"
+            StringKey.VICTORY_SUBTITLE -> "Porazil jsi všechny vlny!"
+            StringKey.CLEANUP_BANNER -> "DOZABÍJEJ ZBÝVAJÍCÍ: %d"
 
             StringKey.LEVEL_UP_TITLE -> "NOVÁ ÚROVEŇ!"
             StringKey.LEVEL_UP_SUBTITLE -> "Vyber si jedno z vylepšení:"
