@@ -2,7 +2,9 @@ package com.example.tosurvivevalhalla
 
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.alphawildwolfboss.AlphaWildWolfBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.aurochs.TundraAurochs
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrbonebow.DraugrBonebow
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrraider.DraugrRaider
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadhuntsmanboss.DreadHuntsmanBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
@@ -88,18 +90,20 @@ class MainMenuBehaviorTest {
     }
 
     @Test
-    fun testSettingsContainsAllEightEnemiesAndTogglesSpawningIndividually() {
-        assertEquals(8, GameRenderer.TEST_SETTINGS_ENEMY_IDS.size)
+    fun testSettingsContainsAllTenEnemiesAndTogglesSpawningIndividually() {
+        assertEquals(10, GameRenderer.TEST_SETTINGS_ENEMY_IDS.size)
         assertEquals(
             listOf(
                 WalkingTree.Config.typeId,
                 WildWolf.Config.typeId,
                 TundraAurochs.Config.typeId,
                 DraugrRaider.Config.typeId,
+                DraugrBonebow.Config.typeId,
                 WalkingTreeBoss.Config.typeId,
                 AlphaWildWolfBoss.Config.typeId,
                 JotunnAurochsBoss.Config.typeId,
-                DreadJarlBoss.Config.typeId
+                DreadJarlBoss.Config.typeId,
+                DreadHuntsmanBoss.Config.typeId
             ),
             GameRenderer.TEST_SETTINGS_ENEMY_IDS
         )

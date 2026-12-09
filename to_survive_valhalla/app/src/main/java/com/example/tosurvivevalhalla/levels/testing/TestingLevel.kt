@@ -3,7 +3,9 @@ package com.example.tosurvivevalhalla.levels.testing
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemyTypeConfig
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.alphawildwolfboss.AlphaWildWolfBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.aurochs.TundraAurochs
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrbonebow.DraugrBonebow
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrraider.DraugrRaider
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadhuntsmanboss.DreadHuntsmanBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
@@ -89,6 +91,18 @@ object TestingLevel : GameLevel {
             enabledByDefault = false,
             bypassKillRequirement = true
         ),
+        LevelSpawnRule(
+            enemyConfig = EnemyTypeConfig(
+                baseConfig = DraugrBonebow.BASE_CONFIG,
+                spawnIntervalSeconds = 0.5f,
+                warmupDurationSeconds = 20f,
+                warmupSpawnQuantity = 2,
+                targetSpawnQuantity = 5,
+                maxActiveCount = 15
+            ),
+            enabledByDefault = false,
+            bypassKillRequirement = true
+        ),
         // 2. riadok: bossovia (okamžitý spawn po zapnutí bez potreby 100 zabití)
         LevelSpawnRule(
             enemyConfig = EnemyTypeConfig(
@@ -132,6 +146,19 @@ object TestingLevel : GameLevel {
         LevelSpawnRule(
             enemyConfig = EnemyTypeConfig(
                 baseConfig = DreadJarlBoss.BASE_CONFIG,
+                spawnIntervalSeconds = 0f,
+                warmupDurationSeconds = 0f,
+                warmupSpawnQuantity = 1,
+                targetSpawnQuantity = 1,
+                maxActiveCount = 1,
+                maxTotalSpawns = 1
+            ),
+            enabledByDefault = false,
+            bypassKillRequirement = true
+        ),
+        LevelSpawnRule(
+            enemyConfig = EnemyTypeConfig(
+                baseConfig = DreadHuntsmanBoss.BASE_CONFIG,
                 spawnIntervalSeconds = 0f,
                 warmupDurationSeconds = 0f,
                 warmupSpawnQuantity = 1,

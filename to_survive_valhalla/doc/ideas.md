@@ -30,8 +30,8 @@ Zoznam 30 nápadov na nové zbrane, nepriateľov, mechaniky, vizuálne vylepšen
   Implementovaný ako bežný nepriateľ **[Draugr Bojovník](enemies/draugr_raider.md)** (`DraugrRaider`) a jeho boss variant **[Dread Jarl](enemies/dread_jarl_boss.md)** (`DreadJarlBoss` so sekom sekerou, nárazom štítom s odhodením a 360° posmrtným švihom).
 - [ ] **9. Ľadový Troll (Jötunn Brute)**  
   Pomalý, masívny nepriateľ s veľkým počtom životov, odolný voči odhodeniu, ktorý sa pri smrti roztriešti na ľadové úlomky zraňujúce okolie.
-- [ ] **10. Draugr Lukostrelec / Hádzač kopijí (Ranged Enemy)**  
-  Nepriateľ, ktorý si udržiava bezpečnú vzdialenosť od hráča a v pravidelných intervaloch vrhá viditeľný projektil, ktorému sa dá uhnúť.
+- [x] **10. Draugr Lukostrelec / Hádzač kopijí (Ranged Enemy)**  
+  Implementovaný ako strelecký nepriateľ **[Draugr Lukostrelec](enemies/draugr_bonebow.md)** (`DraugrBonebow`, odstup `380–520 px`, *Prekliaty šíp* `3.0 HP`) a jeho boss variant **[Dread Huntsman](enemies/dread_huntsman_boss.md)** (`DreadHuntsmanBoss` s *Prekliatym šípom*, `30°` *Vejárovou salvou 3 šípov* a `110 px` *Dažďom kostných šípov*).
 - [ ] **11. Temný Seidr Šaman (Support Enemy)**  
   Podporná jednotka v zadných radoch, ktorá každých pár sekúnd vyčaruje auru zrýchľujúcu alebo liečiacu nepriateľov okolo seba.
 - [ ] **12. Ohnivý Imp z Muspelheimu (Ember Imp)**  

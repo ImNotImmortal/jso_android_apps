@@ -8,8 +8,12 @@ import com.example.tosurvivevalhalla.nonplayercharacters.enemies.alphawildwolfbo
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.alphawildwolfboss.AlphaWildWolfBossRenderer
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.aurochs.TundraAurochs
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.aurochs.TundraAurochsRenderer
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrbonebow.DraugrBonebow
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrbonebow.DraugrBonebowRenderer
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrraider.DraugrRaider
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrraider.DraugrRaiderRenderer
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadhuntsmanboss.DreadHuntsmanBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadhuntsmanboss.DreadHuntsmanBossRenderer
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBossRenderer
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
@@ -38,17 +42,21 @@ class ModalRenderer(private val hudRenderer: HudRenderer) {
     private val alphaWildWolfBossRenderer = AlphaWildWolfBossRenderer()
     private val tundraAurochsRenderer = TundraAurochsRenderer()
     private val draugrRaiderRenderer = DraugrRaiderRenderer()
+    private val draugrBonebowRenderer = DraugrBonebowRenderer()
     private val jotunnAurochsBossRenderer = JotunnAurochsBossRenderer()
     private val dreadJarlBossRenderer = DreadJarlBossRenderer()
+    private val dreadHuntsmanBossRenderer = DreadHuntsmanBossRenderer()
 
     private val previewWalkingTree = WalkingTree().apply { isFacingRight = true; isMoving = false; animTime = 0.4f }
     private val previewWildWolf = WildWolf().apply { isFacingRight = true; isMoving = false; animTime = 0.6f }
     private val previewTundraAurochs = TundraAurochs().apply { isFacingRight = true; isMoving = false; animTime = 0.5f }
     private val previewDraugrRaider = DraugrRaider().apply { isFacingRight = true; isMoving = false; animTime = 0.45f }
+    private val previewDraugrBonebow = DraugrBonebow().apply { isFacingRight = true; isMoving = false; animTime = 0.45f }
     private val previewWalkingTreeBoss = WalkingTreeBoss().apply { isFacingRight = true; isMoving = false; animTime = 0.4f }
     private val previewAlphaWildWolfBoss = AlphaWildWolfBoss().apply { isFacingRight = true; isMoving = false; animTime = 0.6f }
     private val previewJotunnAurochsBoss = JotunnAurochsBoss().apply { isFacingRight = true; isMoving = false; animTime = 0.5f }
     private val previewDreadJarlBoss = DreadJarlBoss().apply { isFacingRight = true; isMoving = false; animTime = 0.45f }
+    private val previewDreadHuntsmanBoss = DreadHuntsmanBoss().apply { isFacingRight = true; isMoving = false; animTime = 0.45f }
 
     private val hudBgPaint = Paint().apply {
         color = Color.parseColor("#CC1E2430")
@@ -357,7 +365,8 @@ class ModalRenderer(private val hudRenderer: HudRenderer) {
                 badgeTextPaint
             )
 
-            tileNamePaint.textSize = 18f * scale
+            val colsInRow = if (!isBossEntry) regularEnemyCount else (enemyIds.size - regularEnemyCount)
+            tileNamePaint.textSize = if (colsInRow >= 5) 15.5f * scale else 18f * scale
             tileNamePaint.color = if (isEnabled) Color.parseColor("#F8FAFC") else Color.parseColor("#94A3B8")
             canvas.drawText(
                 getTestSettingsEnemyDisplayName(typeId),
@@ -487,6 +496,11 @@ class ModalRenderer(private val hudRenderer: HudRenderer) {
                 previewDraugrRaider.y = cy + (2f * scale)
                 draugrRaiderRenderer.drawDraugrRaider(canvas, previewDraugrRaider, 84f * scale)
             }
+            DraugrBonebow.Config.typeId -> {
+                previewDraugrBonebow.x = cx - (2f * scale)
+                previewDraugrBonebow.y = cy + (3f * scale)
+                draugrBonebowRenderer.drawDraugrBonebow(canvas, previewDraugrBonebow, 78f * scale)
+            }
             WalkingTreeBoss.Config.typeId -> {
                 previewWalkingTreeBoss.x = cx
                 previewWalkingTreeBoss.y = cy + (2f * scale)
@@ -507,6 +521,11 @@ class ModalRenderer(private val hudRenderer: HudRenderer) {
                 previewDreadJarlBoss.y = cy + (3f * scale)
                 dreadJarlBossRenderer.drawDreadJarlBoss(canvas, previewDreadJarlBoss, 41f * scale, 0.45f)
             }
+            DreadHuntsmanBoss.Config.typeId -> {
+                previewDreadHuntsmanBoss.x = cx - (2f * scale)
+                previewDreadHuntsmanBoss.y = cy + (4f * scale)
+                dreadHuntsmanBossRenderer.drawDreadHuntsmanBoss(canvas, previewDreadHuntsmanBoss, 38f * scale, 0.45f)
+            }
         }
     }
 
@@ -516,10 +535,12 @@ class ModalRenderer(private val hudRenderer: HudRenderer) {
             WildWolf.Config.typeId -> "Wild Wolf"
             TundraAurochs.Config.typeId -> "Tundrový zubor"
             DraugrRaider.Config.typeId -> "Draugr Bojovník"
+            DraugrBonebow.Config.typeId -> "Draugr Bonebow"
             WalkingTreeBoss.Config.typeId -> WalkingTreeBoss.BOSS_NAME
             AlphaWildWolfBoss.Config.typeId -> AlphaWildWolfBoss.BOSS_NAME
             JotunnAurochsBoss.Config.typeId -> JotunnAurochsBoss.BOSS_NAME
             DreadJarlBoss.Config.typeId -> DreadJarlBoss.BOSS_NAME
+            DreadHuntsmanBoss.Config.typeId -> DreadHuntsmanBoss.BOSS_NAME
             else -> typeId
         }
     }

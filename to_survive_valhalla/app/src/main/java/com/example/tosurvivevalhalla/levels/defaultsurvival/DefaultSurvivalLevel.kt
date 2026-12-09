@@ -3,7 +3,9 @@ package com.example.tosurvivevalhalla.levels.defaultsurvival
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemyTypeConfig
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.alphawildwolfboss.AlphaWildWolfBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.aurochs.TundraAurochs
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrbonebow.DraugrBonebow
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrraider.DraugrRaider
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadhuntsmanboss.DreadHuntsmanBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
@@ -76,6 +78,16 @@ object DefaultSurvivalLevel : GameLevel {
         ),
         LevelSpawnRule(
             EnemyTypeConfig(
+                baseConfig = DraugrBonebow.BASE_CONFIG,
+                spawnIntervalSeconds = 0.5f,
+                warmupDurationSeconds = 20f,
+                warmupSpawnQuantity = 2,
+                targetSpawnQuantity = 5,
+                maxActiveCount = 15
+            )
+        ),
+        LevelSpawnRule(
+            EnemyTypeConfig(
                 baseConfig = WalkingTreeBoss.BASE_CONFIG,
                 spawnIntervalSeconds = 0f,
                 warmupSpawnQuantity = 1,
@@ -119,6 +131,18 @@ object DefaultSurvivalLevel : GameLevel {
                 maxTotalSpawns = 1,
                 maxActiveCount = 1,
                 requiredKillsTypeId = DraugrRaider.BASE_CONFIG.typeId,
+                requiredKillsCount = 100
+            )
+        ),
+        LevelSpawnRule(
+            EnemyTypeConfig(
+                baseConfig = DreadHuntsmanBoss.BASE_CONFIG,
+                spawnIntervalSeconds = 0f,
+                warmupSpawnQuantity = 1,
+                targetSpawnQuantity = 1,
+                maxTotalSpawns = 1,
+                maxActiveCount = 1,
+                requiredKillsTypeId = DraugrBonebow.BASE_CONFIG.typeId,
                 requiredKillsCount = 100
             )
         )

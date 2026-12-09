@@ -2,6 +2,7 @@ package com.example.tosurvivevalhalla
 
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemySpawner
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.aurochs.TundraAurochs
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrbonebow.DraugrBonebow
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrraider.DraugrRaider
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.wildwolf.WildWolf
@@ -24,6 +25,9 @@ class EnemySpawnerMaxSpawnsTest {
 
         assertEquals(15, DraugrRaider.Config.maxActiveCount)
         assertNull(DraugrRaider.Config.maxTotalSpawns)
+
+        assertEquals(15, DraugrBonebow.Config.maxActiveCount)
+        assertNull(DraugrBonebow.Config.maxTotalSpawns)
     }
 
     @Test
@@ -44,25 +48,28 @@ class EnemySpawnerMaxSpawnsTest {
             )
         }
 
-        // Okamžitý počet živých nepriateľov je limitovaný per-type (35 WalkingTree + 15 WildWolf + 15 TundraAurochs + 15 DraugrRaider = 80)
+        // Okamžitý počet živých nepriateľov je limitovaný per-type (35 WalkingTree + 15 WildWolf + 15 TundraAurochs + 15 DraugrRaider + 15 DraugrBonebow = 95)
         assertEquals(35, spawner.enemies.count { it.isAlive && it.typeId == WalkingTree.Config.typeId })
         assertEquals(15, spawner.enemies.count { it.isAlive && it.typeId == WildWolf.Config.typeId })
         assertEquals(15, spawner.enemies.count { it.isAlive && it.typeId == TundraAurochs.Config.typeId })
         assertEquals(15, spawner.enemies.count { it.isAlive && it.typeId == DraugrRaider.Config.typeId })
-        assertEquals(80, spawner.enemies.count { it.isAlive })
+        assertEquals(15, spawner.enemies.count { it.isAlive && it.typeId == DraugrBonebow.Config.typeId })
+        assertEquals(95, spawner.enemies.count { it.isAlive })
 
         // Zničíme 5 z každého bežného typu
         spawner.enemies.filter { it.typeId == WalkingTree.Config.typeId }.take(5).forEach { it.takeDamage(100) }
         spawner.enemies.filter { it.typeId == WildWolf.Config.typeId }.take(5).forEach { it.takeDamage(100) }
         spawner.enemies.filter { it.typeId == TundraAurochs.Config.typeId }.take(5).forEach { it.takeDamage(100) }
         spawner.enemies.filter { it.typeId == DraugrRaider.Config.typeId }.take(5).forEach { it.takeDamage(100) }
+        spawner.enemies.filter { it.typeId == DraugrBonebow.Config.typeId }.take(5).forEach { it.takeDamage(100) }
 
         assertEquals(30, spawner.enemies.count { it.isAlive && it.typeId == WalkingTree.Config.typeId })
         assertEquals(10, spawner.enemies.count { it.isAlive && it.typeId == WildWolf.Config.typeId })
         assertEquals(10, spawner.enemies.count { it.isAlive && it.typeId == TundraAurochs.Config.typeId })
         assertEquals(10, spawner.enemies.count { it.isAlive && it.typeId == DraugrRaider.Config.typeId })
+        assertEquals(10, spawner.enemies.count { it.isAlive && it.typeId == DraugrBonebow.Config.typeId })
 
-        // Pri ďalšom spawne sa doplnia chýbajúce monštrá späť do ich limitov (35, 15, 15 a 15)
+        // Pri ďalšom spawne sa doplnia chýbajúce monštrá späť do ich limitov (35, 15, 15, 15 a 15)
         spawner.update(
             deltaTime = 0.5f,
             playerX = 0f,
@@ -77,7 +84,8 @@ class EnemySpawnerMaxSpawnsTest {
         assertEquals(15, spawner.enemies.count { it.isAlive && it.typeId == WildWolf.Config.typeId })
         assertEquals(15, spawner.enemies.count { it.isAlive && it.typeId == TundraAurochs.Config.typeId })
         assertEquals(15, spawner.enemies.count { it.isAlive && it.typeId == DraugrRaider.Config.typeId })
-        assertEquals(80, spawner.enemies.count { it.isAlive })
+        assertEquals(15, spawner.enemies.count { it.isAlive && it.typeId == DraugrBonebow.Config.typeId })
+        assertEquals(95, spawner.enemies.count { it.isAlive })
 
         // Po resete sa zoznam a počítadlá resetujú
         spawner.reset()

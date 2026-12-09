@@ -137,7 +137,11 @@ object MenuLayoutConfig {
         val isRegularRow = index < regularCount
         val colsInRow = if (isRegularRow) regularCount.coerceAtLeast(1) else (TEST_SETTINGS_ENEMY_IDS.size - regularCount).coerceAtLeast(1)
         val col = if (isRegularRow) index else (index - regularCount)
-        val gapX = if (colsInRow >= 4) 18f * scale else 20f * scale
+        val gapX = when {
+            colsInRow >= 5 -> 12f * scale
+            colsInRow >= 4 -> 18f * scale
+            else -> 20f * scale
+        }
         val tileW = (totalRowW - (colsInRow - 1) * gapX) / colsInRow
 
         val left = startX + col * (tileW + gapX)

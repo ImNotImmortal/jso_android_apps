@@ -25,10 +25,12 @@ doc/                                # Dokumentácia hry
 │   ├── wild_wolf.md                # Špecifikácia nepriateľa Wild wolf
 │   ├── tundra_aurochs.md           # Špecifikácia nepriateľa Tundrový zubor
 │   ├── draugr_raider.md            # Špecifikácia nepriateľa Draugr Bojovník
+│   ├── draugr_bonebow.md           # Špecifikácia nepriateľa Draugr Lukostrelec
 │   ├── walking_tree_boss.md        # Špecifikácia bossa Skorgmör (Walking Tree Boss)
 │   ├── alpha_wild_wolf_boss.md     # Špecifikácia bossa Alfa Wild Wolf (Krvavý tesák)
 │   ├── jotunn_aurochs_boss.md      # Špecifikácia bossa Jotunn Aurochs (Kráľ Tundry)
-│   └── dread_jarl_boss.md          # Špecifikácia bossa Dread Jarl (Mŕtvy Jarl)
+│   ├── dread_jarl_boss.md          # Špecifikácia bossa Dread Jarl (Mŕtvy Jarl)
+│   └── dread_huntsman_boss.md      # Špecifikácia bossa Dread Huntsman (Kostný Lovec)
 ├── equipment/
 │   ├── README.md                   # Prehľad vybavenia (Aktívne a Pasívne)
 │   ├── active/
@@ -60,10 +62,12 @@ app/src/main/java/com/example/tosurvivevalhalla/
 │       ├── wildwolf/               # Nepriateľ Wild wolf (Besný lovec) a WildWolfRenderer
 │       ├── aurochs/                # Nepriateľ Tundrový zubor (TundraAurochs) a TundraAurochsRenderer
 │       ├── draugrraider/           # Nepriateľ Draugr Bojovník (DraugrRaider), DraugrRaiderRenderer a návrhy
+│       ├── draugrbonebow/          # Nepriateľ Draugr Lukostrelec (DraugrBonebow), CursedArrowProjectile, renderer a návrhy
 │       ├── walkingtreeboss/        # Boss Skorgmör, renderer, RottingWoodAttack, TentacleWallBarrier
 │       ├── alphawildwolfboss/      # Boss Alfa Wild Wolf (Krvavý tesák) a AlphaWildWolfBossRenderer
 │       ├── jotunnaurochsboss/      # Boss Jotunn Aurochs (Kráľ Tundry) a JotunnAurochsBossRenderer
-│       └── dreadjarlboss/          # Boss Dread Jarl (Mŕtvy Jarl) a DreadJarlBossRenderer
+│       ├── dreadjarlboss/          # Boss Dread Jarl (Mŕtvy Jarl) a DreadJarlBossRenderer
+│       └── dreadhuntsmanboss/      # Boss Dread Huntsman (Kostný Lovec), BoneArrowRainZone a renderer
 ├── equipment/
 │   ├── active/                     # Útočné zbrane a ich renderery
 │   │   ├── bow/                    # Luk a BowRenderer
@@ -92,7 +96,7 @@ app/src/main/java/com/example/tosurvivevalhalla/
 * 🏛️ **[Architektúra Hry (Architecture)](architecture.md):** Komplexný prehľad architektúry, komponentov, návrhových vzorov (Engine, Single Source of Truth), konfigurácie HUD (`TopHudConfig`, `BottomBarConfig`) a dátových tokov.
 * 🗺️ **[Systém Levelov (Levels)](levels/README.md):** Modulárny systém levelov (`GameLevel`, `LevelRegistry`), ciele víťazstva, `TestingLevel` (`TEST SETTINGS`) a detailná časová os pre **[Level 1](levels/level1.md)**.
 * 👤 **[Hráč a Postava (Player)](player.md):** Štatistiky hrdinu (vrátane základnej regenerácie `0.1 HP/s`), pohyb, zdravie (HP), získavanie XP, úroveň a `PlayerRenderer`.
-* 👹 **[Nepriatelia a Bossovia (Enemies)](enemies/README.md):** Generovanie nepriateľov, škálovanie HP, relokácia, separácia, 5 s ochrana proti dvom bossom naraz, špecifikácia [WalkingTree](enemies/walking_tree.md), [Wild wolf](enemies/wild_wolf.md), [Tundrový zubor](enemies/tundra_aurochs.md), [Draugr Bojovník](enemies/draugr_raider.md), [Skorgmör (Walking Tree Boss)](enemies/walking_tree_boss.md), [Alfa Wild Wolf (Boss)](enemies/alpha_wild_wolf_boss.md), [Jotunn Aurochs (Boss)](enemies/jotunn_aurochs_boss.md) a [Dread Jarl (Boss)](enemies/dread_jarl_boss.md).
+* 👹 **[Nepriatelia a Bossovia (Enemies)](enemies/README.md):** Generovanie nepriateľov, škálovanie HP, relokácia, separácia, 5 s ochrana proti dvom bossom naraz, špecifikácia [WalkingTree](enemies/walking_tree.md), [Wild wolf](enemies/wild_wolf.md), [Tundrový zubor](enemies/tundra_aurochs.md), [Draugr Bojovník](enemies/draugr_raider.md), [Draugr Lukostrelec](enemies/draugr_bonebow.md), [Skorgmör (Walking Tree Boss)](enemies/walking_tree_boss.md), [Alfa Wild Wolf (Boss)](enemies/alpha_wild_wolf_boss.md), [Jotunn Aurochs (Boss)](enemies/jotunn_aurochs_boss.md), [Dread Jarl (Boss)](enemies/dread_jarl_boss.md) a [Dread Huntsman (Boss)](enemies/dread_huntsman_boss.md).
 * ⚔️ **[Vybavenie a Zbrane (Equipment)](equipment/README.md):** Rozdelenie na aktívne a pasívne vybavenie, detailné dokumentácie pre [Luk (Bow)](equipment/active/bow.md), [Vrhaciu sekeru](equipment/active/throwing_axe.md), [Meč](equipment/active/sword.md), [Plamenné Sféry](equipment/active/flame_spheres.md), [Mjolnir](equipment/active/mjolnir.md), [Padajúcu sekeru](equipment/active/falling_axe.md), [Ohnivú guľu](equipment/active/fireball.md), [Reťazový blesk](equipment/active/chain_lightning.md), [Thunderstrike](equipment/active/thunderstrike.md) a [Návrhy Nových Útokov](equipment/active/active_equipment_proposals.md).
 * 🃏 **[Systém Vylepšení (Upgrades)](upgrades.md):** Atribútové vylepšovanie zbraní, 3 kartičky vedľa seba v modálnom okne a záložné ozdravenie (+30 HP).
 * 🌍 **[Jazyky a Lokalizácia (Language)](language.md):** Podpora angličtiny, slovenčiny, češtiny a systémového nastavenia zariadenia s okamžitým prekladom.

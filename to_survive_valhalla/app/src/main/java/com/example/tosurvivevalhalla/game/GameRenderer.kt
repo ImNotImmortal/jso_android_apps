@@ -8,8 +8,12 @@ import com.example.tosurvivevalhalla.nonplayercharacters.enemies.alphawildwolfbo
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.alphawildwolfboss.AlphaWildWolfBossRenderer
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.aurochs.TundraAurochs
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.aurochs.TundraAurochsRenderer
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrbonebow.DraugrBonebow
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrbonebow.DraugrBonebowRenderer
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrraider.DraugrRaider
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrraider.DraugrRaiderRenderer
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadhuntsmanboss.DreadHuntsmanBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadhuntsmanboss.DreadHuntsmanBossRenderer
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBossRenderer
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
@@ -55,8 +59,10 @@ class GameRenderer {
     private val alphaWildWolfBossRenderer = AlphaWildWolfBossRenderer()
     private val tundraAurochsRenderer = TundraAurochsRenderer()
     private val draugrRaiderRenderer = DraugrRaiderRenderer()
+    private val draugrBonebowRenderer = DraugrBonebowRenderer()
     private val jotunnAurochsBossRenderer = JotunnAurochsBossRenderer()
     private val dreadJarlBossRenderer = DreadJarlBossRenderer()
+    private val dreadHuntsmanBossRenderer = DreadHuntsmanBossRenderer()
 
     private val bowRenderer = BowRenderer()
     private val chainLightningRenderer = ChainLightningRenderer()
@@ -156,6 +162,14 @@ class GameRenderer {
                     enemySpriteSize
                 )
             }
+            if (enemy is DreadHuntsmanBoss) {
+                dreadHuntsmanBossRenderer.drawGroundEffects(
+                    canvas,
+                    enemy,
+                    gameState.survivalTimeSeconds,
+                    enemySpriteSize
+                )
+            }
         }
         for (wall in gameState.tentacleWalls) {
             walkingTreeBossRenderer.drawTentacleWallAura(
@@ -170,6 +184,20 @@ class GameRenderer {
         }
         for (woodAttack in gameState.rottingWoodAttacks) {
             walkingTreeBossRenderer.drawRottingWoodGroundLayer(canvas, woodAttack, gameState.survivalTimeSeconds)
+        }
+        for (fireTrail in gameState.cursedFireTrails) {
+            draugrBonebowRenderer.drawCursedFireTrail(
+                canvas,
+                fireTrail,
+                cameraX,
+                cameraY,
+                width,
+                height,
+                gameState.survivalTimeSeconds
+            )
+        }
+        for (rainZone in gameState.boneArrowRainZones) {
+            dreadHuntsmanBossRenderer.drawArrowRainGroundZone(canvas, rainZone, gameState.survivalTimeSeconds)
         }
 
         // 1c. Pevné nekonečné steny z chápadiel bossa (bariéry, cez ktoré hráč nemôže prejsť)
@@ -193,6 +221,7 @@ class GameRenderer {
                 WildWolf.Config.typeId -> wildWolfRenderer.drawWildWolf(canvas, enemy, enemySpriteSize)
                 TundraAurochs.Config.typeId -> tundraAurochsRenderer.drawTundraAurochs(canvas, enemy, enemySpriteSize)
                 DraugrRaider.Config.typeId -> draugrRaiderRenderer.drawDraugrRaider(canvas, enemy, enemySpriteSize)
+                DraugrBonebow.Config.typeId -> draugrBonebowRenderer.drawDraugrBonebow(canvas, enemy, enemySpriteSize)
                 AlphaWildWolfBoss.Config.typeId -> alphaWildWolfBossRenderer.drawAlphaWildWolfBoss(
                     canvas,
                     enemy,
@@ -205,6 +234,12 @@ class GameRenderer {
                     gameState.survivalTimeSeconds
                 )
                 DreadJarlBoss.Config.typeId -> dreadJarlBossRenderer.drawDreadJarlBoss(
+                    canvas,
+                    enemy,
+                    enemySpriteSize,
+                    gameState.survivalTimeSeconds
+                )
+                DreadHuntsmanBoss.Config.typeId -> dreadHuntsmanBossRenderer.drawDreadHuntsmanBoss(
                     canvas,
                     enemy,
                     enemySpriteSize,
@@ -236,9 +271,17 @@ class GameRenderer {
         val playerSpriteSize = 128f * scale
         playerRenderer.drawVikingArcher(canvas, player, playerSpriteSize)
 
-        // 4b. Vykreslenie letiacich kusov hnijúceho dreva (vrhnutých bossom vzduchom)
+        // 4b. Vykreslenie letiacich kusov hnijúceho dreva a prekliatych šípov nepriateľov
         for (woodAttack in gameState.rottingWoodAttacks) {
             walkingTreeBossRenderer.drawFlyingRottingWood(canvas, woodAttack)
+        }
+        for (arrow in gameState.cursedArrows) {
+            if (!arrow.isActive) continue
+            draugrBonebowRenderer.drawCursedArrow(canvas, arrow, scale, gameState.survivalTimeSeconds)
+        }
+        for (rainZone in gameState.boneArrowRainZones) {
+            if (!rainZone.isActive) continue
+            dreadHuntsmanBossRenderer.drawArrowRainVolleyOverlay(canvas, rainZone, scale, gameState.survivalTimeSeconds)
         }
 
         // 5a. Vykreslenie Šípov z Luku

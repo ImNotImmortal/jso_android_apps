@@ -60,7 +60,7 @@ Každé pravidlo v `spawnRules` obaľuje `EnemyTypeConfig` a pridáva levelové 
    * Spúšťa sa z hlavného menu tlačidlom **`TEST HRA`**.
    * Začína bez automatického spawnovania nepriateľov, povoľuje viacerých bossov naraz (`allowMultipleBossesSimultaneously = true`, `bossCooldownAfterDeathSeconds = 0f`) a obchádza požiadavky na zabitia (`bypassKillRequirement = true`).
    * V pauzovom menu sprístupňuje okno **TEST SETTINGS** s 2 sekciami:
-     * **Nepriatelia a bossovia (8 prepínačov):** `WalkingTree`, `WildWolf`, `TundraAurochs`, `DraugrRaider`, `WalkingTreeBoss`, `AlphaWildWolfBoss`, `JotunnAurochsBoss`, `DreadJarlBoss`. Po kliknutí na **POTVRDIŤ** (`confirmTestSettings()`) sa každý zapnutý boss, ktorý už medzitým v hre zomrel, znova spawne bez duplikovania živých bossov (`refreshEnabledTestBossSpawns()`).
+     * **Nepriatelia a bossovia (10 prepínačov, 5×2):** `WalkingTree`, `WildWolf`, `TundraAurochs`, `DraugrRaider`, `DraugrBonebow`, `WalkingTreeBoss`, `AlphaWildWolfBoss`, `JotunnAurochsBoss`, `DreadJarlBoss`, `DreadHuntsmanBoss`. Po kliknutí na **POTVRDIŤ** (`confirmTestSettings()`) sa každý zapnutý boss, ktorý už medzitým v hre zomrel, znova spawne bez duplikovania živých bossov (`refreshEnabledTestBossSpawns()`).
      * **Aktívne útoky / kúzla (9 prepínačov):** `Bow`, `Throwing Axe`, `Sword`, `Flame Spheres`, `Mjolnir`, `Falling Axe`, `Fireball`, `Chain Lightning`, `Thunderstrike`.
 3. ♾️ **Valhalla Survival (`levels/defaultsurvival/DefaultSurvivalLevel.kt`):**
-   * Predvolený nekonečný survival level so základnými pravidlami pre všetkých 8 nepriateľov/bossov (pripravený pre tlačidlo `ZAČAŤ NOVÚ HRU`, ktoré je v hlavnom menu momentálne neaktívne).
+   * Predvolený nekonečný survival level so základnými pravidlami pre všetkých 10 nepriateľov/bossov (pripravený pre tlačidlo `ZAČAŤ NOVÚ HRU`, ktoré je v hlavnom menu momentálne neaktívne).

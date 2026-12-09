@@ -42,7 +42,7 @@ class LevelSystemTest {
         assertTrue(engine.gameState.currentLevel.supportsTestSettings)
         assertTrue(engine.gameState.currentLevel.useManualSpawnFilter)
         assertEquals(LevelObjective.Endless, engine.gameState.currentLevel.objective)
-        assertEquals(8, TestingLevel.spawnRules.size)
+        assertEquals(10, TestingLevel.spawnRules.size)
         assertTrue(TestingLevel.spawnRules.all { !it.enabledByDefault && it.bypassKillRequirement })
     }
 

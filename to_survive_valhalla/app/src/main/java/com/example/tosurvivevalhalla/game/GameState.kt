@@ -2,6 +2,11 @@ package com.example.tosurvivevalhalla.game
 
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemySpawner
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.alphawildwolfboss.AlphaWildWolfBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrbonebow.CursedArrowFireTrail
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrbonebow.CursedArrowProjectile
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrbonebow.DraugrBonebow
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadhuntsmanboss.BoneArrowRainZone
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadhuntsmanboss.DreadHuntsmanBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.RottingWoodAttack
@@ -111,6 +116,15 @@ class GameState(
 
     // Zoznam aktívnych horizontálnych nekonečných stien z chápadla bossa (zmiznú po smrti bossa)
     val tentacleWalls = mutableListOf<TentacleWallBarrier>()
+
+    // Zoznam aktívnych prekliatych šípov vystrelených nepriateľmi (Draugr Lukostrelec, Dread Huntsman)
+    val cursedArrows = mutableListOf<CursedArrowProjectile>()
+
+    // Zoznam aktívnych horiacich trás na zemi zanechaných nekonečným prekliatym šípom (5 s horenia)
+    val cursedFireTrails = mutableListOf<CursedArrowFireTrail>()
+
+    // Zoznam aktívnych zón dažďa kostných šípov bossa Dread Huntsman
+    val boneArrowRainZones = mutableListOf<BoneArrowRainZone>()
 
     // Zoznam všetkých aktívnych vyskakujúcich čísel poškodenia (Damage Text)
     val damageTexts = mutableListOf<DamageText>()
@@ -419,6 +433,36 @@ class GameState(
             if (enemy is DreadJarlBoss) {
                 enemy.updateSpecialAttacks(deltaTime, player)
             }
+
+            // Útok na diaľku Draugr Lukostrelca: Prekliaty šíp (0.45 s natiahnutie -> 3 HP)
+            if (enemy is DraugrBonebow) {
+                enemy.updateRangedAttack(deltaTime, player) { arrow ->
+                    cursedArrows.add(arrow)
+                }
+            }
+
+            // Špeciálne útoky Dread Huntsman bossa: Prekliaty šíp (nekonečný + 5 s horiaca zem), Vejárová salva 3×30°, Dážď kostných šípov (3× 110 px)
+            if (enemy is DreadHuntsmanBoss) {
+                enemy.updateSpecialAttacks(
+                    deltaTime = deltaTime,
+                    player = player,
+                    onFireArrow = { arrow ->
+                        cursedArrows.add(arrow)
+                        if (arrow.leavesBurningTrail) {
+                            cursedFireTrails.add(
+                                CursedArrowFireTrail(
+                                    arrow = arrow,
+                                    burnDurationSeconds = DreadHuntsmanBoss.CURSED_ARROW_FIRE_DURATION_SECONDS,
+                                    trailHalfWidth = DreadHuntsmanBoss.CURSED_ARROW_FIRE_HALF_WIDTH,
+                                    damagePerTick = enemy.cursedArrowFireDamagePerTick,
+                                    damageIntervalSeconds = DreadHuntsmanBoss.CURSED_ARROW_FIRE_TICK_INTERVAL_SECONDS,
+                                )
+                            )
+                        }
+                    },
+                    onSpawnRainZone = { zone -> boneArrowRainZones.add(zone) }
+                )
+            }
         }
 
         // 2a. Spawn extra vlkov privolaných bossom (mimo iteráciu enemySpawner.enemies, bez započítania do maxActiveCount)
@@ -451,6 +495,36 @@ class GameState(
             wall.update(deltaTime, player)
             if (!wall.isActive) {
                 wallIter.remove()
+            }
+        }
+
+        // 2d. Aktualizácia letiacich prekliatych šípov od nepriateľov (Draugr Lukostrelec, Dread Huntsman)
+        val arrowIter = cursedArrows.iterator()
+        while (arrowIter.hasNext()) {
+            val arrow = arrowIter.next()
+            arrow.update(deltaTime, player)
+            if (!arrow.isActive) {
+                arrowIter.remove()
+            }
+        }
+
+        // 2e. Aktualizácia dopadových zón dažďa kostných šípov bossa Dread Huntsman
+        val rainIter = boneArrowRainZones.iterator()
+        while (rainIter.hasNext()) {
+            val zone = rainIter.next()
+            zone.update(deltaTime, player)
+            if (!zone.isActive) {
+                rainIter.remove()
+            }
+        }
+
+        // 2f. Aktualizácia horiacej zeme zanechanej v trajektórii prekliatych šípov (5 s horenia)
+        val fireTrailIter = cursedFireTrails.iterator()
+        while (fireTrailIter.hasNext()) {
+            val trail = fireTrailIter.next()
+            trail.update(deltaTime, player)
+            if (!trail.isActive) {
+                fireTrailIter.remove()
             }
         }
 
@@ -643,6 +717,9 @@ class GameState(
         xpOrbs.clear()
         rottingWoodAttacks.clear()
         tentacleWalls.clear()
+        cursedArrows.clear()
+        cursedFireTrails.clear()
+        boneArrowRainZones.clear()
         joystick.onTouchUp()
     }
 }

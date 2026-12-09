@@ -16,10 +16,12 @@ Súbory v kóde:
   * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/wildwolf/WildWolfRenderer.kt`
   * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/aurochs/TundraAurochsRenderer.kt`
   * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/draugrraider/DraugrRaiderRenderer.kt`
+  * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/draugrbonebow/DraugrBonebowRenderer.kt`
   * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/walkingtreeboss/WalkingTreeBossRenderer.kt`
   * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/alphawildwolfboss/AlphaWildWolfBossRenderer.kt`
   * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/jotunnaurochsboss/JotunnAurochsBossRenderer.kt`
   * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/dreadjarlboss/DreadJarlBossRenderer.kt`
+  * `com/example/tosurvivevalhalla/nonplayercharacters/enemies/dreadhuntsmanboss/DreadHuntsmanBossRenderer.kt`
   * `com/example/tosurvivevalhalla/equipment/active/*/*Renderer.kt`
 
 ---
@@ -33,7 +35,7 @@ Súbory v kóde:
    * **`UKONČIŤ`** — ukončí aplikáciu (`onExitApp`).
 2. **Pauza a Nastavenia (`Pause` / `Settings` / `Test Settings`):**
    * V pauzovom menu sú tlačidlá **Pokračovať**, **Reštart**, **Nastavenia (jazyk)**, **Hlavné menu** a v `TestingLevel` navyše **TEST SETTINGS**.
-   * **TEST SETTINGS:** Umožňuje jednotlivo zapínať/vypínať všetkých 8 nepriateľov a bossov aj všetkých 9 aktívnych útokov/kúziel. Kliknutie na **POTVRDIŤ** (`confirmTestSettings()`) navyše automaticky znova spawne zapnutých bossov, ktorí už v aktuálnej hre zomreli.
+   * **TEST SETTINGS:** Umožňuje jednotlivo zapínať/vypínať všetkých 10 nepriateľov a bossov (5×2 mriežka) aj všetkých 9 aktívnych útokov/kúziel. Kliknutie na **POTVRDIŤ** (`confirmTestSettings()`) navyše automaticky znova spawne zapnutých bossov, ktorí už v aktuálnej hre zomreli.
 3. **Clean-up Banner a Victory Obrazovka (`SurviveAndClear`):**
    * V leveloch s cieľom `SurviveAndClear` (napr. `Level 1` od `13:00`) sa po zastavení spawnov pod horným HUD zobrazuje žltý banner s počtom zvyšných nepriateľov (`renderCleanUpBanner`).
    * Po zabití posledného nepriateľa sa zobrazí zlaté **Victory** modálne okno (`renderVictoryModal`) s prežitým časom, dosiahnutou úrovňou a tlačidlami **`ZNOVA HRAŤ`** a **`HLAVNÉ MENU`**.
@@ -63,7 +65,8 @@ V hre **To Survive Valhalla** sa využíva **2D Cel-Shaded Vektorová Grafika (P
 * **Démonický Peň (`WalkingTreeRenderer`):** Ťažkopádny kolísavý krok, kývajúce sa haluze, sukovité korene a pulzujúce červené oči (`eyePulse`).
 * **Tundrový Zubor (`TundraAurochsRenderer`):** Praveký zubor so sklonením hlavy, parou z nozdier pri 2 s zrýchlenom nájazde a zeleným zábleskom regenerácie HP.
 * **Draugr Bojovník (`DraugrRaiderRenderer`):** Nemŕtvy vikingský nájazdník (*Classic Draugr Raider*) s vlajúcim plášťom, prasknutým štítom so šípom, bledomodrými očami a sekovou animáciou zhrdzavenej bradatej sekery.
-* **Bossovia (`WalkingTreeBossRenderer`, `AlphaWildWolfBossRenderer`, `JotunnAurochsBossRenderer`, `DreadJarlBossRenderer`):** 2,5× hnijúci Skorgmör s dymovou aurou, parabolickým vrhaním dreva a stenami z chápadiel; 2× zjazvený Alfa Wild Wolf (*Krvavý tesák*) s výstražnou šípkou rozbehu, animáciou zavytia k oblohe, pulzujúcou červenou aurou zvnútra von a vlnou privolania svorky; 2× kráľovský Jotunn Aurochs (*Kráľ Tundry*) so zlatou aurou, šípkou *Aurochs Charge*, dvojitými vlnami *Drtivého dupotu* a `500 px` zemným otrasom; 2× korunovaný **Dread Jarl** (*Mŕtvy Jarl*) s oblúkovým sekom dánskou sekerou, `140 px` výpadom štítom a `360°` posmrtným otočkovým švihom.
+* **Draugr Lukostrelec (`DraugrBonebowRenderer`):** Vyziabnutý kostlivý strelec (*Classic Draugr Bonebow*) v zotletom tmavozelenom plášti s rohovým lukom, animáciou `0.45 s` napínania tetivy a vykresľovaním letiacich prekliatych šípov (`CursedArrowProjectile`).
+* **Bossovia (`WalkingTreeBossRenderer`, `AlphaWildWolfBossRenderer`, `JotunnAurochsBossRenderer`, `DreadJarlBossRenderer`, `DreadHuntsmanBossRenderer`):** 2,5× hnijúci Skorgmör s dymovou aurou, parabolickým vrhaním dreva a stenami z chápadiel; 2× zjazvený Alfa Wild Wolf (*Krvavý tesák*) s výstražnou šípkou rozbehu, animáciou zavytia k oblohe, pulzujúcou červenou aurou zvnútra von a vlnou privolania svorky; 2× kráľovský Jotunn Aurochs (*Kráľ Tundry*) so zlatou aurou, šípkou *Aurochs Charge*, dvojitými vlnami *Drtivého dupotu* a `500 px` zemným otrasom; 2× korunovaný **Dread Jarl** (*Mŕtvy Jarl*) s oblúkovým sekom dánskou sekerou, `140 px` výpadom štítom a `360°` posmrtným otočkovým švihom; 2× parohami korunovaný **Dread Huntsman** (*Kostný Lovec*) s `30°` vejárovou salvou 3 šípov a `110 px` dažďom kostných šípov z oblohy.
 
 ### 4. Elementárne a Časticové Efekty (FX)
 * **Blesky (Chain Lightning, Thunderstrike, Mjolnir):** Štvorvrstvový plazmový efekt (tmavofialová aura → azúrový obal → elektrická žltá → bielo-žeravé jadro) doplnený o deterministický kmitajúci jitter (`electricHash`).
@@ -82,10 +85,12 @@ Hlavná vykresľovacia trieda `GameRenderer` riadi transformáciu kamery, svetov
    * `WildWolfRenderer`: Divoký vlk (*Besný lovec*), vrstvená lesná srsť, prikrčený cval, chňapnutie papuľou a červená pulzujúca žiara pri buffe.
    * `TundraAurochsRenderer`: Praveký Tundrový zubor s huňatou hrivou, zahnutými rohmi, nájazdovým sklopením hlavy a parou pri 2 s zrýchlení a vizuálnym zábleskom regenerácie HP.
    * `DraugrRaiderRenderer`: Nemŕtvy vikingský Draugr Bojovník (*Classic Draugr Raider*) s hrdzavou prilbou spangenhelm, vyštiepeným okrúhlym štítom so zabodnutým šípom, sekovou animáciou bradatej sekery a bledomodrými očami.
+   * `DraugrBonebowRenderer`: Kostlivý Draugr Lukostrelec (*Classic Draugr Bonebow*) v zotletom tmavozelenom plášti s tulcom, rohovým lukom a vykresľovaním letiacich jedovato modrých prekliatych šípov.
    * `WalkingTreeBossRenderer`: 2,5× zotletý boss Skorgmör, `450 px` hnijúca dymová aura, vrhnuté hnijúce drevo a nekonečné steny z chápadiel.
    * `AlphaWildWolfBossRenderer`: 2× zjazvený boss Alfa Wild Wolf (*Krvavý tesák*), výstražná šípka rozbehu, zvukové vlny zavytia, pulzujúca červená radiálna žiara buffu a vlna privolania extra vlkov.
    * `JotunnAurochsBossRenderer`: 2× kráľovský boss Jotunn Aurochs (*Kráľ Tundry*), zlatá zemná aura, telegraf šípky rozbehu (*Aurochs Charge*), dvojité kruhové vlny (*Drtivý dupot* `130`/`200 px`) a vzopnutie s `500 px` seizmickým otrasom predných nôh.
    * `DreadJarlBossRenderer`: 2× korunovaný boss Dread Jarl (*Mŕtvy Jarl*), karmínový kráľovský plášť so zlatým lemom, runový štít, obria dánska sekera a telegrafy/efekty pre *Sek bradatou sekerou*, *Náraz štítom* (`140 px`) a *Posmrtný zúfalý švih* (`360°`, `115 px`).
+   * `DreadHuntsmanBossRenderer`: 2× parohami korunovaný boss Dread Huntsman (*Kostný Lovec*), zlatá korunka a lem plášťa, veľký rohový luk s trofejnou lebkou, `30°` výstražný vejárový telegraf a `110 px` zóna dažďa kostných šípov s padajúcou salvou.
 3. **Aktívne Útoky (`equipment/active/*/*Renderer.kt`):** Každý útok (Bow, ThrowingAxe, Sword, FlameSpheres, Mjolnir, FallingAxe, Fireball, ChainLightning, Thunderstrike) obsahuje vlastný renderer pre projektily, špeciálne efekty a UI ikonky.
 4. **Nulová Alokácia Pamäte (Zero-Allocation Render Loop):** Všetky renderery udržiavajú vlastné predalokované `Paint`, `Path` a `RectF` objekty pre vysoký počet snímok za sekundu (60+ FPS) bez vyvolávania Garbage Collectora.
 

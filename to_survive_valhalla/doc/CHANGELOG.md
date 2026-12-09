@@ -24,8 +24,16 @@ Dokumentácia pravidiel verzovania a prehľad zmien medzi jednotlivými verziami
     1. **Sek bradatou sekerou:** Kontaktný úder s krátkym náprahom (`0.22 s`) a malým čelným oblúkom (`2 HP`).
     2. **Náraz štítom (Shield Bash):** `0.4 s` príprava → krátky výpad dopredu (`140 px`), pri zásahu udelí `4 HP` a mierne odhodí hrdinu.
     3. **Posmrtný zúfalý švih:** Raz pri poklese pod `25 % HP` vykoná široký `360°` otočkový sek okolo seba (`6 HP`, polomer `115 px`).
+* **Nový bežný nepriateľ — Draugr Lukostrelec (`DraugrBonebow`):**
+  * Vyziabnutý kostlivý strelec (*Classic Draugr Bonebow* v `DraugrBonebowRenderer`) so základnými `4 HP`, rýchlosťou `155 px/s`, polomerom `34 px` a `maxActiveCount = 15`.
+  * Udržiava si bojový odstup `380–520 px` a útočí na diaľku **Prekliatym šípom** (`CursedArrowProjectile`): po `0.45 s` natiahnutí tetivy vystrelí viditeľný jedovato modrý šíp (`440 px/s`) za `3.0 HP`.
+* **Nový boss — Dread Huntsman (`DreadHuntsmanBoss`):**
+  * 2× väčší parohami korunovaný strelecký boss (model B1 *Kostný Lovec / Dread Huntsman* v `DreadHuntsmanBossRenderer`) s `15×` škálovaným HP `DraugrBonebow` (`60 HP` základ), rýchlosťou `155 px/s`, bojovým odstupom `380–520 px` a 3 kúzlami:
+    1. **Prekliaty šíp:** Priamy výstrel rýchleho prierazného šípu smerom na hráča po `0.45 s` natiahnutí tetivy (`3.0 HP`), ktorý letí do nekonečna a v celej svojej trajektórii zanecháva na `5.0 s` horiacu zem (`CursedArrowFireTrail`, `1.0 HP` každých `0.5 s` = `2.0 HP/s`).
+    2. **Vejárová salva (3 šípy):** Vystrelí naraz 3 šípy v rozptyle `30°` (`-15°`, `0°`, `+15°`) za `3.0 HP` každý.
+    3. **Dážď kostných šípov:** Vystrelí do vzduchu, vyznačí na zemi **3 kruhy naraz** (`polomer 110 px`) v okolí hráča (`BoneArrowRainZone`) a po `1.0 s` dopadne salva šípov za `6.0 HP`.
 * **Hráč (`Player`):** Pridaná podpora plynulého odhodenia (`applyKnockback`), rešpektujúca kolízie so stenami.
-* **Testovací režim a testy:** Rozšírenie `TestingLevel`, `DefaultSurvivalLevel` a `TEST SETTINGS` na symetrickú 4×2 mriežku 8 prepínačov (4 bežní nepriatelia + 4 bossovia); rozšírená sada unit testov na **138 testov**.
+* **Testovací režim a testy:** Rozšírenie `TestingLevel`, `DefaultSurvivalLevel` a `TEST SETTINGS` na symetrickú 5×2 mriežku 10 prepínačov (5 bežných nepriateľov + 5 bossov); rozšírená sada unit testov na **150 testov**.
 
 ---
 
