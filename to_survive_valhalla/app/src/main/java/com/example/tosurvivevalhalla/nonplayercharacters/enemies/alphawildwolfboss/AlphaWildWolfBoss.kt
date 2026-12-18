@@ -354,7 +354,7 @@ class AlphaWildWolfBoss(
 
     companion object {
         const val SIZE_MULTIPLIER: Float = 2.0f
-        const val HP_MULTIPLIER_OF_WILD_WOLF: Int = 15
+        const val HP_MULTIPLIER_OF_WILD_WOLF: Int = 30
         const val REQUIRED_WILD_WOLF_KILLS: Int = 100
         const val BOSS_SPEED: Float = 260f
         const val BOSS_CRIT_CHANCE: Float = 0.40f

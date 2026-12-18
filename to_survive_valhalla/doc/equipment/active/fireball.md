@@ -15,7 +15,7 @@ Súbory v kóde:
 
 | Atribút | Základná hodnota | Max úroveň / Limit | Popis účinku |
 | :--- | :--- | :--- | :--- |
-| **`totalUpgrades`** | `0` | `15` | Celkový počet aplikovaných vylepšení ohnivej gule. |
+| **`totalUpgrades`** | `0` | `7` | Celkový počet aplikovaných balíkových vylepšení ohnivej gule (každé aplikuje 3 efekty). |
 | **`shotsPerSecond`** | `0.50 /s` | Bez pevného limitu | Kadencia výstrelov (1 výstrel každé **2.0 sekundy**). |
 | **`damage`** | `2 HP` | Bez pevného limitu | Poškodenie pri priamom dopade ohnivej gule. |
 | **`fireballCount`** | `1` | `5 gulí` | Počet ohnivých gulí vystrelených naraz vo vejári. |

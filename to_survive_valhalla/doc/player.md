@@ -14,7 +14,7 @@ Súbory v kóde:
 | :--- | :--- | :--- |
 | **`maxHp`** | `100.0` | Maximálne zdravie hrdinu. Ak klesne na 0, hra končí (*Game Over*). |
 | **`hp`** | `100.0` | Aktuálne zdravie. Ubúda pri zásahoch nepriateľmi a bossmi. |
-| **`hpRegenPerSecond`** | `0.1 HP/s` | Základná pasívna regenerácia zdravia hrdinu (plynule dopĺňa HP až po `maxHp`, kým je hrdina nažive). |
+| **`hpRegenPerSecond`** | `0.25 HP/s` | Základná pasívna regenerácia zdravia hrdinu (`15 HP/min`; plynule dopĺňa HP až po `maxHp`, kým je hrdina nažive). |
 | **`maxSpeed`** | `350.0 px/s` | Rýchlosť behu hrdinu vo svetových súradniciach pri plnom vychýlení joysticku. |
 | **`radius`** | `40.0 px` | Zásahový polomer tela postavy pre kolízie s nepriateľmi a zber XP guličiek. |
 | **`level`** | `1` | Aktuálna úroveň postavy. Postupom sa otvára okno vylepšení. |
@@ -40,7 +40,7 @@ Pohyb je riadený pomocou virtuálneho **Joysticku** (`com/example/tosurvivevalh
 
 ## 📈 Progresia a Postup na Nové Úrovne
 
-1. **Zber XP orbov:** Pri zabití bežného nepriateľa vypadne XP gulička (`+1 XP`). Po zabití bossa vypadne **červená XP gulička** (`XpOrbType.LEVEL_UP_RED`), ktorá volá `addFullLevel()` a okamžite pridá **+1 celý level** so zachovaním doterajšieho XP progresu v bare.
+1. **Zber XP orbov a odmena za bossa:** Pri zabití bežného nepriateľa vypadne XP gulička (`+1 XP`). Po zabití bossa sa hrdina okamžite vylieči o **`+25 HP`** (`GameState.BOSS_KILL_HEAL_AMOUNT`, max `maxHp`) a vypadne **červená XP gulička** (`XpOrbType.LEVEL_UP_RED`), ktorá volá `addFullLevel()` a okamžite pridá **+1 celý level** so zachovaním doterajšieho XP progresu v bare.
 2. **Level Up:**
    ```kotlin
    fun addXp(amount: Int) {

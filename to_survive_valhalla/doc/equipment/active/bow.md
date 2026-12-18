@@ -15,9 +15,9 @@ Súbory v kóde:
 
 | Atribút | Základná hodnota | Max úroveň / Limit | Popis účinku |
 | :--- | :--- | :--- | :--- |
-| **`totalUpgrades`** | `0` | `15` | Celkový počet aplikovaných vylepšení luku. |
+| **`totalUpgrades`** | `0` | `7` | Celkový počet aplikovaných balíkových vylepšení luku (každé aplikuje 3 efekty). |
 | **`shotsPerSecond`** | `1.5 /s` | Bez pevného limitu | Kadencia streľby (počet výstrelov za sekundu). |
-| **`damage`** | `1 HP` | Bez pevného limitu | Základné poškodenie jedného šípu. |
+| **`damage`** | `2 HP` | Bez pevného limitu | Základné poškodenie jedného šípu. |
 | **`arrowCount`** | `1` | `5 šípov` | Počet šípov vystrelených naraz vo vějári na blízke ciele. |
 | **`burstCount`** | `1` | `4 dávky` | Počet dávok šípov vystrelených tesne za sebou v sérii (0.08 s pauza). |
 | **`ricochetCount`** | `0` | `4 odrazy` | Počet odrazov šípu od zasiahnutého nepriateľa na ďalšieho v okolí. |

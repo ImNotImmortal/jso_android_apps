@@ -1,165 +1,84 @@
 package com.example.tosurvivevalhalla.equipment.active.sword
 
 import com.example.tosurvivevalhalla.game.GameState
+import com.example.tosurvivevalhalla.language.LanguageManager
 import com.example.tosurvivevalhalla.language.StringKey
 import com.example.tosurvivevalhalla.upgrades.UpgradeOption
 import com.example.tosurvivevalhalla.upgrades.UpgradeType
+import com.example.tosurvivevalhalla.upgrades.WeaponAttributeSpec
+import com.example.tosurvivevalhalla.upgrades.WeaponUpgradeBundleBuilder
+import kotlin.random.Random
 
 /**
- * Definícia všetkých možných vylepšení vlastností pre zbraň Meč (Sword).
+ * Definícia vylepšení pre zbraň Meč (Sword) — max 7 upgradov, 3 zlepšenia na kartu.
  */
 object SwordUpgrades {
 
-    /**
-     * Vytvorí zoznam dostupných vylepšení vlastností meča podľa aktuálneho stavu zbrane.
-     */
-    fun getAvailableUpgrades(gameState: GameState): List<UpgradeOption> {
+    fun createBundledUpgrade(
+        gameState: GameState,
+        excludedSignatures: Set<String> = emptySet(),
+        random: Random = Random.Default,
+    ): UpgradeOption {
         val sword = gameState.sword
-        val pool = mutableListOf<UpgradeOption>()
-        val nextLevelNumber = sword.totalUpgrades + 1
-
-        // 1. Zvýšenie poškodenia meča (+1 HP)
-        pool.add(
-            UpgradeOption(
-                id = "sword_attr_damage",
-                titleKey = StringKey.SWORD_DAMAGE_TITLE,
-                descriptionKey = StringKey.SWORD_DAMAGE_DESC,
-                levelBadgeKey = StringKey.SWORD_BADGE,
-                type = UpgradeType.SWORD_UPGRADE,
-                targetLevel = nextLevelNumber,
-                descArgs = arrayOf(sword.damage),
-                badgeArgs = arrayOf(nextLevelNumber),
-                applyUpgrade = { state ->
-                    state.sword.damage += 1
-                    state.sword.totalUpgrades += 1
-                    state.sword.resetCooldown()
-                }
-            )
+        val nonDamageSpecs = listOf(
+            WeaponAttributeSpec(
+                attributeId = "speed",
+                remainingPicks = Int.MAX_VALUE,
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_SPEED, 20) },
+                applyEffect = { state -> state.sword.shotsPerSecond *= 1.20f },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "radius",
+                remainingPicks = WeaponUpgradeBundleBuilder.remainingMultiplicativeSteps(sword.slashRadius, 450f, 1.25f),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_REACH) },
+                applyEffect = { state -> state.sword.slashRadius *= 1.25f },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "arc",
+                remainingPicks = WeaponUpgradeBundleBuilder.remainingAdditiveSteps(sword.slashArcAngle, 270f, 20f),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_ARC) },
+                applyEffect = { state -> state.sword.slashArcAngle = (state.sword.slashArcAngle + 20f).coerceAtMost(270f) },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "count",
+                remainingPicks = (4 - sword.swordCount).coerceAtLeast(0),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_SLASH_DIRS) },
+                applyEffect = { state -> state.sword.swordCount = (state.sword.swordCount + 1).coerceAtMost(4) },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "crit",
+                remainingPicks = WeaponUpgradeBundleBuilder.remainingAdditiveSteps(sword.critChance, 0.60f, 0.15f),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_CRIT) },
+                applyEffect = { state -> state.sword.critChance = (state.sword.critChance + 0.15f).coerceAtMost(0.60f) },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "burst",
+                remainingPicks = (4 - sword.burstCount).coerceAtLeast(0),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_BURST) },
+                applyEffect = { state -> state.sword.burstCount = (state.sword.burstCount + 1).coerceAtMost(4) },
+            ),
         )
 
-        // 2. Rýchlejšie sekanie (kratší cooldown)
-        pool.add(
-            UpgradeOption(
-                id = "sword_attr_speed",
-                titleKey = StringKey.SWORD_SPEED_TITLE,
-                descriptionKey = StringKey.SWORD_SPEED_DESC,
-                levelBadgeKey = StringKey.SWORD_BADGE,
-                type = UpgradeType.SWORD_UPGRADE,
-                targetLevel = nextLevelNumber,
-                descArgs = arrayOf(sword.shotsPerSecond),
-                badgeArgs = arrayOf(nextLevelNumber),
-                applyUpgrade = { state ->
-                    state.sword.shotsPerSecond *= 1.20f
-                    state.sword.totalUpgrades += 1
-                    state.sword.resetCooldown()
-                }
-            )
+        return WeaponUpgradeBundleBuilder.buildBundleOption(
+            weaponKey = "sword",
+            weaponType = UpgradeType.SWORD_UPGRADE,
+            badgeKey = StringKey.SWORD_BADGE,
+            currentTotalUpgrades = sword.totalUpgrades,
+            applyDamage = { state, bonus -> state.sword.damage += bonus },
+            finalizeUpgrade = { state ->
+                state.sword.totalUpgrades += 1
+                state.sword.resetCooldown()
+            },
+            nonDamageSpecs = nonDamageSpecs,
+            excludedSignatures = excludedSignatures,
+            random = random,
         )
+    }
 
-        // 3. Väčší dosah/rádius seknutia (+25%)
-        if (sword.slashRadius < 450f) {
-            pool.add(
-                UpgradeOption(
-                    id = "sword_attr_radius",
-                    titleKey = StringKey.SWORD_RADIUS_TITLE,
-                    descriptionKey = StringKey.SWORD_RADIUS_DESC,
-                    levelBadgeKey = StringKey.SWORD_BADGE,
-                    type = UpgradeType.SWORD_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.sword.slashRadius *= 1.25f
-                        state.sword.totalUpgrades += 1
-                        state.sword.resetCooldown()
-                    }
-                )
-            )
+    fun getAvailableUpgrades(gameState: GameState): List<UpgradeOption> {
+        if (gameState.sword.totalUpgrades >= WeaponUpgradeBundleBuilder.MAX_WEAPON_UPGRADES) {
+            return emptyList()
         }
-
-        // 4. Širší uhol výseku (+20 stupňov, max 270 deg)
-        if (sword.slashArcAngle < 270f) {
-            pool.add(
-                UpgradeOption(
-                    id = "sword_attr_arc",
-                    titleKey = StringKey.SWORD_ARC_TITLE,
-                    descriptionKey = StringKey.SWORD_ARC_DESC,
-                    levelBadgeKey = StringKey.SWORD_BADGE,
-                    type = UpgradeType.SWORD_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf(sword.slashArcAngle.toInt()),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.sword.slashArcAngle = (state.sword.slashArcAngle + 20f).coerceAtMost(270f)
-                        state.sword.totalUpgrades += 1
-                        state.sword.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        // 5. Viac seknutí naraz (max 4 smery)
-        if (sword.swordCount < 4) {
-            pool.add(
-                UpgradeOption(
-                    id = "sword_attr_count",
-                    titleKey = StringKey.SWORD_COUNT_TITLE,
-                    descriptionKey = StringKey.SWORD_COUNT_DESC,
-                    levelBadgeKey = StringKey.SWORD_BADGE,
-                    type = UpgradeType.SWORD_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf(sword.swordCount),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.sword.swordCount += 1
-                        state.sword.totalUpgrades += 1
-                        state.sword.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        // 6. Kritický zásah (max 60%)
-        if (sword.critChance < 0.60f) {
-            pool.add(
-                UpgradeOption(
-                    id = "sword_attr_crit",
-                    titleKey = StringKey.SWORD_CRIT_TITLE,
-                    descriptionKey = StringKey.SWORD_CRIT_DESC,
-                    levelBadgeKey = StringKey.SWORD_BADGE,
-                    type = UpgradeType.SWORD_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf((sword.critChance * 100).toInt()),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.sword.critChance = (state.sword.critChance + 0.15f).coerceAtMost(0.60f)
-                        state.sword.totalUpgrades += 1
-                        state.sword.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        // 7. Séria seknutí (Burst Count, max 4 seknutia za sebou)
-        if (sword.burstCount < 4) {
-            pool.add(
-                UpgradeOption(
-                    id = "sword_attr_burst",
-                    titleKey = StringKey.SWORD_BURST_TITLE,
-                    descriptionKey = StringKey.SWORD_BURST_DESC,
-                    levelBadgeKey = StringKey.SWORD_BADGE,
-                    type = UpgradeType.SWORD_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf(sword.burstCount),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.sword.burstCount += 1
-                        state.sword.totalUpgrades += 1
-                        state.sword.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        return pool
+        return listOf(createBundledUpgrade(gameState))
     }
 }

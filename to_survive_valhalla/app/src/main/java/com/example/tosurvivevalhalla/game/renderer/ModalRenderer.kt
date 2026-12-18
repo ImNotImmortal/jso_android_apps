@@ -18,6 +18,10 @@ import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.D
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBossRenderer
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBossRenderer
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runarokboss.RunarokBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runarokboss.RunarokBossRenderer
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runestoneconstruct.RunestoneConstruct
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runestoneconstruct.RunestoneConstructRenderer
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTreeRenderer
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.WalkingTreeBoss
@@ -26,6 +30,8 @@ import com.example.tosurvivevalhalla.nonplayercharacters.enemies.wildwolf.WildWo
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.wildwolf.WildWolfRenderer
 import com.example.tosurvivevalhalla.game.GameState
 import com.example.tosurvivevalhalla.game.ui.MenuLayoutConfig
+import com.example.tosurvivevalhalla.game.ui.TestInfoEnemyEntry
+import com.example.tosurvivevalhalla.game.ui.TestInfoProvider
 import com.example.tosurvivevalhalla.language.LanguageManager
 import com.example.tosurvivevalhalla.language.StringKey
 import com.example.tosurvivevalhalla.upgrades.UpgradeType
@@ -43,20 +49,24 @@ class ModalRenderer(private val hudRenderer: HudRenderer) {
     private val tundraAurochsRenderer = TundraAurochsRenderer()
     private val draugrRaiderRenderer = DraugrRaiderRenderer()
     private val draugrBonebowRenderer = DraugrBonebowRenderer()
+    private val runestoneConstructRenderer = RunestoneConstructRenderer()
     private val jotunnAurochsBossRenderer = JotunnAurochsBossRenderer()
     private val dreadJarlBossRenderer = DreadJarlBossRenderer()
     private val dreadHuntsmanBossRenderer = DreadHuntsmanBossRenderer()
+    private val runarokBossRenderer = RunarokBossRenderer()
 
     private val previewWalkingTree = WalkingTree().apply { isFacingRight = true; isMoving = false; animTime = 0.4f }
     private val previewWildWolf = WildWolf().apply { isFacingRight = true; isMoving = false; animTime = 0.6f }
     private val previewTundraAurochs = TundraAurochs().apply { isFacingRight = true; isMoving = false; animTime = 0.5f }
     private val previewDraugrRaider = DraugrRaider().apply { isFacingRight = true; isMoving = false; animTime = 0.45f }
     private val previewDraugrBonebow = DraugrBonebow().apply { isFacingRight = true; isMoving = false; animTime = 0.45f }
+    private val previewRunestoneConstruct = RunestoneConstruct().apply { isFacingRight = true; isMoving = false; animTime = 0.5f }
     private val previewWalkingTreeBoss = WalkingTreeBoss().apply { isFacingRight = true; isMoving = false; animTime = 0.4f }
     private val previewAlphaWildWolfBoss = AlphaWildWolfBoss().apply { isFacingRight = true; isMoving = false; animTime = 0.6f }
     private val previewJotunnAurochsBoss = JotunnAurochsBoss().apply { isFacingRight = true; isMoving = false; animTime = 0.5f }
     private val previewDreadJarlBoss = DreadJarlBoss().apply { isFacingRight = true; isMoving = false; animTime = 0.45f }
     private val previewDreadHuntsmanBoss = DreadHuntsmanBoss().apply { isFacingRight = true; isMoving = false; animTime = 0.45f }
+    private val previewRunarokBoss = RunarokBoss().apply { isFacingRight = true; isMoving = false; animTime = 0.5f }
 
     private val hudBgPaint = Paint().apply {
         color = Color.parseColor("#CC1E2430")
@@ -195,7 +205,7 @@ class ModalRenderer(private val hudRenderer: HudRenderer) {
         val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
         val isTestMode = gameState.isTestGameMode
         val cardWidth = 600f * scale
-        val cardHeight = (if (isTestMode) 525f else 440f) * scale
+        val cardHeight = (if (isTestMode) MenuLayoutConfig.PAUSE_CARD_HEIGHT_TEST else MenuLayoutConfig.PAUSE_CARD_HEIGHT_NORMAL) * scale
         val cardLeft = (screenWidth - cardWidth) / 2f
         val cardTop = (screenHeight - cardHeight) / 2f
 
@@ -209,42 +219,56 @@ class ModalRenderer(private val hudRenderer: HudRenderer) {
         canvas.drawText(LanguageManager.getString(StringKey.PAUSE_SUBTITLE), screenWidth / 2f, cardTop + (130f * scale), subTitlePaint)
 
         val btnTextPaint = Paint(retryBtnTextPaint).apply { textSize = 36f * scale }
+        val btnRadius = 22f * scale
 
         // 1. POKRAČOVAŤ (RESUME)
         val resumeRect = MenuLayoutConfig.getPauseResumeBtnRect(screenWidth, screenHeight, isTestMode)
-        canvas.drawRoundRect(resumeRect, 18f * scale, 18f * scale, retryBtnPaint)
+        canvas.drawRoundRect(resumeRect, btnRadius, btnRadius, retryBtnPaint)
         canvas.drawText(LanguageManager.getString(StringKey.RESUME_BUTTON), resumeRect.centerX(), resumeRect.centerY() + (12f * scale), btnTextPaint)
 
-        // 2. TEST SETTINGS
+        // 2. TEST SETTINGS a 3. TEST INFO (len v testovacom leveli)
         if (isTestMode) {
             val testSettingsRect = MenuLayoutConfig.getPauseTestSettingsBtnRect(screenWidth, screenHeight)
             val testSettingsBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.parseColor("#0284C7")
                 style = Paint.Style.FILL
             }
-            val testSettingsTextPaint = Paint(retryBtnTextPaint).apply {
+            val testBtnTextPaint = Paint(retryBtnTextPaint).apply {
                 color = Color.parseColor("#FFFFFF")
                 textSize = 36f * scale
             }
-            canvas.drawRoundRect(testSettingsRect, 18f * scale, 18f * scale, testSettingsBgPaint)
+            canvas.drawRoundRect(testSettingsRect, btnRadius, btnRadius, testSettingsBgPaint)
             canvas.drawText(
                 LanguageManager.getString(StringKey.TEST_SETTINGS_BUTTON),
                 testSettingsRect.centerX(),
                 testSettingsRect.centerY() + (12f * scale),
-                testSettingsTextPaint
+                testBtnTextPaint
+            )
+
+            val testInfoRect = MenuLayoutConfig.getPauseTestInfoBtnRect(screenWidth, screenHeight)
+            val testInfoBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.parseColor("#0D9488")
+                style = Paint.Style.FILL
+            }
+            canvas.drawRoundRect(testInfoRect, btnRadius, btnRadius, testInfoBgPaint)
+            canvas.drawText(
+                LanguageManager.getString(StringKey.TEST_INFO_BUTTON),
+                testInfoRect.centerX(),
+                testInfoRect.centerY() + (12f * scale),
+                testBtnTextPaint
             )
         }
 
         // 3. REŠTART (RESTART)
         val restartRect = MenuLayoutConfig.getPauseRestartBtnRect(screenWidth, screenHeight, isTestMode)
         val restartBgPaint = Paint().apply { color = Color.parseColor("#C62828"); style = Paint.Style.FILL }
-        canvas.drawRoundRect(restartRect, 18f * scale, 18f * scale, restartBgPaint)
+        canvas.drawRoundRect(restartRect, btnRadius, btnRadius, restartBgPaint)
         canvas.drawText(LanguageManager.getString(StringKey.RESTART_BUTTON), restartRect.centerX(), restartRect.centerY() + (12f * scale), btnTextPaint)
 
         // 4. UKONČIŤ HRU / HLAVNÉ MENU
         val exitRect = MenuLayoutConfig.getPauseExitBtnRect(screenWidth, screenHeight, isTestMode)
         val exitBgPaint = Paint().apply { color = Color.parseColor("#37474F"); style = Paint.Style.FILL }
-        canvas.drawRoundRect(exitRect, 18f * scale, 18f * scale, exitBgPaint)
+        canvas.drawRoundRect(exitRect, btnRadius, btnRadius, exitBgPaint)
         canvas.drawText(LanguageManager.getString(StringKey.EXIT_GAME_BUTTON), exitRect.centerX(), exitRect.centerY() + (12f * scale), btnTextPaint)
     }
 
@@ -366,7 +390,11 @@ class ModalRenderer(private val hudRenderer: HudRenderer) {
             )
 
             val colsInRow = if (!isBossEntry) regularEnemyCount else (enemyIds.size - regularEnemyCount)
-            tileNamePaint.textSize = if (colsInRow >= 5) 15.5f * scale else 18f * scale
+            tileNamePaint.textSize = when {
+                colsInRow >= 6 -> 13.5f * scale
+                colsInRow >= 5 -> 15.5f * scale
+                else -> 18f * scale
+            }
             tileNamePaint.color = if (isEnabled) Color.parseColor("#F8FAFC") else Color.parseColor("#94A3B8")
             canvas.drawText(
                 getTestSettingsEnemyDisplayName(typeId),
@@ -474,6 +502,248 @@ class ModalRenderer(private val hudRenderer: HudRenderer) {
         )
     }
 
+    fun renderTestInfoModal(canvas: Canvas, gameState: GameState, screenWidth: Float, screenHeight: Float) {
+        canvas.drawRect(0f, 0f, screenWidth, screenHeight, overlayPaint)
+
+        val snapshot = TestInfoProvider.buildSnapshot(gameState)
+        val scale = minOf(screenWidth / 1080f, screenHeight / 1520f).coerceAtLeast(0.45f)
+        val cardWidth = 920f * scale
+        val cardHeight = 1280f * scale
+        val cardLeft = (screenWidth - cardWidth) / 2f
+        val cardTop = (screenHeight - cardHeight) / 2f
+
+        val cardRect = RectF(cardLeft, cardTop, cardLeft + cardWidth, cardTop + cardHeight)
+        canvas.drawRoundRect(cardRect, 24f * scale, 24f * scale, hudBgPaint)
+
+        val cardBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#334155")
+            style = Paint.Style.STROKE
+            strokeWidth = 3f * scale
+        }
+        canvas.drawRoundRect(cardRect, 24f * scale, 24f * scale, cardBorderPaint)
+
+        val titlePaint = Paint(pauseTitlePaint).apply { textSize = 42f * scale }
+        canvas.drawText(LanguageManager.getString(StringKey.TEST_INFO_TITLE), screenWidth / 2f, cardTop + (54f * scale), titlePaint)
+
+        // Súhrnná lišta hráča (aktuálne HP, regenerácia, level, čas)
+        val contentLeft = cardLeft + (40f * scale)
+        val contentRight = cardLeft + cardWidth - (40f * scale)
+        val contentWidth = contentRight - contentLeft
+        val playerChipRect = RectF(contentLeft, cardTop + (72f * scale), contentRight, cardTop + (120f * scale))
+        val chipBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#DD102638")
+            style = Paint.Style.FILL
+        }
+        val chipBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#0D9488")
+            style = Paint.Style.STROKE
+            strokeWidth = 2.4f * scale
+        }
+        canvas.drawRoundRect(playerChipRect, 14f * scale, 14f * scale, chipBgPaint)
+        canvas.drawRoundRect(playerChipRect, 14f * scale, 14f * scale, chipBorderPaint)
+
+        val totalSec = snapshot.player.survivalTimeSeconds.toInt().coerceAtLeast(0)
+        val timeText = String.format(Locale.US, "%02d:%02d", totalSec / 60, totalSec % 60)
+        val playerInfoText = String.format(
+            Locale.US,
+            "HP %.0f/%.0f   |   Regen %.2f/s   |   Lvl %d   |   %s",
+            snapshot.player.hp,
+            snapshot.player.maxHp,
+            snapshot.player.regenPerSecond,
+            snapshot.player.level,
+            timeText
+        )
+        val playerChipTextPaint = Paint(labelPaint).apply {
+            color = Color.parseColor("#E2E8F0")
+            textSize = 22f * scale
+            textAlign = Paint.Align.CENTER
+        }
+        canvas.drawText(playerInfoText, playerChipRect.centerX(), playerChipRect.centerY() + (8f * scale), playerChipTextPaint)
+
+        // Sekcia 1: Nepriatelia (vľavo) & Bossovia (vpravo) — 6 riadkov × 2 stĺpce
+        val colGap = 18f * scale
+        val colWidth = (contentWidth - colGap) / 2f
+        val leftColX = contentLeft
+        val rightColX = contentLeft + colWidth + colGap
+
+        val sectionPaint = Paint(labelPaint).apply {
+            color = Color.parseColor("#94A3B8")
+            textSize = 20f * scale
+            textAlign = Paint.Align.LEFT
+        }
+        canvas.drawText(LanguageManager.getString(StringKey.TEST_INFO_ENEMIES_LABEL), leftColX, cardTop + (154f * scale), sectionPaint)
+        canvas.drawText(LanguageManager.getString(StringKey.TEST_INFO_BOSSES_LABEL), rightColX, cardTop + (154f * scale), sectionPaint)
+
+        val rowHeight = 56f * scale
+        val rowGap = 6f * scale
+        val rowsStartTop = cardTop + (166f * scale)
+
+        val rowBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        val rowBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 2f * scale
+        }
+        val rowNamePaint = Paint(labelPaint).apply {
+            textSize = 18f * scale
+            textAlign = Paint.Align.LEFT
+        }
+        val rowHpPaint = Paint(labelPaint).apply {
+            textSize = 18f * scale
+            textAlign = Paint.Align.RIGHT
+        }
+        val rowDmgPaint = Paint(textPaint).apply {
+            textSize = 15.5f * scale
+            textAlign = Paint.Align.LEFT
+        }
+
+        fun drawEnemyRow(entry: TestInfoEnemyEntry, left: Float, top: Float) {
+            val rect = RectF(left, top, left + colWidth, top + rowHeight)
+            val isHighlighted = entry.isEnabled || entry.activeCount > 0
+            rowBgPaint.color = when {
+                entry.isBoss && entry.activeCount > 0 -> Color.parseColor("#EE332610")
+                isHighlighted -> Color.parseColor("#EE142B24")
+                else -> Color.parseColor("#DD18202C")
+            }
+            rowBorderPaint.color = when {
+                entry.isBoss && entry.activeCount > 0 -> Color.parseColor("#FACC15")
+                isHighlighted -> Color.parseColor("#22C55E")
+                else -> Color.parseColor("#334155")
+            }
+            canvas.drawRoundRect(rect, 11f * scale, 11f * scale, rowBgPaint)
+            canvas.drawRoundRect(rect, 11f * scale, 11f * scale, rowBorderPaint)
+
+            val padX = 11f * scale
+            val nameWithCount = if (entry.activeCount > 0) "${entry.name} (${entry.activeCount})" else entry.name
+            rowNamePaint.color = when {
+                entry.isBoss && isHighlighted -> Color.parseColor("#FDE047")
+                isHighlighted -> Color.parseColor("#F8FAFC")
+                else -> Color.parseColor("#94A3B8")
+            }
+            canvas.drawText(nameWithCount, left + padX, top + (23f * scale), rowNamePaint)
+
+            rowHpPaint.color = when {
+                entry.isBoss && entry.activeCount > 0 -> Color.parseColor("#FB923C")
+                isHighlighted -> Color.parseColor("#4ADE80")
+                else -> Color.parseColor("#CBD5E1")
+            }
+            canvas.drawText(entry.hpText, left + colWidth - padX, top + (23f * scale), rowHpPaint)
+
+            rowDmgPaint.color = if (isHighlighted) Color.parseColor("#E2E8F0") else Color.parseColor("#94A3B8")
+            canvas.drawText(entry.damageText, left + padX, top + (45f * scale), rowDmgPaint)
+        }
+
+        for (i in snapshot.regularEnemies.indices) {
+            val rowTop = rowsStartTop + i * (rowHeight + rowGap)
+            drawEnemyRow(snapshot.regularEnemies[i], leftColX, rowTop)
+        }
+        for (i in snapshot.bossEnemies.indices) {
+            val rowTop = rowsStartTop + i * (rowHeight + rowGap)
+            drawEnemyRow(snapshot.bossEnemies[i], rightColX, rowTop)
+        }
+
+        // Oddeľovacia čiara medzi nepriateľmi a útokmi hráča
+        val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#334155")
+            style = Paint.Style.STROKE
+            strokeWidth = 2f * scale
+        }
+        val dividerY = cardTop + (550f * scale)
+        canvas.drawLine(contentLeft, dividerY, contentRight, dividerY, dividerPaint)
+
+        // Sekcia 2: Aktuálne hodnoty všetkých 9 útokov hráča (mriežka 3 × 3)
+        canvas.drawText(LanguageManager.getString(StringKey.TEST_INFO_WEAPONS_LABEL), contentLeft, cardTop + (580f * scale), sectionPaint)
+
+        val wGapX = 16f * scale
+        val wGapY = 14f * scale
+        val wCardW = (contentWidth - 2f * wGapX) / 3f
+        val wCardH = 174f * scale
+        val wGridTop = cardTop + (594f * scale)
+
+        val weaponBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        val weaponBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        val weaponTitlePaint = Paint(labelPaint).apply {
+            textSize = 18.5f * scale
+            textAlign = Paint.Align.LEFT
+        }
+        val weaponPillBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        val weaponPillTextPaint = Paint(labelPaint).apply {
+            textSize = 14f * scale
+            textAlign = Paint.Align.CENTER
+        }
+        val weaponPrimaryPaint = Paint(labelPaint).apply {
+            textSize = 19f * scale
+            textAlign = Paint.Align.LEFT
+        }
+        val weaponDetailPaint = Paint(textPaint).apply {
+            textSize = 16f * scale
+            textAlign = Paint.Align.LEFT
+        }
+
+        for (i in snapshot.weapons.indices) {
+            val weapon = snapshot.weapons[i]
+            val row = i / 3
+            val col = i % 3
+            val left = contentLeft + col * (wCardW + wGapX)
+            val top = wGridTop + row * (wCardH + wGapY)
+            val wRect = RectF(left, top, left + wCardW, top + wCardH)
+
+            weaponBgPaint.color = if (weapon.isUnlocked) Color.parseColor("#EE143322") else Color.parseColor("#DD18202C")
+            weaponBorderPaint.color = if (weapon.isUnlocked) Color.parseColor("#22C55E") else Color.parseColor("#334155")
+            weaponBorderPaint.strokeWidth = (if (weapon.isUnlocked) 3.2f else 2f) * scale
+            canvas.drawRoundRect(wRect, 14f * scale, 14f * scale, weaponBgPaint)
+            canvas.drawRoundRect(wRect, 14f * scale, 14f * scale, weaponBorderPaint)
+
+            // Malá ikona zbrane vľavo hore
+            val iconSize = 36f * scale
+            val iconRect = RectF(left + (10f * scale), top + (10f * scale), left + (10f * scale) + iconSize, top + (10f * scale) + iconSize)
+            canvas.save()
+            canvas.clipRect(iconRect)
+            hudRenderer.drawUpgradeIcon(canvas, weapon.type, iconRect)
+            canvas.restore()
+
+            // Stavový odznak (LVL X (u/7) alebo OFF) vpravo hore
+            val pillText = if (weapon.isUnlocked) "L${weapon.level} (${weapon.totalUpgrades}/${weapon.maxUpgrades})" else "OFF"
+            val pillW = (if (weapon.isUnlocked) 82f else 48f) * scale
+            val pillH = 24f * scale
+            val pillRect = RectF(wRect.right - (10f * scale) - pillW, top + (11f * scale), wRect.right - (10f * scale), top + (11f * scale) + pillH)
+            weaponPillBgPaint.color = if (weapon.isUnlocked) Color.parseColor("#16A34A") else Color.parseColor("#334155")
+            canvas.drawRoundRect(pillRect, 8f * scale, 8f * scale, weaponPillBgPaint)
+            weaponPillTextPaint.color = if (weapon.isUnlocked) Color.parseColor("#FFFFFF") else Color.parseColor("#94A3B8")
+            canvas.drawText(pillText, pillRect.centerX(), pillRect.centerY() + (5f * scale), weaponPillTextPaint)
+
+            // Názov zbrane
+            weaponTitlePaint.color = if (weapon.isUnlocked) Color.parseColor("#F8FAFC") else Color.parseColor("#94A3B8")
+            canvas.drawText(getTestSettingsWeaponDisplayName(weapon.type), left + (12f * scale), top + (70f * scale), weaponTitlePaint)
+
+            // Hlavný riadok (DMG + Kadencia / Cooldown)
+            weaponPrimaryPaint.color = if (weapon.isUnlocked) Color.parseColor("#FACC15") else Color.parseColor("#64748B")
+            canvas.drawText(weapon.primaryLine, left + (12f * scale), top + (102f * scale), weaponPrimaryPaint)
+
+            // Detailné atribúty (2 riadky)
+            weaponDetailPaint.color = if (weapon.isUnlocked) Color.parseColor("#E2E8F0") else Color.parseColor("#64748B")
+            canvas.drawText(weapon.secondaryLine, left + (12f * scale), top + (131f * scale), weaponDetailPaint)
+            canvas.drawText(weapon.tertiaryLine, left + (12f * scale), top + (156f * scale), weaponDetailPaint)
+        }
+
+        // Tlačidlo SPÄŤ
+        val backRect = MenuLayoutConfig.getTestInfoBackBtnRect(screenWidth, screenHeight)
+        val backBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#455A64")
+            style = Paint.Style.FILL
+        }
+        val backTextPaint = Paint(retryBtnTextPaint).apply {
+            color = Color.parseColor("#FFFFFF")
+            textSize = 32f * scale
+        }
+        canvas.drawRoundRect(backRect, 18f * scale, 18f * scale, backBgPaint)
+        canvas.drawText(
+            LanguageManager.getString(StringKey.BACK_BUTTON),
+            backRect.centerX(),
+            backRect.centerY() + (11f * scale),
+            backTextPaint
+        )
+    }
+
     private fun drawTestSettingsEnemyIcon(canvas: Canvas, typeId: String, cx: Float, cy: Float, scale: Float) {
         when (typeId) {
             WalkingTree.Config.typeId -> {
@@ -501,6 +771,11 @@ class ModalRenderer(private val hudRenderer: HudRenderer) {
                 previewDraugrBonebow.y = cy + (3f * scale)
                 draugrBonebowRenderer.drawDraugrBonebow(canvas, previewDraugrBonebow, 78f * scale)
             }
+            RunestoneConstruct.Config.typeId -> {
+                previewRunestoneConstruct.x = cx
+                previewRunestoneConstruct.y = cy + (3f * scale)
+                runestoneConstructRenderer.drawRunestoneConstruct(canvas, previewRunestoneConstruct, 66f * scale)
+            }
             WalkingTreeBoss.Config.typeId -> {
                 previewWalkingTreeBoss.x = cx
                 previewWalkingTreeBoss.y = cy + (2f * scale)
@@ -526,6 +801,11 @@ class ModalRenderer(private val hudRenderer: HudRenderer) {
                 previewDreadHuntsmanBoss.y = cy + (4f * scale)
                 dreadHuntsmanBossRenderer.drawDreadHuntsmanBoss(canvas, previewDreadHuntsmanBoss, 38f * scale, 0.45f)
             }
+            RunarokBoss.Config.typeId -> {
+                previewRunarokBoss.x = cx
+                previewRunarokBoss.y = cy + (4f * scale)
+                runarokBossRenderer.drawRunarokBoss(canvas, previewRunarokBoss, 33f * scale, 0.5f)
+            }
         }
     }
 
@@ -536,11 +816,13 @@ class ModalRenderer(private val hudRenderer: HudRenderer) {
             TundraAurochs.Config.typeId -> "Tundrový zubor"
             DraugrRaider.Config.typeId -> "Draugr Bojovník"
             DraugrBonebow.Config.typeId -> "Draugr Bonebow"
+            RunestoneConstruct.Config.typeId -> "Runový Golem"
             WalkingTreeBoss.Config.typeId -> WalkingTreeBoss.BOSS_NAME
             AlphaWildWolfBoss.Config.typeId -> AlphaWildWolfBoss.BOSS_NAME
             JotunnAurochsBoss.Config.typeId -> JotunnAurochsBoss.BOSS_NAME
             DreadJarlBoss.Config.typeId -> DreadJarlBoss.BOSS_NAME
             DreadHuntsmanBoss.Config.typeId -> DreadHuntsmanBoss.BOSS_NAME
+            RunarokBoss.Config.typeId -> RunarokBoss.BOSS_NAME
             else -> typeId
         }
     }
@@ -842,20 +1124,24 @@ class ModalRenderer(private val hudRenderer: HudRenderer) {
         lineHeight: Float,
         paint: Paint
     ) {
-        val words = text.split(" ")
+        val paragraphs = text.split("\n")
         val lines = mutableListOf<String>()
-        var currentLine = StringBuilder()
 
-        for (word in words) {
-            val testLine = if (currentLine.isEmpty()) word else "$currentLine $word"
-            if (paint.measureText(testLine) <= maxWidth) {
-                currentLine.append(if (currentLine.isEmpty()) word else " $word")
-            } else {
-                if (currentLine.isNotEmpty()) lines.add(currentLine.toString())
-                currentLine = StringBuilder(word)
+        for (paragraph in paragraphs) {
+            val words = paragraph.split(" ")
+            var currentLine = StringBuilder()
+
+            for (word in words) {
+                val testLine = if (currentLine.isEmpty()) word else "$currentLine $word"
+                if (paint.measureText(testLine) <= maxWidth) {
+                    currentLine.append(if (currentLine.isEmpty()) word else " $word")
+                } else {
+                    if (currentLine.isNotEmpty()) lines.add(currentLine.toString())
+                    currentLine = StringBuilder(word)
+                }
             }
+            if (currentLine.isNotEmpty()) lines.add(currentLine.toString())
         }
-        if (currentLine.isNotEmpty()) lines.add(currentLine.toString())
 
         var currentY = y
         for (line in lines) {

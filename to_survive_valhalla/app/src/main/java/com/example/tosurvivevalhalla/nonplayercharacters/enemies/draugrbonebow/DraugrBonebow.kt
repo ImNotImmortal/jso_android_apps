@@ -13,7 +13,7 @@ import kotlin.math.sqrt
  * Bežný strelecký nepriateľ — **Draugr Lukostrelec** (*Draugr Bonebow*).
  *
  * Vyziabnutý kostlivý lovec s rohovým lukom (model č. 1 *Classic Draugr Bonebow*):
- * - Základné HP: `4`.
+ * - Základné HP: `5`.
  * - Základná rýchlosť: `155 px/s`.
  * - Kolízny polomer: `34 px`.
  * - Bojový odstup: udržiava si od hrdinu vzdialenosť `380–520 px` (pri priblížení ustupuje,
@@ -204,7 +204,7 @@ class DraugrBonebow(
     }
 
     companion object {
-        const val BASE_HP: Int = 4
+        const val BASE_HP: Int = 5
         const val BASE_SPEED: Float = 155f
         const val BASE_RADIUS: Float = 34f
         const val BASE_CONTACT_DAMAGE: Float = 1.0f

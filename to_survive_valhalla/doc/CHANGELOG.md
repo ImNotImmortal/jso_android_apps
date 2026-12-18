@@ -32,8 +32,25 @@ Dokumentácia pravidiel verzovania a prehľad zmien medzi jednotlivými verziami
     1. **Prekliaty šíp:** Priamy výstrel rýchleho prierazného šípu smerom na hráča po `0.45 s` natiahnutí tetivy (`3.0 HP`), ktorý letí do nekonečna a v celej svojej trajektórii zanecháva na `5.0 s` horiacu zem (`CursedArrowFireTrail`, `1.0 HP` každých `0.5 s` = `2.0 HP/s`).
     2. **Vejárová salva (3 šípy):** Vystrelí naraz 3 šípy v rozptyle `30°` (`-15°`, `0°`, `+15°`) za `3.0 HP` každý.
     3. **Dážď kostných šípov:** Vystrelí do vzduchu, vyznačí na zemi **3 kruhy naraz** (`polomer 110 px`) v okolí hráča (`BoneArrowRainZone`) a po `1.0 s` dopadne salva šípov za `6.0 HP`.
+* **Nový bežný nepriateľ — Runový Golem (`RunestoneConstruct`):**
+  * Ťažký obrnený konštrukt z levitujúcich machových žulových blokov a modrého runového jadra (*Classic Runestone Construct* v `RunestoneConstructRenderer`) so základnými `24 HP`, rýchlosťou `95 px/s`, polomerom `50 px`, ťažkým úderom kamennou päsťou (`5.0 HP` každých `1.5 s`) a limitom `maxActiveCount = 15`.
+* **Nový boss — Runarok (`RunarokBoss`):**
+  * 2× väčší prastarý runový titán (model B1 *Ancient Runestone Titan* v `RunarokBossRenderer`) s `15×` škálovaným HP `RunestoneConstruct` (`360 HP` základ), rýchlosťou `95 px/s`, polomerom `100 px`, `4` orbitujúcimi mini obeliskami a 3 útokmi:
+    1. **Rotujúce runové lúče:** Zastaví sa na `3.0 s` a vysiela `2` protiľahlé modré energetické lúče (`dĺžka 340 px`), ktoré sa pomaly otáčajú okolo golema (`3.0 HP / 0.4 s`).
+    2. **Seizmický kruh:** Udrie päsťami do zeme a vytvorí expandujúci prstenec energie (`SeismicRingWave`, polomer `80 → 360 px`, `5.0 HP`), ktorý sa šíri von.
+    3. **Runová mína:** Položí na zem svietiaci kamenný znak (`RunestoneMine`), ktorý zostane uložený `10.0 s` a vybuchne po `10.0 s` alebo pri stúpení hráča (`polomer 100 px`, `6.0 HP` hráčovi aj nepriateľom v dosahu); pri `≤ 50 % HP` bossa položí naraz **3 míny**.
+* **Nový systém vylepšení útokov (max 7×, 3 zlepšenia na kartu):**
+  * Každý z 9 aktívnych útokov hráča je možné vylepšiť maximálne **7-krát** (`MAX_WEAPON_UPGRADES = 7`, odznaky `(%d/7)` v EN/SK/CS).
+  * Každá karta vylepšenia odomknutej zbrane (`WeaponUpgradeBundleBuilder`) aplikuje **3 zlepšenia naraz**: 1. vždy poškodenie `+1` až `+3` HP, 2. náhodné zo všetkých dostupných atribútov vrátane poškodenia (`+1` až `+3` HP) a 3. vždy iné ako poškodenie (poškodenie teda max 2× za kartu, pri rešpektovaní limitov atribútov).
+  * V jednej Level Up ponuke sa tá istá zbraň môže objaviť aj viackrát s garantovane odlišnými kombináciami (`bundleSignature`); `ModalRenderer` zalamuje odrážky (`\n`) na samostatné riadky.
+* **Vyváženie hráča, HP nepriateľov a bossov (Variant A):**
+  * **Hráč a štart:** Zvýšená pasívna regenerácia na `0.25 HP/s` (`15 HP/min`), okamžité vyliečenie **`+25 HP`** po zabití ľubovoľného bossa (`GameState.BOSS_KILL_HEAL_AMOUNT`), oneskorenie prvého kontaktného zásahu nepriateľa `initialAttackDelay = 0.25 s` a základné poškodenie Luku (`Bow`) zvýšené z `1` na **`2 HP`**.
+  * **3 tiery základného HP nepriateľov:** `WalkingTree = 3`, `WildWolf = 4`, `DraugrBonebow = 5`, `TundraAurochs = 7`, `DraugrRaider = 8`, `RunestoneConstruct = 16`.
+  * **HP násobky bossov:** `Skorgmör = 30×` (`90` základ), `Alfa Wild Wolf = 30×` (`120`), `Dread Huntsman = 28×` (`140`), `Jotunn Aurochs = 28×` (`196`), `Dread Jarl = 28×` (`224`), `Runarok = 20×` (`320`).
 * **Hráč (`Player`):** Pridaná podpora plynulého odhodenia (`applyKnockback`), rešpektujúca kolízie so stenami.
-* **Testovací režim a testy:** Rozšírenie `TestingLevel`, `DefaultSurvivalLevel` a `TEST SETTINGS` na symetrickú 5×2 mriežku 10 prepínačov (5 bežných nepriateľov + 5 bossov); rozšírená sada unit testov na **150 testov**.
+* **Testovací režim (`TEST INFO`) a testy:**
+  * Pridané nové tlačidlo **`TEST INFO`** do pauzového modalu v testovacom leveli (`TestingLevel`), ktoré zobrazuje aktuálne škálované aj živé HP a poškodenia všetkých 12 nepriateľov/bossov, stav hráča (`HP`, regenerácia, level, čas) a aktuálne štatistiky všetkých 9 útokov hráča (`TestInfoProvider`).
+  * Rozšírenie `TestingLevel`, `DefaultSurvivalLevel` a `TEST SETTINGS` na symetrickú mriežku 12 prepínačov (6 bežných nepriateľov + 6 bossov); rozšírená sada unit testov na **169 testov**.
 
 ---
 

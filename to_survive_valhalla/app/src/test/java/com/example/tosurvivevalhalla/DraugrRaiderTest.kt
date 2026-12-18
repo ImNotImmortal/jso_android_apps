@@ -17,7 +17,7 @@ class DraugrRaiderTest {
         val cfg = DraugrRaider.Config
         assertEquals("draugr_raider", cfg.typeId)
         assertEquals("Draugr Bojovník", cfg.name)
-        assertEquals(6, cfg.baseHp)
+        assertEquals(8, cfg.baseHp)
         assertEquals(175f, cfg.speed, 0.001f)
         assertEquals(38f, cfg.radius, 0.001f)
         assertEquals(2.0f, cfg.damagePerSecond, 0.001f)
@@ -27,8 +27,8 @@ class DraugrRaiderTest {
         assertFalse(cfg.isBoss)
 
         val draugr = DraugrRaider()
-        assertEquals(6, draugr.hp)
-        assertEquals(6, draugr.maxHp)
+        assertEquals(8, draugr.hp)
+        assertEquals(8, draugr.maxHp)
         assertEquals(175f, draugr.speed, 0.001f)
         assertEquals(38f, draugr.radius, 0.001f)
         assertEquals(2.0f, draugr.attackDamage, 0.001f)
@@ -83,7 +83,7 @@ class DraugrRaiderTest {
             deadY = y
         }
 
-        draugr.takeDamage(5)
+        draugr.takeDamage(7)
         assertTrue(draugr.isAlive)
         assertEquals(1, draugr.hp)
 
@@ -115,7 +115,7 @@ class DraugrRaiderTest {
 
         assertEquals(15, spawner.enemies.size)
         assertTrue(spawner.enemies.all { it is DraugrRaider && it.typeId == DraugrRaider.Config.typeId })
-        assertTrue(spawner.enemies.all { it.maxHp == 6 })
+        assertTrue(spawner.enemies.all { it.maxHp == 8 })
         assertTrue(spawner.enemies.all { it.speed == 175f })
         assertTrue(spawner.enemies.all { it.radius == 38f })
     }

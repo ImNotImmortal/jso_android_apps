@@ -15,7 +15,7 @@ Súbory v kóde:
 
 | Atribút | Základná hodnota | Max úroveň / Limit | Popis účinku |
 | :--- | :--- | :--- | :--- |
-| **`totalUpgrades`** | `0` | `15` | Celkový počet aplikovaných vylepšení padajúcej sekery. |
+| **`totalUpgrades`** | `0` | `7` | Celkový počet aplikovaných balíkových vylepšení padajúcej sekery (každé aplikuje 3 efekty). |
 | **`shotsPerSecond`** | `0.40 /s` | Bez pevného limitu | Kadencia vrhov (1 vrh každé **2.5 sekundy**). |
 | **`damage`** | `3 HP` | Bez pevného limitu | Poškodenie pri dopade/zásahu na nepriateľa. |
 | **`pierceCount`** | `0` | `3 nepriatelia` | Počet dodatočných nepriateľov, cez ktorých sekera prejde pri páde (penetrácia/prieraznosť). |

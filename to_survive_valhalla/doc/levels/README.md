@@ -59,8 +59,13 @@ Každé pravidlo v `spawnRules` obaľuje `EnemyTypeConfig` a pridáva levelové 
 2. 🧪 **Test Level (`levels/testing/TestingLevel.kt`):**
    * Spúšťa sa z hlavného menu tlačidlom **`TEST HRA`**.
    * Začína bez automatického spawnovania nepriateľov, povoľuje viacerých bossov naraz (`allowMultipleBossesSimultaneously = true`, `bossCooldownAfterDeathSeconds = 0f`) a obchádza požiadavky na zabitia (`bypassKillRequirement = true`).
-   * V pauzovom menu sprístupňuje okno **TEST SETTINGS** s 2 sekciami:
-     * **Nepriatelia a bossovia (10 prepínačov, 5×2):** `WalkingTree`, `WildWolf`, `TundraAurochs`, `DraugrRaider`, `DraugrBonebow`, `WalkingTreeBoss`, `AlphaWildWolfBoss`, `JotunnAurochsBoss`, `DreadJarlBoss`, `DreadHuntsmanBoss`. Po kliknutí na **POTVRDIŤ** (`confirmTestSettings()`) sa každý zapnutý boss, ktorý už medzitým v hre zomrel, znova spawne bez duplikovania živých bossov (`refreshEnabledTestBossSpawns()`).
-     * **Aktívne útoky / kúzla (9 prepínačov):** `Bow`, `Throwing Axe`, `Sword`, `Flame Spheres`, `Mjolnir`, `Falling Axe`, `Fireball`, `Chain Lightning`, `Thunderstrike`.
+   * V pauzovom menu sprístupňuje dve testovacie okná:
+     * **TEST SETTINGS:** 2 sekcie prepínačov:
+       * **Nepriatelia a bossovia (12 prepínačov, 6 + 6):** `WalkingTree`, `WildWolf`, `TundraAurochs`, `DraugrRaider`, `DraugrBonebow`, `RunestoneConstruct`, `WalkingTreeBoss`, `AlphaWildWolfBoss`, `JotunnAurochsBoss`, `DreadJarlBoss`, `DreadHuntsmanBoss`, `RunarokBoss`. Po kliknutí na **POTVRDIŤ** (`confirmTestSettings()`) sa každý zapnutý boss, ktorý už medzitým v hre zomrel, znova spawne bez duplikovania živých bossov (`refreshEnabledTestBossSpawns()`).
+       * **Aktívne útoky / kúzla (9 prepínačov):** `Bow`, `Throwing Axe`, `Sword`, `Flame Spheres`, `Mjolnir`, `Falling Axe`, `Fireball`, `Chain Lightning`, `Thunderstrike`.
+     * **TEST INFO:** Živý prehľad aktuálnych bojových hodnôt (`TestInfoProvider` + `ModalRenderer.renderTestInfoModal`):
+       * Stav hráča (`HP / maxHP`, regenerácia `HP/s`, level a čas prežitia).
+       * Všetkých 6 bežných nepriateľov a 6 bossov s aktuálnym škálovaným HP (pre živých bossov aj presné zvyšné `current/max HP`), počtom aktívnych kusov a prehľadom ich kontaktného aj špeciálneho poškodenia.
+       * Všetkých 9 útokov hráča so stavom odomknutia (`L{lvl} (u/7)` / `OFF`), aktuálnym poškodením, kadenciou/cooldownom a všetkými vylepšenými parametrami.
 3. ♾️ **Valhalla Survival (`levels/defaultsurvival/DefaultSurvivalLevel.kt`):**
-   * Predvolený nekonečný survival level so základnými pravidlami pre všetkých 10 nepriateľov/bossov (pripravený pre tlačidlo `ZAČAŤ NOVÚ HRU`, ktoré je v hlavnom menu momentálne neaktívne).
+   * Predvolený nekonečný survival level so základnými pravidlami pre všetkých 12 nepriateľov/bossov (pripravený pre tlačidlo `ZAČAŤ NOVÚ HRU`, ktoré je v hlavnom menu momentálne neaktívne).

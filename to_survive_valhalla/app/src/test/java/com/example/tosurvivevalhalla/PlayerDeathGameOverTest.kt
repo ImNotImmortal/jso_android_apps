@@ -1,6 +1,9 @@
 package com.example.tosurvivevalhalla
 
 import com.example.tosurvivevalhalla.game.GameState
+import com.example.tosurvivevalhalla.levels.testing.TestingLevel
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.WalkingTreeBoss
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -56,19 +59,19 @@ class PlayerDeathGameOverTest {
     }
 
     @Test
-    fun playerRegeneratesPointOneHpPerSecondUpToMaxHpAndNotWhenDead() {
+    fun playerRegeneratesPointTwoFiveHpPerSecondUpToMaxHpAndNotWhenDead() {
         val state = GameState().apply {
             screenWidth = 1080
             screenHeight = 2400
         }
-        assertEquals(0.1f, state.player.hpRegenPerSecond, 0.0001f)
+        assertEquals(0.25f, state.player.hpRegenPerSecond, 0.0001f)
 
-        // Zraníme hráča na 80 HP a simulujeme 10 sekúnd -> +1.0 HP (81.0 HP)
+        // Zraníme hráča na 80 HP a simulujeme 10 sekúnd -> +2.5 HP (82.5 HP)
         state.player.takeDamage(20f)
         assertEquals(80f, state.player.hp, 0.001f)
 
         repeat(20) { state.player.update(0.5f, 0f, 0f) }
-        assertEquals(81f, state.player.hp, 0.001f)
+        assertEquals(82.5f, state.player.hp, 0.001f)
 
         // Pri takmer plnom HP regenerácia nikdy nepresiahne maxHp
         state.player.hp = 99.95f
@@ -82,9 +85,42 @@ class PlayerDeathGameOverTest {
         assertEquals(0f, state.player.hp, 0.001f)
         assertTrue(state.player.isDead)
 
-        // Reset obnoví základnú hodnotu hpRegenPerSecond (0.1 HP/s)
+        // Reset obnoví základnú hodnotu hpRegenPerSecond (0.25 HP/s)
         state.player.hpRegenPerSecond = 2.5f
         state.player.reset()
-        assertEquals(0.1f, state.player.hpRegenPerSecond, 0.0001f)
+        assertEquals(0.25f, state.player.hpRegenPerSecond, 0.0001f)
+    }
+
+    @Test
+    fun killingBossHealsPlayerBy25HpWithoutExceedingMaxHp() {
+        val state = GameState(initialLevel = TestingLevel).apply {
+            screenWidth = 1080
+            screenHeight = 2400
+            player.hpRegenPerSecond = 0f
+        }
+
+        // Bežný nepriateľ pri smrti hráča nelieči
+        state.enemySpawner.toggleTestEnemySpawn(WalkingTree.Config.typeId)
+        state.update(0.6f)
+        val regularEnemy = state.enemySpawner.enemies.first { !it.isBoss }
+        state.player.takeDamage(40f)
+        assertEquals(60f, state.player.hp, 0.01f)
+
+        regularEnemy.takeDamage(10_000)
+        assertEquals(60f, state.player.hp, 0.01f)
+
+        // Zabitie bossa vylieči hráča presne o +25 HP (60 -> 85 HP)
+        state.enemySpawner.toggleTestEnemySpawn(WalkingTreeBoss.Config.typeId)
+        state.update(0.1f)
+        val boss = state.enemySpawner.enemies.first { it.isBoss }
+        boss.takeDamage(100_000)
+        assertEquals(85f, state.player.hp, 0.01f)
+
+        // Ďalšie zabitie bossa nepresiahne maxHp (85 + 25 -> 100 HP)
+        state.enemySpawner.refreshEnabledTestBossSpawns()
+        state.update(0.1f)
+        val secondBoss = state.enemySpawner.enemies.first { it.isBoss && it.isAlive }
+        secondBoss.takeDamage(100_000)
+        assertEquals(100f, state.player.hp, 0.01f)
     }
 }

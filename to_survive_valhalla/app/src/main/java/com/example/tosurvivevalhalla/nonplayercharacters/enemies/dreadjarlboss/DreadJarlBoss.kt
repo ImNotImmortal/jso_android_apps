@@ -515,7 +515,7 @@ class DreadJarlBoss(
     companion object {
         const val BOSS_NAME: String = "Dread Jarl"
         const val SIZE_MULTIPLIER: Float = 2.0f
-        const val HP_MULTIPLIER_OF_DRAUGR_RAIDER: Int = 15
+        const val HP_MULTIPLIER_OF_DRAUGR_RAIDER: Int = 28
         const val REQUIRED_DRAUGR_RAIDER_KILLS: Int = 100
         const val BASE_SPEED: Float = DraugrRaider.BASE_SPEED
         const val BASE_CRIT_CHANCE: Float = DraugrRaider.BASE_CRIT_CHANCE

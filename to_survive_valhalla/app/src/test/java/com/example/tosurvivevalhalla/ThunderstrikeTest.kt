@@ -113,13 +113,18 @@ class ThunderstrikeTest {
         state.thunderstrike.isUnlocked = true
 
         val options = ThunderstrikeUpgrades.getAvailableUpgrades(state)
-        assertTrue(options.isNotEmpty())
-        assertTrue(options.all { it.type == UpgradeType.THUNDERSTRIKE_UPGRADE })
+        assertEquals(1, options.size)
+        val bundle = options.first()
+        assertEquals(UpgradeType.THUNDERSTRIKE_UPGRADE, bundle.type)
+        assertEquals(3, bundle.effects.size)
+        assertTrue(bundle.effects[0].isDamage)
+        assertTrue(bundle.effects[0].damageBonus in 1..3)
+        assertFalse(bundle.effects[2].isDamage)
 
-        val dmgUpgrade = options.first { it.id == "thunderstrike_attr_damage" }
+        val expectedDmgBonus = bundle.effects.filter { it.isDamage }.sumOf { it.damageBonus }
         val prevDmg = state.thunderstrike.damage
-        dmgUpgrade.applyUpgrade(state)
-        assertEquals(prevDmg + 2, state.thunderstrike.damage)
+        bundle.applyUpgrade(state)
+        assertEquals(prevDmg + expectedDmgBonus, state.thunderstrike.damage)
         assertEquals(1, state.thunderstrike.totalUpgrades)
         assertEquals(2, state.thunderstrike.level)
     }

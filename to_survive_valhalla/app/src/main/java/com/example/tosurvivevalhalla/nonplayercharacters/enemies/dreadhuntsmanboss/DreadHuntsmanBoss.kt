@@ -398,7 +398,7 @@ class DreadHuntsmanBoss(
     companion object {
         const val BOSS_NAME: String = "Dread Huntsman"
         const val SIZE_MULTIPLIER: Float = 2.0f
-        const val HP_MULTIPLIER_OF_DRAUGR_BONEBOW: Int = 15
+        const val HP_MULTIPLIER_OF_DRAUGR_BONEBOW: Int = 28
         const val REQUIRED_DRAUGR_BONEBOW_KILLS: Int = 100
         const val BASE_SPEED: Float = DraugrBonebow.BASE_SPEED
         const val BASE_CONTACT_DAMAGE: Float = 2.0f

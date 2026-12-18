@@ -6,7 +6,7 @@ import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemyTypeConfig
 
 /**
  * Bežný nepriateľ — **Tundrový zubor** (*Tundra Aurochs*).
- * - Základné HP: `5`.
+ * - Základné HP: `7`.
  * - Základná rýchlosť: `180 px/s`, každých `5.0 s` sa na `2.0 s` zrýchli na `220 px/s`.
  * - Regenerácia životov: `0.5 HP` každú sekundu.
  * - Kontaktné poškodenie: `2.0 HP` každú sekundu.
@@ -135,7 +135,7 @@ class TundraAurochs(
         val BASE_CONFIG = EnemyBaseConfig(
             typeId = "tundra_aurochs",
             name = "Tundrový zubor",
-            baseHp = 5,
+            baseHp = 7,
             baseSpeed = BASE_SPEED,
             baseDamagePerSecond = 2.0f,
             baseCritChance = 0f,

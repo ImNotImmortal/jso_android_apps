@@ -8,6 +8,8 @@ import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrraider.Dr
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadhuntsmanboss.DreadHuntsmanBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runarokboss.RunarokBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runestoneconstruct.RunestoneConstruct
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.WalkingTreeBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.wildwolf.WildWolf
@@ -88,6 +90,16 @@ object DefaultSurvivalLevel : GameLevel {
         ),
         LevelSpawnRule(
             EnemyTypeConfig(
+                baseConfig = RunestoneConstruct.BASE_CONFIG,
+                spawnIntervalSeconds = 0.5f,
+                warmupDurationSeconds = 20f,
+                warmupSpawnQuantity = 2,
+                targetSpawnQuantity = 5,
+                maxActiveCount = 15
+            )
+        ),
+        LevelSpawnRule(
+            EnemyTypeConfig(
                 baseConfig = WalkingTreeBoss.BASE_CONFIG,
                 spawnIntervalSeconds = 0f,
                 warmupSpawnQuantity = 1,
@@ -143,6 +155,18 @@ object DefaultSurvivalLevel : GameLevel {
                 maxTotalSpawns = 1,
                 maxActiveCount = 1,
                 requiredKillsTypeId = DraugrBonebow.BASE_CONFIG.typeId,
+                requiredKillsCount = 100
+            )
+        ),
+        LevelSpawnRule(
+            EnemyTypeConfig(
+                baseConfig = RunarokBoss.BASE_CONFIG,
+                spawnIntervalSeconds = 0f,
+                warmupSpawnQuantity = 1,
+                targetSpawnQuantity = 1,
+                maxTotalSpawns = 1,
+                maxActiveCount = 1,
+                requiredKillsTypeId = RunestoneConstruct.BASE_CONFIG.typeId,
                 requiredKillsCount = 100
             )
         )

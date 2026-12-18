@@ -1,146 +1,78 @@
 package com.example.tosurvivevalhalla.equipment.active.mjolnir
 
 import com.example.tosurvivevalhalla.game.GameState
+import com.example.tosurvivevalhalla.language.LanguageManager
 import com.example.tosurvivevalhalla.language.StringKey
 import com.example.tosurvivevalhalla.upgrades.UpgradeOption
 import com.example.tosurvivevalhalla.upgrades.UpgradeType
+import com.example.tosurvivevalhalla.upgrades.WeaponAttributeSpec
+import com.example.tosurvivevalhalla.upgrades.WeaponUpgradeBundleBuilder
+import kotlin.random.Random
 
 /**
- * Definícia všetkých možných vylepšení vlastností pre zbraň Kladivo Mjolnir (Mjolnir).
+ * Definícia vylepšení pre zbraň Kladivo Mjolnir (Mjolnir) — max 7 upgradov, 3 zlepšenia na kartu.
  */
 object MjolnirUpgrades {
 
-    /**
-     * Vytvorí zoznam dostupných vylepšení vlastností Mjolniru podľa aktuálneho stavu zbrane.
-     */
-    fun getAvailableUpgrades(gameState: GameState): List<UpgradeOption> {
+    fun createBundledUpgrade(
+        gameState: GameState,
+        excludedSignatures: Set<String> = emptySet(),
+        random: Random = Random.Default,
+    ): UpgradeOption {
         val mjolnir = gameState.mjolnir
-        val pool = mutableListOf<UpgradeOption>()
-        val nextLevelNumber = mjolnir.totalUpgrades + 1
-
-        // 1. Zvýšenie poškodenia Mjolniru (+1 HP)
-        pool.add(
-            UpgradeOption(
-                id = "mjolnir_attr_damage",
-                titleKey = StringKey.MJOLNIR_DAMAGE_TITLE,
-                descriptionKey = StringKey.MJOLNIR_DAMAGE_DESC,
-                levelBadgeKey = StringKey.MJOLNIR_BADGE,
-                type = UpgradeType.MJOLNIR_UPGRADE,
-                targetLevel = nextLevelNumber,
-                descArgs = arrayOf(mjolnir.damage),
-                badgeArgs = arrayOf(nextLevelNumber),
-                applyUpgrade = { state ->
-                    state.mjolnir.damage += 1
-                    state.mjolnir.totalUpgrades += 1
-                    state.mjolnir.resetCooldown()
-                }
-            )
+        val nonDamageSpecs = listOf(
+            WeaponAttributeSpec(
+                attributeId = "speed",
+                remainingPicks = Int.MAX_VALUE,
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_SPEED, 25) },
+                applyEffect = { state -> state.mjolnir.shotsPerSecond *= 1.25f },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "distance",
+                remainingPicks = WeaponUpgradeBundleBuilder.remainingMultiplicativeSteps(mjolnir.maxFlyDistance, 1400f, 1.25f),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_DISTANCE) },
+                applyEffect = { state -> state.mjolnir.maxFlyDistance *= 1.25f },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "count",
+                remainingPicks = (5 - mjolnir.hammerCount).coerceAtLeast(0),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_HAMMERS) },
+                applyEffect = { state -> state.mjolnir.hammerCount = (state.mjolnir.hammerCount + 1).coerceAtMost(5) },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "crit",
+                remainingPicks = WeaponUpgradeBundleBuilder.remainingAdditiveSteps(mjolnir.critChance, 0.60f, 0.15f),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_CRIT) },
+                applyEffect = { state -> state.mjolnir.critChance = (state.mjolnir.critChance + 0.15f).coerceAtMost(0.60f) },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "burst",
+                remainingPicks = (4 - mjolnir.burstCount).coerceAtLeast(0),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_BURST) },
+                applyEffect = { state -> state.mjolnir.burstCount = (state.mjolnir.burstCount + 1).coerceAtMost(4) },
+            ),
         )
 
-        // 2. Rýchlejší vrh (kratší cooldown)
-        pool.add(
-            UpgradeOption(
-                id = "mjolnir_attr_speed",
-                titleKey = StringKey.MJOLNIR_SPEED_TITLE,
-                descriptionKey = StringKey.MJOLNIR_SPEED_DESC,
-                levelBadgeKey = StringKey.MJOLNIR_BADGE,
-                type = UpgradeType.MJOLNIR_UPGRADE,
-                targetLevel = nextLevelNumber,
-                descArgs = arrayOf(mjolnir.fireCooldown),
-                badgeArgs = arrayOf(nextLevelNumber),
-                applyUpgrade = { state ->
-                    state.mjolnir.shotsPerSecond *= 1.25f
-                    state.mjolnir.totalUpgrades += 1
-                    state.mjolnir.resetCooldown()
-                }
-            )
+        return WeaponUpgradeBundleBuilder.buildBundleOption(
+            weaponKey = "mjolnir",
+            weaponType = UpgradeType.MJOLNIR_UPGRADE,
+            badgeKey = StringKey.MJOLNIR_BADGE,
+            currentTotalUpgrades = mjolnir.totalUpgrades,
+            applyDamage = { state, bonus -> state.mjolnir.damage += bonus },
+            finalizeUpgrade = { state ->
+                state.mjolnir.totalUpgrades += 1
+                state.mjolnir.resetCooldown()
+            },
+            nonDamageSpecs = nonDamageSpecs,
+            excludedSignatures = excludedSignatures,
+            random = random,
         )
+    }
 
-        // 3. Dlhší dolet kladiva (+25%, max 1400 px)
-        if (mjolnir.maxFlyDistance < 1400f) {
-            pool.add(
-                UpgradeOption(
-                    id = "mjolnir_attr_distance",
-                    titleKey = StringKey.MJOLNIR_DISTANCE_TITLE,
-                    descriptionKey = StringKey.MJOLNIR_DISTANCE_DESC,
-                    levelBadgeKey = StringKey.MJOLNIR_BADGE,
-                    type = UpgradeType.MJOLNIR_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.mjolnir.maxFlyDistance *= 1.25f
-                        state.mjolnir.totalUpgrades += 1
-                        state.mjolnir.resetCooldown()
-                    }
-                )
-            )
+    fun getAvailableUpgrades(gameState: GameState): List<UpgradeOption> {
+        if (gameState.mjolnir.totalUpgrades >= WeaponUpgradeBundleBuilder.MAX_WEAPON_UPGRADES) {
+            return emptyList()
         }
-
-        // 4. Viac kladív naraz (max 5 kladív)
-        if (mjolnir.hammerCount < 5) {
-            pool.add(
-                UpgradeOption(
-                    id = "mjolnir_attr_count",
-                    titleKey = StringKey.MJOLNIR_COUNT_TITLE,
-                    descriptionKey = StringKey.MJOLNIR_COUNT_DESC,
-                    levelBadgeKey = StringKey.MJOLNIR_BADGE,
-                    type = UpgradeType.MJOLNIR_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf(mjolnir.hammerCount),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.mjolnir.hammerCount += 1
-                        state.mjolnir.totalUpgrades += 1
-                        state.mjolnir.resetCooldown()
-                    }
-                )
-            )
-        }
-
-
-
-        // 6. Kritický zásah (max 60%)
-        if (mjolnir.critChance < 0.60f) {
-            pool.add(
-                UpgradeOption(
-                    id = "mjolnir_attr_crit",
-                    titleKey = StringKey.MJOLNIR_CRIT_TITLE,
-                    descriptionKey = StringKey.MJOLNIR_CRIT_DESC,
-                    levelBadgeKey = StringKey.MJOLNIR_BADGE,
-                    type = UpgradeType.MJOLNIR_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf((mjolnir.critChance * 100).toInt()),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.mjolnir.critChance = (state.mjolnir.critChance + 0.15f).coerceAtMost(0.60f)
-                        state.mjolnir.totalUpgrades += 1
-                        state.mjolnir.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        // 7. Séria vrhov (Burst Count, max 4 dávky za sebou)
-        if (mjolnir.burstCount < 4) {
-            pool.add(
-                UpgradeOption(
-                    id = "mjolnir_attr_burst",
-                    titleKey = StringKey.MJOLNIR_BURST_TITLE,
-                    descriptionKey = StringKey.MJOLNIR_BURST_DESC,
-                    levelBadgeKey = StringKey.MJOLNIR_BADGE,
-                    type = UpgradeType.MJOLNIR_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf(mjolnir.burstCount),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.mjolnir.burstCount += 1
-                        state.mjolnir.totalUpgrades += 1
-                        state.mjolnir.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        return pool
+        return listOf(createBundledUpgrade(gameState))
     }
 }

@@ -16,7 +16,7 @@ class WildWolfTest {
 
         assertEquals("wild_wolf", wolfCfg.typeId)
         assertEquals("Wild wolf", wolfCfg.name)
-        assertEquals(3, wolfCfg.baseHp)
+        assertEquals(4, wolfCfg.baseHp)
         assertEquals(210f, wolfCfg.speed, 0.001f)
         assertEquals(2.0f, wolfCfg.damagePerSecond, 0.001f)
         assertEquals(0.10f, wolfCfg.critChance, 0.001f)
@@ -37,7 +37,7 @@ class WildWolfTest {
     @Test
     fun wildWolfDealsBaseDamageOrDoubleOnCrit() {
         val wolf = WildWolf()
-        assertEquals(3, wolf.hp)
+        assertEquals(4, wolf.hp)
         assertEquals(210f, wolf.speed, 0.001f)
         assertEquals(2.0f, wolf.attackDamage, 0.001f)
         assertEquals(0.10f, wolf.critChance, 0.001f)

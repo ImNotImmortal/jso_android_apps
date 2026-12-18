@@ -11,7 +11,20 @@ import com.example.tosurvivevalhalla.upgrades.UpgradeType
 object MenuLayoutConfig {
 
     private const val TEST_SETTINGS_CARD_WIDTH = 920f
-    private const val TEST_SETTINGS_CARD_HEIGHT = 1280f
+    const val TEST_SETTINGS_CARD_HEIGHT = 1280f
+
+    const val PAUSE_CARD_HEIGHT_NORMAL = 580f
+    const val PAUSE_CARD_HEIGHT_TEST = 840f
+    const val PAUSE_BTN_HEIGHT = 112f
+    const val PAUSE_RESUME_OFFSET_Y = 170f
+    const val PAUSE_TEST_SETTINGS_OFFSET_Y = 300f
+    const val PAUSE_TEST_INFO_OFFSET_Y = 430f
+    const val PAUSE_RESTART_NORMAL_OFFSET_Y = 300f
+    const val PAUSE_RESTART_TEST_OFFSET_Y = 560f
+    const val PAUSE_EXIT_NORMAL_OFFSET_Y = 430f
+    const val PAUSE_EXIT_TEST_OFFSET_Y = 690f
+    const val TEST_INFO_BACK_BTN_OFFSET_Y = 1172f
+    const val TEST_INFO_BACK_BTN_HEIGHT = 74f
 
     val TEST_SETTINGS_ENEMY_IDS: List<String> = TestingLevel.TEST_ENEMY_TYPE_IDS
 
@@ -138,6 +151,7 @@ object MenuLayoutConfig {
         val colsInRow = if (isRegularRow) regularCount.coerceAtLeast(1) else (TEST_SETTINGS_ENEMY_IDS.size - regularCount).coerceAtLeast(1)
         val col = if (isRegularRow) index else (index - regularCount)
         val gapX = when {
+            colsInRow >= 6 -> 10f * scale
             colsInRow >= 5 -> 12f * scale
             colsInRow >= 4 -> 18f * scale
             else -> 20f * scale
@@ -191,47 +205,69 @@ object MenuLayoutConfig {
         return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
     }
 
+    fun getTestInfoBackBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+        val scale = getTestSettingsScale(screenWidth, screenHeight)
+        val cardHeight = TEST_SETTINGS_CARD_HEIGHT * scale
+        val cardTop = (screenHeight - cardHeight) / 2f
+        val btnWidth = 440f * scale
+        val btnHeight = TEST_INFO_BACK_BTN_HEIGHT * scale
+        val btnLeft = (screenWidth - btnWidth) / 2f
+        val btnTop = cardTop + (TEST_INFO_BACK_BTN_OFFSET_Y * scale)
+        return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
+    }
+
     fun getPauseResumeBtnRect(screenWidth: Float, screenHeight: Float, isTestGameMode: Boolean = false): RectF {
         val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
-        val cardHeight = (if (isTestGameMode) 525f else 440f) * scale
+        val cardHeight = (if (isTestGameMode) PAUSE_CARD_HEIGHT_TEST else PAUSE_CARD_HEIGHT_NORMAL) * scale
         val cardTop = (screenHeight - cardHeight) / 2f
         val btnWidth = 500f * scale
-        val btnHeight = 70f * scale
+        val btnHeight = PAUSE_BTN_HEIGHT * scale
         val btnLeft = (screenWidth - btnWidth) / 2f
-        val btnTop = cardTop + (170f * scale)
+        val btnTop = cardTop + (PAUSE_RESUME_OFFSET_Y * scale)
         return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
     }
 
     fun getPauseTestSettingsBtnRect(screenWidth: Float, screenHeight: Float): RectF {
         val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
-        val cardHeight = 525f * scale
+        val cardHeight = PAUSE_CARD_HEIGHT_TEST * scale
         val cardTop = (screenHeight - cardHeight) / 2f
         val btnWidth = 500f * scale
-        val btnHeight = 70f * scale
+        val btnHeight = PAUSE_BTN_HEIGHT * scale
         val btnLeft = (screenWidth - btnWidth) / 2f
-        val btnTop = cardTop + (255f * scale)
+        val btnTop = cardTop + (PAUSE_TEST_SETTINGS_OFFSET_Y * scale)
+        return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
+    }
+
+    fun getPauseTestInfoBtnRect(screenWidth: Float, screenHeight: Float): RectF {
+        val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
+        val cardHeight = PAUSE_CARD_HEIGHT_TEST * scale
+        val cardTop = (screenHeight - cardHeight) / 2f
+        val btnWidth = 500f * scale
+        val btnHeight = PAUSE_BTN_HEIGHT * scale
+        val btnLeft = (screenWidth - btnWidth) / 2f
+        val btnTop = cardTop + (PAUSE_TEST_INFO_OFFSET_Y * scale)
         return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
     }
 
     fun getPauseRestartBtnRect(screenWidth: Float, screenHeight: Float, isTestGameMode: Boolean = false): RectF {
         val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
-        val cardHeight = (if (isTestGameMode) 525f else 440f) * scale
+        val cardHeight = (if (isTestGameMode) PAUSE_CARD_HEIGHT_TEST else PAUSE_CARD_HEIGHT_NORMAL) * scale
         val cardTop = (screenHeight - cardHeight) / 2f
         val btnWidth = 500f * scale
-        val btnHeight = 70f * scale
+        val btnHeight = PAUSE_BTN_HEIGHT * scale
         val btnLeft = (screenWidth - btnWidth) / 2f
-        val btnTop = cardTop + (if (isTestGameMode) 340f else 255f) * scale
+        val btnTop = cardTop + (if (isTestGameMode) PAUSE_RESTART_TEST_OFFSET_Y else PAUSE_RESTART_NORMAL_OFFSET_Y) * scale
         return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
     }
 
     fun getPauseExitBtnRect(screenWidth: Float, screenHeight: Float, isTestGameMode: Boolean = false): RectF {
         val scale = (screenWidth / 1080f).coerceAtLeast(0.5f)
-        val cardHeight = (if (isTestGameMode) 525f else 440f) * scale
+        val cardHeight = (if (isTestGameMode) PAUSE_CARD_HEIGHT_TEST else PAUSE_CARD_HEIGHT_NORMAL) * scale
         val cardTop = (screenHeight - cardHeight) / 2f
         val btnWidth = 500f * scale
-        val btnHeight = 70f * scale
+        val btnHeight = PAUSE_BTN_HEIGHT * scale
         val btnLeft = (screenWidth - btnWidth) / 2f
-        val btnTop = cardTop + (if (isTestGameMode) 425f else 340f) * scale
+        val btnTop = cardTop + (if (isTestGameMode) PAUSE_EXIT_TEST_OFFSET_Y else PAUSE_EXIT_NORMAL_OFFSET_Y) * scale
         return RectF(btnLeft, btnTop, btnLeft + btnWidth, btnTop + btnHeight)
     }
 

@@ -6,7 +6,7 @@ package com.example.tosurvivevalhalla.equipment.active.bow
  */
 class BowProperties {
 
-    // Počet aplikovaných vylepšení luku (0 až 15 vylepšení max)
+    // Počet aplikovaných vylepšení luku (0 až 7 vylepšení max)
     var totalUpgrades: Int = 0
 
     // Aktuálna úroveň luku pre zobrazenie (1 + počet aplikovaných vylepšení)
@@ -15,8 +15,8 @@ class BowProperties {
     // Kadencia streľby v sekundách (výchozia 1.5 výstrelu/s)
     var shotsPerSecond: Float = 1.5f
 
-    // Poškodenie jedného šípu (základ 1 HP)
-    var damage: Int = 1
+    // Poškodenie jedného šípu (základ 2 HP)
+    var damage: Int = 2
 
     // Počet šípov vystrelených pri jednom výstrele (základ 1 šíp)
     var arrowCount: Int = 1
@@ -45,7 +45,7 @@ class BowProperties {
     fun reset() {
         totalUpgrades = 0
         shotsPerSecond = 1.5f
-        damage = 1
+        damage = 2
         arrowCount = 1
         pierceCount = 0
         critChance = 0f

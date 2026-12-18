@@ -35,8 +35,8 @@ class AlphaWildWolfBossTest {
         assertEquals(wolfCfg.typeId, bossCfg.requiredKillsTypeId)
         assertEquals(100, bossCfg.requiredKillsCount)
         assertEquals(wolfCfg.typeId, bossCfg.hpScaleSourceTypeId)
-        assertEquals(15, bossCfg.hpScaleMultiplier)
-        assertEquals(wolfCfg.baseHp * 15, bossCfg.baseHp)
+        assertEquals(30, bossCfg.hpScaleMultiplier)
+        assertEquals(wolfCfg.baseHp * 30, bossCfg.baseHp)
 
         val boss = AlphaWildWolfBoss()
         assertTrue(boss.isBoss)
@@ -45,7 +45,7 @@ class AlphaWildWolfBossTest {
         assertEquals(wolfCfg.radius * 2.0f, boss.radius, 0.001f)
         assertEquals(wolfCfg.damagePerSecond, boss.attackDamage, 0.001f)
         assertEquals(0.40f, boss.critChance, 0.001f)
-        assertEquals(45, boss.hp)
+        assertEquals(120, boss.hp)
     }
 
     @Test
@@ -98,37 +98,37 @@ class AlphaWildWolfBossTest {
     }
 
     @Test
-    fun alphaWildWolfBossHpIsFifteenTimesCurrentScaledWildWolfHp() {
-        // Scenár A: T = 0s, Level 1 -> WildWolf aktuálne HP = 3 -> Boss HP = 15 * 3 = 45
+    fun alphaWildWolfBossHpIsThirtyTimesCurrentScaledWildWolfHp() {
+        // Scenár A: T = 0s, Level 1 -> WildWolf aktuálne HP = 4 -> Boss HP = 30 * 4 = 120
         val spawnerBase = EnemySpawner()
         spawnerBase.update(0.5f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 0f, playerLevel = 1)
         killWolvesViaSpawner(spawnerBase, count = 100, survivalTime = 0f, playerLevel = 1)
         spawnerBase.update(0.1f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 0f, playerLevel = 1)
 
         val baseBoss = spawnerBase.enemies.first { it.typeId == AlphaWildWolfBoss.Config.typeId }
-        assertEquals(45, baseBoss.hp)
-        assertEquals(45, baseBoss.maxHp)
+        assertEquals(120, baseBoss.hp)
+        assertEquals(120, baseBoss.maxHp)
 
         // Scenár B: WildWolf odomknutý na Lvl 1, teraz T = 85s (+50%) a Lvl 6 (+100%)
-        // WildWolf aktuálne HP = floor(3 * 2.5) = 7 -> Boss HP = 15 * 7 = 105
+        // WildWolf aktuálne HP = floor(4 * 2.5) = 10 -> Boss HP = 30 * 10 = 300
         val spawnerScaled = EnemySpawner()
         spawnerScaled.update(0.5f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 0f, playerLevel = 1)
         killWolvesViaSpawner(spawnerScaled, count = 100, survivalTime = 85f, playerLevel = 6)
         spawnerScaled.update(0.1f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 85f, playerLevel = 6)
 
         val scaledBoss = spawnerScaled.enemies.first { it.typeId == AlphaWildWolfBoss.Config.typeId }
-        assertEquals(105, scaledBoss.hp)
-        assertEquals(105, scaledBoss.maxHp)
+        assertEquals(300, scaledBoss.hp)
+        assertEquals(300, scaledBoss.maxHp)
 
-        // Scenár C: T = 170s (+100%) a Lvl 9 (+200%) -> WildWolf HP = floor(3 * 4.0) = 12 -> Boss HP = 180
+        // Scenár C: T = 170s (+100%) a Lvl 9 (+200%) -> WildWolf HP = floor(4 * 4.0) = 16 -> Boss HP = 480
         val spawnerHigh = EnemySpawner()
         spawnerHigh.update(0.5f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 0f, playerLevel = 1)
         killWolvesViaSpawner(spawnerHigh, count = 100, survivalTime = 170f, playerLevel = 9)
         spawnerHigh.update(0.1f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 170f, playerLevel = 9)
 
         val highBoss = spawnerHigh.enemies.first { it.typeId == AlphaWildWolfBoss.Config.typeId }
-        assertEquals(180, highBoss.hp)
-        assertEquals(180, highBoss.maxHp)
+        assertEquals(480, highBoss.hp)
+        assertEquals(480, highBoss.maxHp)
     }
 
     @Test
@@ -200,7 +200,7 @@ class AlphaWildWolfBossTest {
         val boss = spawner.enemies.first()
         assertTrue(boss.isBoss)
         assertEquals(AlphaWildWolfBoss.Config.typeId, boss.typeId)
-        assertEquals(45, boss.hp)
+        assertEquals(120, boss.hp)
     }
 
     @Test
@@ -400,7 +400,7 @@ class AlphaWildWolfBossTest {
             survivalTimeSeconds = 85f,
             playerLevel = 6
         )
-        assertEquals(7, expectedWolfHp)
+        assertEquals(10, expectedWolfHp)
 
         state.enemySpawner.enemies.clear()
         repeat(WildWolf.Config.maxActiveCount!!) { idx ->

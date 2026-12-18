@@ -1,168 +1,84 @@
 package com.example.tosurvivevalhalla.equipment.active.bow
 
 import com.example.tosurvivevalhalla.game.GameState
+import com.example.tosurvivevalhalla.language.LanguageManager
 import com.example.tosurvivevalhalla.language.StringKey
 import com.example.tosurvivevalhalla.upgrades.UpgradeOption
 import com.example.tosurvivevalhalla.upgrades.UpgradeType
+import com.example.tosurvivevalhalla.upgrades.WeaponAttributeSpec
+import com.example.tosurvivevalhalla.upgrades.WeaponUpgradeBundleBuilder
+import kotlin.random.Random
 
 /**
- * Definícia všetkých možných vylepšení vlastností pre zbraň Luk (Bow).
+ * Definícia vylepšení pre zbraň Luk (Bow) — max 7 upgradov, každá karta aplikuje 3 zlepšenia naraz.
  */
 object BowUpgrades {
 
-    /**
-     * Vytvorí zoznam dostupných vylepšení vlastností luku podľa aktuálneho stavu zbrane.
-     */
-    fun getAvailableUpgrades(gameState: GameState): List<UpgradeOption> {
+    fun createBundledUpgrade(
+        gameState: GameState,
+        excludedSignatures: Set<String> = emptySet(),
+        random: Random = Random.Default,
+    ): UpgradeOption {
         val bow = gameState.bow
-        val pool = mutableListOf<UpgradeOption>()
-        val nextLevelNumber = bow.totalUpgrades + 1
-
-        // 1. Zvýšenie poškodenia šípu (+1 HP)
-        pool.add(
-            UpgradeOption(
-                id = "bow_attr_damage",
-                titleKey = StringKey.BOW_DAMAGE_TITLE,
-                descriptionKey = StringKey.BOW_DAMAGE_DESC,
-                levelBadgeKey = StringKey.BOW_BADGE,
-                type = UpgradeType.BOW_UPGRADE,
-                targetLevel = nextLevelNumber,
-                descArgs = arrayOf(bow.damage),
-                badgeArgs = arrayOf(nextLevelNumber),
-                applyUpgrade = { state ->
-                    state.bow.damage += 1
-                    state.bow.totalUpgrades += 1
-                    state.bow.resetCooldown()
-                }
-            )
+        val nonDamageSpecs = listOf(
+            WeaponAttributeSpec(
+                attributeId = "speed",
+                remainingPicks = Int.MAX_VALUE,
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_SPEED, 20) },
+                applyEffect = { state -> state.bow.shotsPerSecond *= 1.20f },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "count",
+                remainingPicks = (5 - bow.arrowCount).coerceAtLeast(0),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_ARROWS) },
+                applyEffect = { state -> state.bow.arrowCount = (state.bow.arrowCount + 1).coerceAtMost(5) },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "pierce",
+                remainingPicks = (3 - bow.pierceCount).coerceAtLeast(0),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_PIERCE) },
+                applyEffect = { state -> state.bow.pierceCount = (state.bow.pierceCount + 1).coerceAtMost(3) },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "crit",
+                remainingPicks = WeaponUpgradeBundleBuilder.remainingAdditiveSteps(bow.critChance, 0.60f, 0.15f),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_CRIT) },
+                applyEffect = { state -> state.bow.critChance = (state.bow.critChance + 0.15f).coerceAtMost(0.60f) },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "burst",
+                remainingPicks = (4 - bow.burstCount).coerceAtLeast(0),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_BURST) },
+                applyEffect = { state -> state.bow.burstCount = (state.bow.burstCount + 1).coerceAtMost(4) },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "ricochet",
+                remainingPicks = (4 - bow.ricochetCount).coerceAtLeast(0),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_RICOCHET) },
+                applyEffect = { state -> state.bow.ricochetCount = (state.bow.ricochetCount + 1).coerceAtMost(4) },
+            ),
         )
 
-        // 2. Kadencia streľby
-        pool.add(
-            UpgradeOption(
-                id = "bow_attr_speed",
-                titleKey = StringKey.BOW_SPEED_TITLE,
-                descriptionKey = StringKey.BOW_SPEED_DESC,
-                levelBadgeKey = StringKey.BOW_BADGE,
-                type = UpgradeType.BOW_UPGRADE,
-                targetLevel = nextLevelNumber,
-                descArgs = arrayOf(bow.shotsPerSecond),
-                badgeArgs = arrayOf(nextLevelNumber),
-                applyUpgrade = { state ->
-                    state.bow.shotsPerSecond *= 1.20f
-                    state.bow.totalUpgrades += 1
-                    state.bow.resetCooldown()
-                }
-            )
+        return WeaponUpgradeBundleBuilder.buildBundleOption(
+            weaponKey = "bow",
+            weaponType = UpgradeType.BOW_UPGRADE,
+            badgeKey = StringKey.BOW_BADGE,
+            currentTotalUpgrades = bow.totalUpgrades,
+            applyDamage = { state, bonus -> state.bow.damage += bonus },
+            finalizeUpgrade = { state ->
+                state.bow.totalUpgrades += 1
+                state.bow.resetCooldown()
+            },
+            nonDamageSpecs = nonDamageSpecs,
+            excludedSignatures = excludedSignatures,
+            random = random,
         )
+    }
 
-        // 3. Počet šípov naraz (max 5 šípov)
-        if (bow.arrowCount < 5) {
-            pool.add(
-                UpgradeOption(
-                    id = "bow_attr_count",
-                    titleKey = StringKey.BOW_COUNT_TITLE,
-                    descriptionKey = StringKey.BOW_COUNT_DESC,
-                    levelBadgeKey = StringKey.BOW_BADGE,
-                    type = UpgradeType.BOW_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf(bow.arrowCount),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.bow.arrowCount += 1
-                        state.bow.totalUpgrades += 1
-                        state.bow.resetCooldown()
-                    }
-                )
-            )
+    fun getAvailableUpgrades(gameState: GameState): List<UpgradeOption> {
+        if (gameState.bow.totalUpgrades >= WeaponUpgradeBundleBuilder.MAX_WEAPON_UPGRADES) {
+            return emptyList()
         }
-
-        // 4. Prieraznosť šípov (max 3)
-        if (bow.pierceCount < 3) {
-            pool.add(
-                UpgradeOption(
-                    id = "bow_attr_pierce",
-                    titleKey = StringKey.BOW_PIERCE_TITLE,
-                    descriptionKey = StringKey.BOW_PIERCE_DESC,
-                    levelBadgeKey = StringKey.BOW_BADGE,
-                    type = UpgradeType.BOW_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf(bow.pierceCount),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.bow.pierceCount += 1
-                        state.bow.totalUpgrades += 1
-                        state.bow.resetCooldown()
-                    }
-                )
-            )
-        }
-
-
-
-        // 6. Kritický zásah (max 60%)
-        if (bow.critChance < 0.60f) {
-            pool.add(
-                UpgradeOption(
-                    id = "bow_attr_crit",
-                    titleKey = StringKey.BOW_CRIT_TITLE,
-                    descriptionKey = StringKey.BOW_CRIT_DESC,
-                    levelBadgeKey = StringKey.BOW_BADGE,
-                    type = UpgradeType.BOW_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf((bow.critChance * 100).toInt()),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.bow.critChance = (state.bow.critChance + 0.15f).coerceAtMost(0.60f)
-                        state.bow.totalUpgrades += 1
-                        state.bow.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        // 7. Séria výstrelov (Burst Count, max 4 dávky za sebou)
-        if (bow.burstCount < 4) {
-            pool.add(
-                UpgradeOption(
-                    id = "bow_attr_burst",
-                    titleKey = StringKey.BOW_BURST_TITLE,
-                    descriptionKey = StringKey.BOW_BURST_DESC,
-                    levelBadgeKey = StringKey.BOW_BADGE,
-                    type = UpgradeType.BOW_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf(bow.burstCount),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.bow.burstCount += 1
-                        state.bow.totalUpgrades += 1
-                        state.bow.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        // 8. Odraz od nepriateľov (Ricochet Count, max 4 odrazy)
-        if (bow.ricochetCount < 4) {
-            pool.add(
-                UpgradeOption(
-                    id = "bow_attr_ricochet",
-                    titleKey = StringKey.BOW_RICOCHET_TITLE,
-                    descriptionKey = StringKey.BOW_RICOCHET_DESC,
-                    levelBadgeKey = StringKey.BOW_BADGE,
-                    type = UpgradeType.BOW_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf(bow.ricochetCount),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.bow.ricochetCount += 1
-                        state.bow.totalUpgrades += 1
-                        state.bow.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        return pool
+        return listOf(createBundledUpgrade(gameState))
     }
 }

@@ -37,7 +37,7 @@ class WalkingTree(
         val BASE_CONFIG = EnemyBaseConfig(
             typeId = "walking_tree",
             name = "Walking Tree",
-            baseHp = 2,
+            baseHp = 3,
             baseSpeed = 140f,
             baseDamagePerSecond = 1.0f,
             baseCritChance = 0f,

@@ -14,7 +14,7 @@ Súbory v kóde:
 
 | Atribút | Základná hodnota | Max úroveň / Limit | Popis účinku |
 | :--- | :--- | :--- | :--- |
-| **`totalUpgrades`** | `0` | `15` | Celkový počet aplikovaných vylepšení plamenných sfér. |
+| **`totalUpgrades`** | `0` | `7` | Celkový počet aplikovaných balíkových vylepšení plamenných sfér (každé aplikuje 3 efekty). |
 | **`duration`** | `5.0 s` | Bez pevného limitu | Doba trvania aktívneho orbitu sfér okolo hrdinu. |
 | **`shotsPerSecond`** | `0.10 /s` | Bez pevného limitu | Cooldown pauza medzi vyvolaniami orbitu (**10.0 sekúnd**). |
 | **`damage`** | `1 HP` | Bez pevného limitu | Poškodenie jednej sféry pri dotyku s nepriateľom. |

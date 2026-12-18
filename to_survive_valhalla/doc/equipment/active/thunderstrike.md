@@ -15,7 +15,7 @@ Súbory v kóde:
 
 | Atribút | Základná hodnota | Max úroveň / Limit | Popis účinku |
 | :--- | :--- | :--- | :--- |
-| **`totalUpgrades`** | `0` | `15` | Celkový počet aplikovaných vylepšení Thunderstrike. |
+| **`totalUpgrades`** | `0` | `7` | Celkový počet aplikovaných balíkových vylepšení Thunderstrike (každé aplikuje 3 efekty). |
 | **`shotsPerSecond`** | `0.333 /s` | Bez pevného limitu | Kadencia kúzlenia (1 zoslanie každé **3.0 sekundy**). |
 | **`damage`** | `5 HP` | Bez pevného limitu | Poškodenie priameho úderu blesku do nepriateľa. |
 | **`strikeCount`** | `1` | `5 bleskov` | Počet bleskov udierajúcich z oblohy pri jednom zoslaní. |

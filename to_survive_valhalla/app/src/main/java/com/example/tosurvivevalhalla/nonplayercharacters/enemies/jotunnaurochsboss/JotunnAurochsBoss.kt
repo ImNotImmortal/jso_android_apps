@@ -480,7 +480,7 @@ class JotunnAurochsBoss(
     companion object {
         const val BOSS_NAME: String = "Jotunn Aurochs"
         const val SIZE_MULTIPLIER: Float = 2.0f
-        const val HP_MULTIPLIER_OF_TUNDRA_AUROCHS: Int = 15
+        const val HP_MULTIPLIER_OF_TUNDRA_AUROCHS: Int = 28
         const val REQUIRED_TUNDRA_AUROCHS_KILLS: Int = 100
         const val BASE_SPEED: Float = TundraAurochs.BASE_SPEED
         const val BASE_DAMAGE_PER_SECOND: Float = 5.0f

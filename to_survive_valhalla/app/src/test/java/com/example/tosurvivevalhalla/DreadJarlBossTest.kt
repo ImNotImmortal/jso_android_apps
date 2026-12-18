@@ -21,15 +21,15 @@ class DreadJarlBossTest {
         assertEquals("dread_jarl_boss", cfg.typeId)
         assertEquals("Dread Jarl", cfg.name)
         assertTrue(cfg.isBoss)
-        assertEquals(DraugrRaider.BASE_HP * 15, cfg.baseHp)
-        assertEquals(90, cfg.baseHp)
+        assertEquals(DraugrRaider.BASE_HP * 28, cfg.baseHp)
+        assertEquals(224, cfg.baseHp)
         assertEquals(DraugrRaider.BASE_SPEED, cfg.speed, 0.001f)
         assertEquals(DraugrRaider.BASE_RADIUS * 2f, cfg.radius, 0.001f)
         assertEquals(76f, cfg.radius, 0.001f)
         assertEquals(2.0f, cfg.damagePerSecond, 0.001f)
         assertEquals(0.10f, cfg.critChance, 0.001f)
         assertEquals(DraugrRaider.BASE_CONFIG.typeId, cfg.hpScaleSourceTypeId)
-        assertEquals(15, cfg.hpScaleMultiplier)
+        assertEquals(28, cfg.hpScaleMultiplier)
         assertEquals(DraugrRaider.BASE_CONFIG.typeId, cfg.requiredKillsTypeId)
         assertEquals(100, cfg.requiredKillsCount)
         assertEquals(1, cfg.maxActiveCount)
@@ -38,7 +38,7 @@ class DreadJarlBossTest {
         val boss = DreadJarlBoss()
         assertEquals("Dread Jarl", boss.name)
         assertTrue(boss.isBoss)
-        assertEquals(90, boss.hp)
+        assertEquals(224, boss.hp)
         assertEquals(76f, boss.radius, 0.001f)
     }
 
@@ -230,7 +230,7 @@ class DreadJarlBossTest {
     }
 
     @Test
-    fun dreadJarlSpawnsInTestingLevelScales15xDraugrHpAndDropsRedXpOrbOnDeath() {
+    fun dreadJarlSpawnsInTestingLevelScales28xDraugrHpAndDropsRedXpOrbOnDeath() {
         val state = GameState(initialLevel = TestingLevel).apply {
             isMainMenuOpen = false
             screenWidth = 1080
@@ -241,7 +241,7 @@ class DreadJarlBossTest {
         state.update(0.1f)
 
         val boss = state.enemySpawner.enemies.filterIsInstance<DreadJarlBoss>().single()
-        assertEquals(90, boss.maxHp)
+        assertEquals(224, boss.maxHp)
         assertEquals("Dread Jarl", boss.name)
 
         // Zabijeme bossa -> musí vypadnúť červená boss XP gulička (+1 celý level)
@@ -249,11 +249,11 @@ class DreadJarlBossTest {
         assertFalse(boss.isAlive)
         assertTrue(state.xpOrbs.any { it.type == XpOrbType.LEVEL_UP_RED })
 
-        // Overíme 15× dynamické škálovanie oproti DraugrRaider v EnemySpawner na Lvl 6 (+100% HP = 12 -> 180 HP)
+        // Overíme 28× dynamické škálovanie oproti DraugrRaider v EnemySpawner
         val spawner = EnemySpawner()
         val scaledDraugrHp = spawner.getCurrentScaledHp(DraugrRaider.Config.typeId, 0f, playerLevel = 1)
-        assertEquals(6, scaledDraugrHp)
+        assertEquals(8, scaledDraugrHp)
         val scaledBossHp = spawner.getCurrentScaledHp(DreadJarlBoss.Config.typeId, 0f, playerLevel = 1)
-        assertEquals(90, scaledBossHp)
+        assertEquals(224, scaledBossHp)
     }
 }

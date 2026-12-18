@@ -1,162 +1,86 @@
 package com.example.tosurvivevalhalla.equipment.active.chainlightning
 
 import com.example.tosurvivevalhalla.game.GameState
+import com.example.tosurvivevalhalla.language.LanguageManager
 import com.example.tosurvivevalhalla.language.StringKey
 import com.example.tosurvivevalhalla.upgrades.UpgradeOption
 import com.example.tosurvivevalhalla.upgrades.UpgradeType
+import com.example.tosurvivevalhalla.upgrades.WeaponAttributeSpec
+import com.example.tosurvivevalhalla.upgrades.WeaponUpgradeBundleBuilder
+import kotlin.random.Random
 
 /**
- * Definícia všetkých možných vylepšení vlastností pre zbraň Reťazový Blesk (Chain Lightning).
+ * Definícia vylepšení pre zbraň Reťazový Blesk (Chain Lightning) — max 7 upgradov, 3 zlepšenia na kartu.
  */
 object ChainLightningUpgrades {
 
-    fun getAvailableUpgrades(gameState: GameState): List<UpgradeOption> {
+    fun createBundledUpgrade(
+        gameState: GameState,
+        excludedSignatures: Set<String> = emptySet(),
+        random: Random = Random.Default,
+    ): UpgradeOption {
         val chainLightning = gameState.chainLightning
-        val pool = mutableListOf<UpgradeOption>()
-        val nextLevelNumber = chainLightning.totalUpgrades + 1
-
-        // 1. Zvýšenie poškodenia blesku (+1 HP)
-        pool.add(
-            UpgradeOption(
-                id = "chain_lightning_attr_damage",
-                titleKey = StringKey.CHAIN_LIGHTNING_DAMAGE_TITLE,
-                descriptionKey = StringKey.CHAIN_LIGHTNING_DAMAGE_DESC,
-                levelBadgeKey = StringKey.CHAIN_LIGHTNING_BADGE,
-                type = UpgradeType.CHAIN_LIGHTNING_UPGRADE,
-                targetLevel = nextLevelNumber,
-                descArgs = arrayOf(chainLightning.damage),
-                badgeArgs = arrayOf(nextLevelNumber),
-                applyUpgrade = { state ->
-                    state.chainLightning.damage += 1
-                    state.chainLightning.totalUpgrades += 1
-                    state.chainLightning.resetCooldown()
-                }
-            )
+        val nonDamageSpecs = listOf(
+            WeaponAttributeSpec(
+                attributeId = "speed",
+                remainingPicks = Int.MAX_VALUE,
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_SPEED, 25) },
+                applyEffect = { state -> state.chainLightning.shotsPerSecond *= 1.25f },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "count",
+                remainingPicks = (6 - chainLightning.chainCount).coerceAtLeast(0),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_CHAINS) },
+                applyEffect = { state -> state.chainLightning.chainCount = (state.chainLightning.chainCount + 1).coerceAtMost(6) },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "decay",
+                remainingPicks = WeaponUpgradeBundleBuilder.remainingAdditiveSteps(chainLightning.damageDecayFactor, 0.95f, 0.10f),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_DECAY) },
+                applyEffect = { state ->
+                    state.chainLightning.damageDecayFactor = (state.chainLightning.damageDecayFactor + 0.10f).coerceAtMost(0.95f)
+                },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "radius",
+                remainingPicks = WeaponUpgradeBundleBuilder.remainingMultiplicativeSteps(chainLightning.chainRadius, 600f, 1.25f),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_REACH) },
+                applyEffect = { state -> state.chainLightning.chainRadius *= 1.25f },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "multicast",
+                remainingPicks = (4 - chainLightning.multicastCount).coerceAtLeast(0),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_MULTICAST) },
+                applyEffect = { state -> state.chainLightning.multicastCount = (state.chainLightning.multicastCount + 1).coerceAtMost(4) },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "crit",
+                remainingPicks = WeaponUpgradeBundleBuilder.remainingAdditiveSteps(chainLightning.critChance, 0.60f, 0.15f),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_CRIT) },
+                applyEffect = { state -> state.chainLightning.critChance = (state.chainLightning.critChance + 0.15f).coerceAtMost(0.60f) },
+            ),
         )
 
-        // 2. Rýchlejší cooldown (kratšia pauza)
-        pool.add(
-            UpgradeOption(
-                id = "chain_lightning_attr_speed",
-                titleKey = StringKey.CHAIN_LIGHTNING_SPEED_TITLE,
-                descriptionKey = StringKey.CHAIN_LIGHTNING_SPEED_DESC,
-                levelBadgeKey = StringKey.CHAIN_LIGHTNING_BADGE,
-                type = UpgradeType.CHAIN_LIGHTNING_UPGRADE,
-                targetLevel = nextLevelNumber,
-                descArgs = arrayOf(chainLightning.fireCooldown),
-                badgeArgs = arrayOf(nextLevelNumber),
-                applyUpgrade = { state ->
-                    state.chainLightning.shotsPerSecond *= 1.25f
-                    state.chainLightning.totalUpgrades += 1
-                    state.chainLightning.resetCooldown()
-                }
-            )
+        return WeaponUpgradeBundleBuilder.buildBundleOption(
+            weaponKey = "chain_lightning",
+            weaponType = UpgradeType.CHAIN_LIGHTNING_UPGRADE,
+            badgeKey = StringKey.CHAIN_LIGHTNING_BADGE,
+            currentTotalUpgrades = chainLightning.totalUpgrades,
+            applyDamage = { state, bonus -> state.chainLightning.damage += bonus },
+            finalizeUpgrade = { state ->
+                state.chainLightning.totalUpgrades += 1
+                state.chainLightning.resetCooldown()
+            },
+            nonDamageSpecs = nonDamageSpecs,
+            excludedSignatures = excludedSignatures,
+            random = random,
         )
+    }
 
-        // 3. Viac zreťazení / preskokov (max 6 preskokov)
-        if (chainLightning.chainCount < 6) {
-            pool.add(
-                UpgradeOption(
-                    id = "chain_lightning_attr_count",
-                    titleKey = StringKey.CHAIN_LIGHTNING_COUNT_TITLE,
-                    descriptionKey = StringKey.CHAIN_LIGHTNING_COUNT_DESC,
-                    levelBadgeKey = StringKey.CHAIN_LIGHTNING_BADGE,
-                    type = UpgradeType.CHAIN_LIGHTNING_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf(chainLightning.chainCount),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.chainLightning.chainCount += 1
-                        state.chainLightning.totalUpgrades += 1
-                        state.chainLightning.resetCooldown()
-                    }
-                )
-            )
+    fun getAvailableUpgrades(gameState: GameState): List<UpgradeOption> {
+        if (gameState.chainLightning.totalUpgrades >= WeaponUpgradeBundleBuilder.MAX_WEAPON_UPGRADES) {
+            return emptyList()
         }
-
-        // 4. Menšia redukcia poškodenia zreťazením (napr. 30% -> 20% -> 10% redukcia)
-        if (chainLightning.damageDecayFactor < 0.95f) {
-            pool.add(
-                UpgradeOption(
-                    id = "chain_lightning_attr_decay",
-                    titleKey = StringKey.CHAIN_LIGHTNING_DECAY_TITLE,
-                    descriptionKey = StringKey.CHAIN_LIGHTNING_DECAY_DESC,
-                    levelBadgeKey = StringKey.CHAIN_LIGHTNING_BADGE,
-                    type = UpgradeType.CHAIN_LIGHTNING_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf(((1.0f - chainLightning.damageDecayFactor) * 100).toInt()),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.chainLightning.damageDecayFactor = (state.chainLightning.damageDecayFactor + 0.10f).coerceAtMost(0.95f)
-                        state.chainLightning.totalUpgrades += 1
-                        state.chainLightning.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        // 5. Širší dosah zreťazenia (+25%, max 600 px)
-        if (chainLightning.chainRadius < 600f) {
-            pool.add(
-                UpgradeOption(
-                    id = "chain_lightning_attr_radius",
-                    titleKey = StringKey.CHAIN_LIGHTNING_RADIUS_TITLE,
-                    descriptionKey = StringKey.CHAIN_LIGHTNING_RADIUS_DESC,
-                    levelBadgeKey = StringKey.CHAIN_LIGHTNING_BADGE,
-                    type = UpgradeType.CHAIN_LIGHTNING_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.chainLightning.chainRadius *= 1.25f
-                        state.chainLightning.totalUpgrades += 1
-                        state.chainLightning.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        // 6. Multicast (Viac samostatných bleskov naraz, max 4 blesky)
-        if (chainLightning.multicastCount < 4) {
-            pool.add(
-                UpgradeOption(
-                    id = "chain_lightning_attr_multicast",
-                    titleKey = StringKey.CHAIN_LIGHTNING_MULTICAST_TITLE,
-                    descriptionKey = StringKey.CHAIN_LIGHTNING_MULTICAST_DESC,
-                    levelBadgeKey = StringKey.CHAIN_LIGHTNING_BADGE,
-                    type = UpgradeType.CHAIN_LIGHTNING_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf(chainLightning.multicastCount),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.chainLightning.multicastCount += 1
-                        state.chainLightning.totalUpgrades += 1
-                        state.chainLightning.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        // 7. Kritický zásah (max 60%)
-        if (chainLightning.critChance < 0.60f) {
-            pool.add(
-                UpgradeOption(
-                    id = "chain_lightning_attr_crit",
-                    titleKey = StringKey.CHAIN_LIGHTNING_CRIT_TITLE,
-                    descriptionKey = StringKey.CHAIN_LIGHTNING_CRIT_DESC,
-                    levelBadgeKey = StringKey.CHAIN_LIGHTNING_BADGE,
-                    type = UpgradeType.CHAIN_LIGHTNING_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf((chainLightning.critChance * 100).toInt()),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.chainLightning.critChance = (state.chainLightning.critChance + 0.15f).coerceAtMost(0.60f)
-                        state.chainLightning.totalUpgrades += 1
-                        state.chainLightning.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        return pool
+        return listOf(createBundledUpgrade(gameState))
     }
 }

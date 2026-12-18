@@ -18,7 +18,7 @@ class BowUpgradeTest {
         assertEquals(0, bow.totalUpgrades)
         assertEquals(1, bow.level)
         assertEquals(1.5f, bow.shotsPerSecond, 0.01f)
-        assertEquals(1, bow.damage)
+        assertEquals(2, bow.damage)
         assertEquals(1, bow.arrowCount)
         assertEquals(0, bow.pierceCount)
         assertEquals(0f, bow.critChance, 0.01f)
@@ -71,30 +71,34 @@ class BowUpgradeTest {
     }
 
     @Test
-    fun applyingFifteenUpgradesReachesMaxWeaponUpgrades() {
+    fun applyingSevenUpgradesReachesMaxWeaponUpgrades() {
         val state = GameState()
 
-        // Postupné uplatnenie 15 vylepšení vlastností luku
-        repeat(15) {
+        // Postupné uplatnenie 7 vylepšení vlastností luku (každé aplikuje 3 zlepšenia naraz)
+        repeat(7) {
             val options = com.example.tosurvivevalhalla.equipment.active.bow.BowUpgrades.getAvailableUpgrades(state)
+            assertEquals(1, options.size)
+            assertEquals(3, options.first().effects.size)
             options.first().applyUpgrade(state)
         }
 
-        assertEquals(15, state.bow.totalUpgrades)
+        assertEquals(7, state.bow.totalUpgrades)
+        assertEquals(8, state.bow.level)
+        assertTrue(com.example.tosurvivevalhalla.equipment.active.bow.BowUpgrades.getAvailableUpgrades(state).isEmpty())
     }
 
     @Test
-    fun maxedWeaponsWithFifteenUpgradesOffersHealOptionAndRestoresHp() {
+    fun maxedWeaponsWithSevenUpgradesOffersHealOptionAndRestoresHp() {
         val state = GameState()
-        state.bow.isUnlocked = true; state.bow.totalUpgrades = 15
-        state.throwingAxe.isUnlocked = true; state.throwingAxe.totalUpgrades = 15
-        state.sword.isUnlocked = true; state.sword.totalUpgrades = 15
-        state.flameSpheres.isUnlocked = true; state.flameSpheres.totalUpgrades = 15
-        state.mjolnir.isUnlocked = true; state.mjolnir.totalUpgrades = 15
-        state.fallingAxe.isUnlocked = true; state.fallingAxe.totalUpgrades = 15
-        state.fireball.isUnlocked = true; state.fireball.totalUpgrades = 15
-        state.chainLightning.isUnlocked = true; state.chainLightning.totalUpgrades = 15
-        state.thunderstrike.isUnlocked = true; state.thunderstrike.totalUpgrades = 15
+        state.bow.isUnlocked = true; state.bow.totalUpgrades = 7
+        state.throwingAxe.isUnlocked = true; state.throwingAxe.totalUpgrades = 7
+        state.sword.isUnlocked = true; state.sword.totalUpgrades = 7
+        state.flameSpheres.isUnlocked = true; state.flameSpheres.totalUpgrades = 7
+        state.mjolnir.isUnlocked = true; state.mjolnir.totalUpgrades = 7
+        state.fallingAxe.isUnlocked = true; state.fallingAxe.totalUpgrades = 7
+        state.fireball.isUnlocked = true; state.fireball.totalUpgrades = 7
+        state.chainLightning.isUnlocked = true; state.chainLightning.totalUpgrades = 7
+        state.thunderstrike.isUnlocked = true; state.thunderstrike.totalUpgrades = 7
 
         // Hráč má ubraté zdravie
         state.player.hp = 50f

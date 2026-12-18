@@ -8,7 +8,7 @@ import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemyTypeConfig
  * Bežný nepriateľ — **Draugr Bojovník** (*Draugr Raider*).
  * Nemŕtvy vikingský nájazdník s prasknutým okrúhlym štítom, zhrdzavenou bradatou sekerou
  * a bledomodrými očami.
- * - Základné HP: `6`.
+ * - Základné HP: `8`.
  * - Základná rýchlosť: `175 px/s`.
  * - Kolízny polomer: `38 px`.
  * - Kontaktné poškodenie: `2.0 HP` za útok s `10 %` šancou na kritický zásah (2× poškodenie).
@@ -37,7 +37,7 @@ class DraugrRaider(
     }
 
     companion object {
-        const val BASE_HP: Int = 6
+        const val BASE_HP: Int = 8
         const val BASE_SPEED: Float = 175f
         const val BASE_RADIUS: Float = 38f
         const val BASE_ATTACK_DAMAGE: Float = 2.0f

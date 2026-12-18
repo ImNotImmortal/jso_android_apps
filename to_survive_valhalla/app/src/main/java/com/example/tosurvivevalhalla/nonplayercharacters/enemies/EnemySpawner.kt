@@ -7,6 +7,10 @@ import com.example.tosurvivevalhalla.nonplayercharacters.enemies.draugrraider.Dr
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadhuntsmanboss.DreadHuntsmanBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runarokboss.RunarokBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runarokboss.RunestoneMine
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runarokboss.SeismicRingWave
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runestoneconstruct.RunestoneConstruct
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.WalkingTreeBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.wildwolf.WildWolf
@@ -502,10 +506,12 @@ class EnemySpawner(
             TundraAurochs.BASE_CONFIG.typeId -> TundraAurochs(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
             DraugrRaider.BASE_CONFIG.typeId -> DraugrRaider(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
             DraugrBonebow.BASE_CONFIG.typeId -> DraugrBonebow(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
+            RunestoneConstruct.BASE_CONFIG.typeId -> RunestoneConstruct(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
             AlphaWildWolfBoss.BASE_CONFIG.typeId -> AlphaWildWolfBoss(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
             JotunnAurochsBoss.BASE_CONFIG.typeId -> JotunnAurochsBoss(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
             DreadJarlBoss.BASE_CONFIG.typeId -> DreadJarlBoss(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
             DreadHuntsmanBoss.BASE_CONFIG.typeId -> DreadHuntsmanBoss(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
+            RunarokBoss.BASE_CONFIG.typeId -> RunarokBoss(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
             WalkingTreeBoss.BASE_CONFIG.typeId -> WalkingTreeBoss(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
             else -> WalkingTree(hp = scaledHp, maxHp = scaledHp, onDied = handleDeath)
         }
@@ -520,6 +526,12 @@ class EnemySpawner(
             enemy.cursedArrowFireDamagePerTick = DreadHuntsmanBoss.CURSED_ARROW_FIRE_DAMAGE_PER_TICK * spellDmgMult
             enemy.fanVolleyArrowDamage = DreadHuntsmanBoss.FAN_VOLLEY_ARROW_DAMAGE * spellDmgMult
             enemy.arrowRainDamage = com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadhuntsmanboss.BoneArrowRainZone.DEFAULT_DAMAGE * spellDmgMult
+        }
+        if (enemy is RunarokBoss) {
+            val spellDmgMult = config.damageMultiplier * enemyModifiers.damageMultiplier
+            enemy.rotatingBeamsDamage = RunarokBoss.ROTATING_BEAMS_DAMAGE * spellDmgMult
+            enemy.seismicRingDamage = SeismicRingWave.DEFAULT_DAMAGE * spellDmgMult
+            enemy.runeMineDamage = RunestoneMine.DEFAULT_DAMAGE * spellDmgMult
         }
         enemy.critChance = (config.critChance + enemyModifiers.critChanceBonus).coerceIn(0f, 1f)
         enemy.radius = config.radius

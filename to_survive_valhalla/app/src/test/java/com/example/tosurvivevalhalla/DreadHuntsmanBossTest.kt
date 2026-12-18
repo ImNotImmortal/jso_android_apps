@@ -26,21 +26,21 @@ class DreadHuntsmanBossTest {
         assertEquals("dread_huntsman_boss", cfg.typeId)
         assertEquals("Dread Huntsman", cfg.name)
         assertTrue(cfg.isBoss)
-        assertEquals(DraugrBonebow.BASE_CONFIG.baseHp * 15, cfg.baseHp)
-        assertEquals(60, cfg.baseHp)
+        assertEquals(DraugrBonebow.BASE_CONFIG.baseHp * 28, cfg.baseHp)
+        assertEquals(140, cfg.baseHp)
         assertEquals(DraugrBonebow.BASE_CONFIG.baseRadius * 2f, cfg.baseRadius, 0.001f)
         assertEquals(68f, cfg.baseRadius, 0.001f)
         assertEquals(DraugrBonebow.BASE_CONFIG.baseSpeed, cfg.baseSpeed, 0.001f)
         assertEquals(DraugrBonebow.BASE_CONFIG.typeId, cfg.hpScaleSourceTypeId)
-        assertEquals(15, cfg.hpScaleMultiplier)
+        assertEquals(28, cfg.hpScaleMultiplier)
         assertEquals(100, DreadHuntsmanBoss.Config.requiredKillsCount)
         assertEquals(DraugrBonebow.BASE_CONFIG.typeId, DreadHuntsmanBoss.Config.requiredKillsTypeId)
     }
 
     @Test
-    fun bossSpawnsAfter100DraugrBonebowKillsWith15xScaledHp() {
+    fun bossSpawnsAfter100DraugrBonebowKillsWith28xScaledHp() {
         val spawner = EnemySpawner()
-        // Na Lvl 6 v 80 s má DraugrBonebow baseHp=4 * (1 + 1.0 + 0.5) = 10 HP -> boss = 15 * 10 = 150 HP
+        // Na Lvl 6 v 80 s má DraugrBonebow baseHp=5 * (1 + 1.0 + 0.5) = 12 HP -> boss = 28 * 12 = 336 HP
         spawner.update(
             deltaTime = 0.5f,
             playerX = 0f,
@@ -76,7 +76,7 @@ class DreadHuntsmanBossTest {
         }
         assertEquals(100, spawner.getKilledCount(DraugrBonebow.Config.typeId))
 
-        // Ďalší update spawne bossa Dread Huntsman s 15× aktuálnym škálovaným HP DraugrBonebow
+        // Ďalší update spawne bossa Dread Huntsman s 28× aktuálnym škálovaným HP DraugrBonebow
         spawner.update(
             deltaTime = 0.5f,
             playerX = 0f,
@@ -91,7 +91,7 @@ class DreadHuntsmanBossTest {
         val expectedArcherHp = spawner.getCurrentScaledHp(DraugrBonebow.Config.typeId, 80f, 6)
         val boss = spawner.enemies.firstOrNull { it is DreadHuntsmanBoss } as? DreadHuntsmanBoss
         assertTrue("Expected DreadHuntsmanBoss to spawn after 100 DraugrBonebow kills", boss != null)
-        assertEquals(expectedArcherHp * 15, boss!!.maxHp)
+        assertEquals(expectedArcherHp * 28, boss!!.maxHp)
     }
 
     @Test

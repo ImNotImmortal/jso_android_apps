@@ -9,6 +9,9 @@ import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadhuntsmanbo
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadhuntsmanboss.DreadHuntsmanBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runarokboss.RunarokBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runarokboss.RunestoneMine
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runarokboss.SeismicRingWave
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.RottingWoodAttack
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.TentacleWallBarrier
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.WalkingTreeBoss
@@ -35,6 +38,9 @@ class GameState(
     companion object {
         // Maximálny počet aktívnych zbraní / útokov, ktoré si hráč môže v jednej hre vybrať (8 slotov v Action Bare)
         const val MAX_ACTIVE_WEAPONS: Int = 8
+
+        // Okamžité doplnenie zdravia hráča pri zabití ľubovoľného bossa
+        const val BOSS_KILL_HEAL_AMOUNT: Float = 25f
     }
 
     // Aktuálne spustený herný level (napr. TestingLevel, DefaultSurvivalLevel alebo budúce kampaňové levely)
@@ -61,6 +67,9 @@ class GameState(
         onEnemyKilled = { enemy ->
             val orbType = if (enemy.isBoss) XpOrbType.LEVEL_UP_RED else XpOrbType.NORMAL
             xpOrbs.add(XpOrb(enemy.x, enemy.y, type = orbType))
+            if (enemy.isBoss) {
+                player.heal(BOSS_KILL_HEAL_AMOUNT)
+            }
         }
     }
     val bow = Bow().apply {
@@ -126,6 +135,12 @@ class GameState(
     // Zoznam aktívnych zón dažďa kostných šípov bossa Dread Huntsman
     val boneArrowRainZones = mutableListOf<BoneArrowRainZone>()
 
+    // Zoznam aktívnych expandujúcich seizmických prstencov bossa Runarok (80 -> 360 px)
+    val seismicRingWaves = mutableListOf<SeismicRingWave>()
+
+    // Zoznam aktívnych položených runových mín bossa Runarok (uložená 10 s alebo výbuch pri stúpení hráča, poškodzuje hráča aj nepriateľov)
+    val runestoneMines = mutableListOf<RunestoneMine>()
+
     // Zoznam všetkých aktívnych vyskakujúcich čísel poškodenia (Damage Text)
     val damageTexts = mutableListOf<DamageText>()
 
@@ -159,6 +174,7 @@ class GameState(
     var isSettingsOpen: Boolean = false
     var isRestartConfirmOpen: Boolean = false
     var isTestSettingsOpen: Boolean = false
+    var isTestInfoOpen: Boolean = false
 
     /**
      * True, keď v leveli s cieľom [LevelObjective.SurviveAndClear] vypršal čas spawnovania
@@ -302,6 +318,8 @@ class GameState(
                 isMainMenuConfirmOpen = false
             } else if (isTestSettingsOpen) {
                 isTestSettingsOpen = false
+            } else if (isTestInfoOpen) {
+                isTestInfoOpen = false
             } else if (isSettingsOpen) {
                 isSettingsOpen = false
             } else {
@@ -383,12 +401,12 @@ class GameState(
             val hitDist = enemy.radius + playerRadius
 
             if (distSq <= hitDist * hitDist) {
-                // Pri nadviazaní dotyku sa prvý útok odloží o 0.5s
+                // Pri nadviazaní dotyku sa prvý útok odloží o initialAttackDelay (0.25 s)
                 if (!enemy.isTouchingPlayer) {
                     enemy.onStartTouchPlayer()
                 }
 
-                // Po uplynutí 0.5s sa vykoná útok
+                // Po uplynutí initialAttackDelay / attackCooldownDuration sa vykoná útok
                 if (enemy.canAttack) {
                     enemy.performAttack(player)
                 }
@@ -463,6 +481,16 @@ class GameState(
                     onSpawnRainZone = { zone -> boneArrowRainZones.add(zone) }
                 )
             }
+
+            // Špeciálne útoky Runarok bossa: Rotujúce runové lúče (3.0 s, 2×340 px, 3 HP / 0.4 s), Seizmický kruh (80 -> 360 px, 5 HP), Runová mína (10 s / stúpenie, 100 px, 6 HP hráčovi aj nepriateľom)
+            if (enemy is RunarokBoss) {
+                enemy.updateSpecialAttacks(
+                    deltaTime = deltaTime,
+                    player = player,
+                    onSpawnSeismicRing = { wave -> seismicRingWaves.add(wave) },
+                    onSpawnRuneMine = { mine -> runestoneMines.add(mine) }
+                )
+            }
         }
 
         // 2a. Spawn extra vlkov privolaných bossom (mimo iteráciu enemySpawner.enemies, bez započítania do maxActiveCount)
@@ -525,6 +553,33 @@ class GameState(
             trail.update(deltaTime, player)
             if (!trail.isActive) {
                 fireTrailIter.remove()
+            }
+        }
+
+        // 2g. Aktualizácia expandujúcich seizmických prstencov bossa Runarok
+        val seismicIter = seismicRingWaves.iterator()
+        while (seismicIter.hasNext()) {
+            val wave = seismicIter.next()
+            wave.update(deltaTime, player)
+            if (!wave.isActive) {
+                seismicIter.remove()
+            }
+        }
+
+        // 2h. Aktualizácia položených runových mín bossa Runarok (uložená 10 s; výbuch zraňuje hráča aj nepriateľov)
+        val mineIter = runestoneMines.iterator()
+        while (mineIter.hasNext()) {
+            val mine = mineIter.next()
+            mine.update(
+                deltaTime = deltaTime,
+                player = player,
+                enemies = enemySpawner.enemies,
+                onEnemyHit = { hitX, hitY, damage, isCrit ->
+                    addDamageText(hitX, hitY, damage, isCrit)
+                },
+            )
+            if (!mine.isActive) {
+                mineIter.remove()
             }
         }
 
@@ -695,6 +750,7 @@ class GameState(
         isSettingsOpen = false
         isRestartConfirmOpen = false
         isTestSettingsOpen = false
+        isTestInfoOpen = false
         isLevelUpModalOpen = false
         currentUpgradeOptions.clear()
         accumulatedDespawnedXp = 0
@@ -720,6 +776,8 @@ class GameState(
         cursedArrows.clear()
         cursedFireTrails.clear()
         boneArrowRainZones.clear()
+        seismicRingWaves.clear()
+        runestoneMines.clear()
         joystick.onTouchUp()
     }
 }

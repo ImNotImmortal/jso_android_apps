@@ -37,6 +37,13 @@ enum class StringKey {
     TEST_SETTINGS_WEAPONS_LABEL,
     CONFIRM_BUTTON,
 
+    // Test Info Modal
+    TEST_INFO_BUTTON,
+    TEST_INFO_TITLE,
+    TEST_INFO_ENEMIES_LABEL,
+    TEST_INFO_BOSSES_LABEL,
+    TEST_INFO_WEAPONS_LABEL,
+
     // Restart & Exit Confirmation Modals
     RESTART_CONFIRM_TITLE,
     RESTART_CONFIRM_SUBTITLE,
@@ -305,7 +312,32 @@ enum class StringKey {
     UNLOCK_CHAIN_LIGHTNING_DESC,
 
     UNLOCK_THUNDERSTRIKE_TITLE,
-    UNLOCK_THUNDERSTRIKE_DESC
+    UNLOCK_THUNDERSTRIKE_DESC,
+
+    // Bundled 3-effect Weapon Upgrade Card Labels
+    BUNDLE_UPGRADE_TITLE,
+    BUNDLE_EFFECT_DAMAGE,
+    BUNDLE_EFFECT_SPEED,
+    BUNDLE_EFFECT_CRIT,
+    BUNDLE_EFFECT_BURST,
+    BUNDLE_EFFECT_PIERCE,
+    BUNDLE_EFFECT_RICOCHET,
+    BUNDLE_EFFECT_ARROWS,
+    BUNDLE_EFFECT_AXES,
+    BUNDLE_EFFECT_HAMMERS,
+    BUNDLE_EFFECT_FIREBALLS,
+    BUNDLE_EFFECT_SPHERES,
+    BUNDLE_EFFECT_SLASH_DIRS,
+    BUNDLE_EFFECT_STRIKES,
+    BUNDLE_EFFECT_DISTANCE,
+    BUNDLE_EFFECT_REACH,
+    BUNDLE_EFFECT_ARC,
+    BUNDLE_EFFECT_DURATION,
+    BUNDLE_EFFECT_ROTATION,
+    BUNDLE_EFFECT_BURN,
+    BUNDLE_EFFECT_CHAINS,
+    BUNDLE_EFFECT_DECAY,
+    BUNDLE_EFFECT_MULTICAST
 }
 
 /**
@@ -365,6 +397,12 @@ object LanguageManager {
             StringKey.TEST_SETTINGS_BOSSES_LABEL -> "BOSSES"
             StringKey.TEST_SETTINGS_WEAPONS_LABEL -> "ATTACKS & SPELLS"
             StringKey.CONFIRM_BUTTON -> "CONFIRM"
+
+            StringKey.TEST_INFO_BUTTON -> "TEST INFO"
+            StringKey.TEST_INFO_TITLE -> "TEST INFO"
+            StringKey.TEST_INFO_ENEMIES_LABEL -> "ENEMIES (HP & DMG)"
+            StringKey.TEST_INFO_BOSSES_LABEL -> "BOSSES (HP & DMG)"
+            StringKey.TEST_INFO_WEAPONS_LABEL -> "PLAYER ATTACKS (LIVE STATS)"
 
             StringKey.PAUSE_TITLE -> "PAUSE"
             StringKey.PAUSE_SUBTITLE -> "Game is paused"
@@ -426,7 +464,7 @@ object LanguageManager {
             StringKey.BOW_RICOCHET_TITLE -> "Ricochet Bounce"
             StringKey.BOW_RICOCHET_DESC -> "Arrow ricochets to the nearest enemy on hit (Current: %d)."
 
-            StringKey.BOW_BADGE -> "BOW (%d/15)"
+            StringKey.BOW_BADGE -> "BOW (%d/7)"
 
             StringKey.THROWING_AXE_DAMAGE_TITLE -> "Throwing Axe Damage"
             StringKey.THROWING_AXE_DAMAGE_DESC -> "Increases throwing axe damage by +1 HP (Current: %d HP)."
@@ -446,7 +484,7 @@ object LanguageManager {
             StringKey.THROWING_AXE_BURST_TITLE -> "Throwing Axe Volley"
             StringKey.THROWING_AXE_BURST_DESC -> "Throws +1 additional throwing axe volley in sequence (Current: %d)."
 
-            StringKey.THROWING_AXE_BADGE -> "THROWING AXE (%d/15)"
+            StringKey.THROWING_AXE_BADGE -> "THROWING AXE (%d/7)"
 
             StringKey.SWORD_DAMAGE_TITLE -> "Sword Damage Boost"
             StringKey.SWORD_DAMAGE_DESC -> "Increases sword damage by +1 HP (Current: %d HP)."
@@ -469,7 +507,7 @@ object LanguageManager {
             StringKey.SWORD_BURST_TITLE -> "Slash Volley"
             StringKey.SWORD_BURST_DESC -> "Executes +1 additional slash in sequence (Current: %d)."
 
-            StringKey.SWORD_BADGE -> "SWORD (%d/15)"
+            StringKey.SWORD_BADGE -> "SWORD (%d/7)"
 
             StringKey.FLAME_SPHERES_DAMAGE_TITLE -> "Flame Spheres Damage"
             StringKey.FLAME_SPHERES_DAMAGE_DESC -> "Increases flame sphere damage by +1 HP (Current: %d HP)."
@@ -492,7 +530,7 @@ object LanguageManager {
             StringKey.FLAME_SPHERES_CRIT_TITLE -> "Lethal Flame"
             StringKey.FLAME_SPHERES_CRIT_DESC -> "Increases critical hit chance by +15%% (Current: %d%%)."
 
-            StringKey.FLAME_SPHERES_BADGE -> "FLAME SPHERES (%d/15)"
+            StringKey.FLAME_SPHERES_BADGE -> "FLAME SPHERES (%d/7)"
 
             StringKey.MJOLNIR_DAMAGE_TITLE -> "Mjolnir Damage Boost"
             StringKey.MJOLNIR_DAMAGE_DESC -> "Increases Mjolnir damage by +1 HP (Current: %d HP)."
@@ -515,7 +553,7 @@ object LanguageManager {
             StringKey.MJOLNIR_BURST_TITLE -> "Hammer Volley"
             StringKey.MJOLNIR_BURST_DESC -> "Throws +1 additional hammer volley in sequence (Current: %d)."
 
-            StringKey.MJOLNIR_BADGE -> "MJOLNIR (%d/15)"
+            StringKey.MJOLNIR_BADGE -> "MJOLNIR (%d/7)"
 
             StringKey.FALLING_AXE_DAMAGE_TITLE -> "Falling Axe Damage"
             StringKey.FALLING_AXE_DAMAGE_DESC -> "Increases falling axe impact damage by +1 HP (Current: %d HP)."
@@ -535,7 +573,7 @@ object LanguageManager {
             StringKey.FALLING_AXE_PIERCE_TITLE -> "Guillotine Penetration"
             StringKey.FALLING_AXE_PIERCE_DESC -> "Axe penetrates through +1 additional enemy on drop (Current: %d)."
 
-            StringKey.FALLING_AXE_BADGE -> "FALLING AXE (%d/15)"
+            StringKey.FALLING_AXE_BADGE -> "FALLING AXE (%d/7)"
 
             StringKey.FIREBALL_DAMAGE_TITLE -> "Fireball Impact Damage"
             StringKey.FIREBALL_DAMAGE_DESC -> "Increases fireball impact damage by +1 HP (Current: %d HP)."
@@ -558,7 +596,7 @@ object LanguageManager {
             StringKey.FIREBALL_BURST_TITLE -> "Fireball Volley"
             StringKey.FIREBALL_BURST_DESC -> "Fires +1 additional fireball volley in sequence (Current: %d)."
 
-            StringKey.FIREBALL_BADGE -> "FIREBALL (%d/15)"
+            StringKey.FIREBALL_BADGE -> "FIREBALL (%d/7)"
 
             StringKey.CHAIN_LIGHTNING_DAMAGE_TITLE -> "Lightning Damage"
             StringKey.CHAIN_LIGHTNING_DAMAGE_DESC -> "Increases primary lightning damage by +1 HP (Current: %d HP)."
@@ -581,7 +619,7 @@ object LanguageManager {
             StringKey.CHAIN_LIGHTNING_CRIT_TITLE -> "Thunder Strike Crit"
             StringKey.CHAIN_LIGHTNING_CRIT_DESC -> "Increases critical hit chance by +15%% (Current: %d%%)."
 
-            StringKey.CHAIN_LIGHTNING_BADGE -> "CHAIN LIGHTNING (%d/15)"
+            StringKey.CHAIN_LIGHTNING_BADGE -> "CHAIN LIGHTNING (%d/7)"
 
             StringKey.THUNDERSTRIKE_DAMAGE_TITLE -> "Sky Wrath"
             StringKey.THUNDERSTRIKE_DAMAGE_DESC -> "Increases sky lightning strike damage by +2 HP (Current: %d HP)."
@@ -601,7 +639,7 @@ object LanguageManager {
             StringKey.THUNDERSTRIKE_BURST_TITLE -> "Storm Barrage"
             StringKey.THUNDERSTRIKE_BURST_DESC -> "Triggers +1 follow-up lightning volley in succession (Current: %d)."
 
-            StringKey.THUNDERSTRIKE_BADGE -> "THUNDERSTRIKE (%d/15)"
+            StringKey.THUNDERSTRIKE_BADGE -> "THUNDERSTRIKE (%d/7)"
 
             StringKey.NEW_WEAPON_BADGE -> "NEW WEAPON"
 
@@ -628,6 +666,30 @@ object LanguageManager {
 
             StringKey.UNLOCK_THUNDERSTRIKE_TITLE -> "Unlock: Thunderstrike"
             StringKey.UNLOCK_THUNDERSTRIKE_DESC -> "Calls down a bolt of lightning from the sky onto a random enemy, favoring high-HP foes."
+
+            StringKey.BUNDLE_UPGRADE_TITLE -> "3× Upgrade"
+            StringKey.BUNDLE_EFFECT_DAMAGE -> "Damage +%d HP"
+            StringKey.BUNDLE_EFFECT_SPEED -> "Attack Speed +%d%%"
+            StringKey.BUNDLE_EFFECT_CRIT -> "Crit Chance +15%%"
+            StringKey.BUNDLE_EFFECT_BURST -> "Burst +1 Volley"
+            StringKey.BUNDLE_EFFECT_PIERCE -> "Pierce +1 Target"
+            StringKey.BUNDLE_EFFECT_RICOCHET -> "Ricochet +1 Bounce"
+            StringKey.BUNDLE_EFFECT_ARROWS -> "+1 Arrow"
+            StringKey.BUNDLE_EFFECT_AXES -> "+1 Axe"
+            StringKey.BUNDLE_EFFECT_HAMMERS -> "+1 Hammer"
+            StringKey.BUNDLE_EFFECT_FIREBALLS -> "+1 Fireball"
+            StringKey.BUNDLE_EFFECT_SPHERES -> "+1 Flame Sphere"
+            StringKey.BUNDLE_EFFECT_SLASH_DIRS -> "+1 Slash Direction"
+            StringKey.BUNDLE_EFFECT_STRIKES -> "+1 Sky Bolt"
+            StringKey.BUNDLE_EFFECT_DISTANCE -> "Flight Range +25%%"
+            StringKey.BUNDLE_EFFECT_REACH -> "Attack Radius +25%%"
+            StringKey.BUNDLE_EFFECT_ARC -> "Slash Arc +20°"
+            StringKey.BUNDLE_EFFECT_DURATION -> "Duration +1.5s"
+            StringKey.BUNDLE_EFFECT_ROTATION -> "Orbit Speed +25%%"
+            StringKey.BUNDLE_EFFECT_BURN -> "Ignite Burn (4s)"
+            StringKey.BUNDLE_EFFECT_CHAINS -> "+1 Chain Jump"
+            StringKey.BUNDLE_EFFECT_DECAY -> "Chain Power +10%%"
+            StringKey.BUNDLE_EFFECT_MULTICAST -> "+1 Multicast Bolt"
         }
     }
 
@@ -648,6 +710,12 @@ object LanguageManager {
             StringKey.TEST_SETTINGS_BOSSES_LABEL -> "BOSSOVIA"
             StringKey.TEST_SETTINGS_WEAPONS_LABEL -> "ÚTOKY A KÚZLA"
             StringKey.CONFIRM_BUTTON -> "POTVRDIŤ"
+
+            StringKey.TEST_INFO_BUTTON -> "TEST INFO"
+            StringKey.TEST_INFO_TITLE -> "TEST INFO"
+            StringKey.TEST_INFO_ENEMIES_LABEL -> "NEPRIATELIA (HP & DMG)"
+            StringKey.TEST_INFO_BOSSES_LABEL -> "BOSSOVIA (HP & DMG)"
+            StringKey.TEST_INFO_WEAPONS_LABEL -> "ÚTOKY HRÁČA (AKTUÁLNE HODNOTY)"
 
             StringKey.PAUSE_TITLE -> "PAUZA"
             StringKey.PAUSE_SUBTITLE -> "Hra je pozastavená"
@@ -709,7 +777,7 @@ object LanguageManager {
             StringKey.BOW_RICOCHET_TITLE -> "Odraz od nepriateľov"
             StringKey.BOW_RICOCHET_DESC -> "Šíp sa po zásahu odrazí a zasiahne ďalšieho najbližšieho nepriateľa (Aktuálne: %d)."
 
-            StringKey.BOW_BADGE -> "LUK (%d/15)"
+            StringKey.BOW_BADGE -> "LUK (%d/7)"
 
             StringKey.THROWING_AXE_DAMAGE_TITLE -> "Poškodenie vrhacej sekery"
             StringKey.THROWING_AXE_DAMAGE_DESC -> "Zvýši poškodenie vrhacej sekery o +1 HP (Aktuálne: %d HP)."
@@ -729,7 +797,7 @@ object LanguageManager {
             StringKey.THROWING_AXE_BURST_TITLE -> "Séria vrhov"
             StringKey.THROWING_AXE_BURST_DESC -> "Vystrelí +1 ďalšiu sériu vrhacích sekier tesne za sebou (Aktuálne: %d)."
 
-            StringKey.THROWING_AXE_BADGE -> "VRHACIA SEKERA (%d/15)"
+            StringKey.THROWING_AXE_BADGE -> "VRHACIA SEKERA (%d/7)"
 
             StringKey.SWORD_DAMAGE_TITLE -> "Poškodenie meča"
             StringKey.SWORD_DAMAGE_DESC -> "Zvýši poškodenie meča o +1 HP (Aktuálne: %d HP)."
@@ -752,7 +820,7 @@ object LanguageManager {
             StringKey.SWORD_BURST_TITLE -> "Séria seknutí"
             StringKey.SWORD_BURST_DESC -> "Vykoná +1 ďalšie seknutie tesne za sebou (Aktuálne: %d)."
 
-            StringKey.SWORD_BADGE -> "MEČ (%d/15)"
+            StringKey.SWORD_BADGE -> "MEČ (%d/7)"
 
             StringKey.FLAME_SPHERES_DAMAGE_TITLE -> "Poškodenie sfér"
             StringKey.FLAME_SPHERES_DAMAGE_DESC -> "Zvýši poškodenie plamennej sféry o +1 HP (Aktuálne: %d HP)."
@@ -775,7 +843,7 @@ object LanguageManager {
             StringKey.FLAME_SPHERES_CRIT_TITLE -> "Smrtiaci plameň"
             StringKey.FLAME_SPHERES_CRIT_DESC -> "Zvýši šancu na kritický zásah (2x damage) o +15%% (Aktuálne: %d%%)."
 
-            StringKey.FLAME_SPHERES_BADGE -> "PLAMENNÉ SFÉRY (%d/15)"
+            StringKey.FLAME_SPHERES_BADGE -> "PLAMENNÉ SFÉRY (%d/7)"
 
             StringKey.MJOLNIR_DAMAGE_TITLE -> "Poškodenie Mjolniru"
             StringKey.MJOLNIR_DAMAGE_DESC -> "Zvýši poškodenie Mjolniru o +1 HP (Aktuálne: %d HP)."
@@ -798,7 +866,7 @@ object LanguageManager {
             StringKey.MJOLNIR_BURST_TITLE -> "Séria vrhov"
             StringKey.MJOLNIR_BURST_DESC -> "Vystrelí +1 ďalšiu sériu kladív tesne za sebou (Aktuálne: %d)."
 
-            StringKey.MJOLNIR_BADGE -> "MJOLNIR (%d/15)"
+            StringKey.MJOLNIR_BADGE -> "MJOLNIR (%d/7)"
 
             StringKey.FALLING_AXE_DAMAGE_TITLE -> "Poškodenie padajúcej sekery"
             StringKey.FALLING_AXE_DAMAGE_DESC -> "Zvýši poškodenie padajúcej sekery pri dopade o +1 HP (Aktuálne: %d HP)."
@@ -818,7 +886,7 @@ object LanguageManager {
             StringKey.FALLING_AXE_PIERCE_TITLE -> "Prierazný dopad"
             StringKey.FALLING_AXE_PIERCE_DESC -> "Sekera prejde cez +1 ďalšieho nepriateľa pri páde (Aktuálne: %d)."
 
-            StringKey.FALLING_AXE_BADGE -> "PADAJÚCA SEKERA (%d/15)"
+            StringKey.FALLING_AXE_BADGE -> "PADAJÚCA SEKERA (%d/7)"
 
             StringKey.FIREBALL_DAMAGE_TITLE -> "Poškodenie ohnivej gule"
             StringKey.FIREBALL_DAMAGE_DESC -> "Zvýši poškodenie ohnivej gule pri dopade o +1 HP (Aktuálne: %d HP)."
@@ -841,7 +909,7 @@ object LanguageManager {
             StringKey.FIREBALL_BURST_TITLE -> "Séria výstrelov"
             StringKey.FIREBALL_BURST_DESC -> "Vystrelí +1 ďalšiu sériu gulí tesne za sebou (Aktuálne: %d)."
 
-            StringKey.FIREBALL_BADGE -> "OHNIVÁ GUĽA (%d/15)"
+            StringKey.FIREBALL_BADGE -> "OHNIVÁ GUĽA (%d/7)"
 
             StringKey.CHAIN_LIGHTNING_DAMAGE_TITLE -> "Poškodenie blesku"
             StringKey.CHAIN_LIGHTNING_DAMAGE_DESC -> "Zvýši poškodenie primárneho blesku o +1 HP (Aktuálne: %d HP)."
@@ -864,7 +932,7 @@ object LanguageManager {
             StringKey.CHAIN_LIGHTNING_CRIT_TITLE -> "Hromový výboj"
             StringKey.CHAIN_LIGHTNING_CRIT_DESC -> "Zvýši šancu na kritický zásah (2x damage) o +15%% (Aktuálne: %d%%)."
 
-            StringKey.CHAIN_LIGHTNING_BADGE -> "REŤAZOVÝ BLESK (%d/15)"
+            StringKey.CHAIN_LIGHTNING_BADGE -> "REŤAZOVÝ BLESK (%d/7)"
 
             StringKey.THUNDERSTRIKE_DAMAGE_TITLE -> "Hnev nebies"
             StringKey.THUNDERSTRIKE_DAMAGE_DESC -> "Zvýši poškodenie blesku z oblohy o +2 HP (Aktuálne: %d HP)."
@@ -884,7 +952,7 @@ object LanguageManager {
             StringKey.THUNDERSTRIKE_BURST_TITLE -> "Búrková salva"
             StringKey.THUNDERSTRIKE_BURST_DESC -> "Spustí +1 následnú salvu bleskov z oblohy v sérii (Aktuálne: %d)."
 
-            StringKey.THUNDERSTRIKE_BADGE -> "THUNDERSTRIKE (%d/15)"
+            StringKey.THUNDERSTRIKE_BADGE -> "THUNDERSTRIKE (%d/7)"
 
             StringKey.NEW_WEAPON_BADGE -> "NOVÁ ZBRAŇ"
 
@@ -911,6 +979,30 @@ object LanguageManager {
 
             StringKey.UNLOCK_THUNDERSTRIKE_TITLE -> "Odomknúť: Thunderstrike"
             StringKey.UNLOCK_THUNDERSTRIKE_DESC -> "Zavolá blesk priamo z oblohy na náhodného nepriateľa s uprednostnením nepriateľov s vyšším HP."
+
+            StringKey.BUNDLE_UPGRADE_TITLE -> "3× Vylepšenie"
+            StringKey.BUNDLE_EFFECT_DAMAGE -> "Poškodenie +%d HP"
+            StringKey.BUNDLE_EFFECT_SPEED -> "Rýchlosť útoku +%d%%"
+            StringKey.BUNDLE_EFFECT_CRIT -> "Kritický zásah +15%%"
+            StringKey.BUNDLE_EFFECT_BURST -> "Séria +1 dávka"
+            StringKey.BUNDLE_EFFECT_PIERCE -> "Prieraznosť +1 cieľ"
+            StringKey.BUNDLE_EFFECT_RICOCHET -> "Odraz +1 cieľ"
+            StringKey.BUNDLE_EFFECT_ARROWS -> "+1 šíp naraz"
+            StringKey.BUNDLE_EFFECT_AXES -> "+1 sekera naraz"
+            StringKey.BUNDLE_EFFECT_HAMMERS -> "+1 kladivo naraz"
+            StringKey.BUNDLE_EFFECT_FIREBALLS -> "+1 ohnivá guľa"
+            StringKey.BUNDLE_EFFECT_SPHERES -> "+1 plamenná sféra"
+            StringKey.BUNDLE_EFFECT_SLASH_DIRS -> "+1 smer seknutia"
+            StringKey.BUNDLE_EFFECT_STRIKES -> "+1 blesk z oblohy"
+            StringKey.BUNDLE_EFFECT_DISTANCE -> "Dolet +25%%"
+            StringKey.BUNDLE_EFFECT_REACH -> "Dosah útoku +25%%"
+            StringKey.BUNDLE_EFFECT_ARC -> "Šírka výseku +20°"
+            StringKey.BUNDLE_EFFECT_DURATION -> "Trvanie +1.5 s"
+            StringKey.BUNDLE_EFFECT_ROTATION -> "Rýchlosť rotácie +25%%"
+            StringKey.BUNDLE_EFFECT_BURN -> "Zapálenie (4 s)"
+            StringKey.BUNDLE_EFFECT_CHAINS -> "+1 preskok blesku"
+            StringKey.BUNDLE_EFFECT_DECAY -> "Sila preskoku +10%%"
+            StringKey.BUNDLE_EFFECT_MULTICAST -> "+1 ďalší blesk"
         }
     }
 
@@ -931,6 +1023,12 @@ object LanguageManager {
             StringKey.TEST_SETTINGS_BOSSES_LABEL -> "BOSSOVÉ"
             StringKey.TEST_SETTINGS_WEAPONS_LABEL -> "ÚTOKY A KOUZLA"
             StringKey.CONFIRM_BUTTON -> "POTVRDIT"
+
+            StringKey.TEST_INFO_BUTTON -> "TEST INFO"
+            StringKey.TEST_INFO_TITLE -> "TEST INFO"
+            StringKey.TEST_INFO_ENEMIES_LABEL -> "NEPŘÁTELÉ (HP & DMG)"
+            StringKey.TEST_INFO_BOSSES_LABEL -> "BOSSOVÉ (HP & DMG)"
+            StringKey.TEST_INFO_WEAPONS_LABEL -> "ÚTOKY HRÁČE (AKTUÁLNÍ HODNOTY)"
 
             StringKey.PAUSE_TITLE -> "PAUZA"
             StringKey.PAUSE_SUBTITLE -> "Hra je pozastavena"
@@ -992,7 +1090,7 @@ object LanguageManager {
             StringKey.BOW_RICOCHET_TITLE -> "Odraz od nepřátel"
             StringKey.BOW_RICOCHET_DESC -> "Šíp se po zásahu odrazí a zasáhne dalšího nejbližšího nepřítele (Aktuálně: %d)."
 
-            StringKey.BOW_BADGE -> "LUK (%d/15)"
+            StringKey.BOW_BADGE -> "LUK (%d/7)"
 
             StringKey.THROWING_AXE_DAMAGE_TITLE -> "Poškození vrhací sekery"
             StringKey.THROWING_AXE_DAMAGE_DESC -> "Zvýší poškození vrhací sekery o +1 HP (Aktuálně: %d HP)."
@@ -1012,7 +1110,7 @@ object LanguageManager {
             StringKey.THROWING_AXE_BURST_TITLE -> "Série vrhů"
             StringKey.THROWING_AXE_BURST_DESC -> "Vystřelí +1 další sérii vrhacích seker těsně za sebou (Aktuálně: %d)."
 
-            StringKey.THROWING_AXE_BADGE -> "VRHACÍ SEKERA (%d/15)"
+            StringKey.THROWING_AXE_BADGE -> "VRHACÍ SEKERA (%d/7)"
 
             StringKey.SWORD_DAMAGE_TITLE -> "Poškození meče"
             StringKey.SWORD_DAMAGE_DESC -> "Zvýší poškození meče o +1 HP (Aktuálně: %d HP)."
@@ -1035,7 +1133,7 @@ object LanguageManager {
             StringKey.SWORD_BURST_TITLE -> "Série seknutí"
             StringKey.SWORD_BURST_DESC -> "Provede +1 další seknutí těsně za sebou (Aktuálně: %d)."
 
-            StringKey.SWORD_BADGE -> "MEČ (%d/15)"
+            StringKey.SWORD_BADGE -> "MEČ (%d/7)"
 
             StringKey.FLAME_SPHERES_DAMAGE_TITLE -> "Poškození koulí"
             StringKey.FLAME_SPHERES_DAMAGE_DESC -> "Zvýší poškození plamenné koule o +1 HP (Aktuálně: %d HP)."
@@ -1058,7 +1156,7 @@ object LanguageManager {
             StringKey.FLAME_SPHERES_CRIT_TITLE -> "Smrtící plamen"
             StringKey.FLAME_SPHERES_CRIT_DESC -> "Zvýší šanci na kritický zásah (2x damage) o +15%% (Aktuálně: %d%%)."
 
-            StringKey.FLAME_SPHERES_BADGE -> "PLAMENNÉ KOULE (%d/15)"
+            StringKey.FLAME_SPHERES_BADGE -> "PLAMENNÉ KOULE (%d/7)"
 
             StringKey.MJOLNIR_DAMAGE_TITLE -> "Poškození Mjolniru"
             StringKey.MJOLNIR_DAMAGE_DESC -> "Zvýší poškození Mjolniru o +1 HP (Aktuálně: %d HP)."
@@ -1081,7 +1179,7 @@ object LanguageManager {
             StringKey.MJOLNIR_BURST_TITLE -> "Série vrhů"
             StringKey.MJOLNIR_BURST_DESC -> "Vystřelí +1 další sérii kladiv těsně za sebou (Aktuálně: %d)."
 
-            StringKey.MJOLNIR_BADGE -> "MJOLNIR (%d/15)"
+            StringKey.MJOLNIR_BADGE -> "MJOLNIR (%d/7)"
 
             StringKey.FALLING_AXE_DAMAGE_TITLE -> "Poškození padající sekery"
             StringKey.FALLING_AXE_DAMAGE_DESC -> "Zvýší poškození padající sekery při dopadu o +1 HP (Aktuálně: %d HP)."
@@ -1101,7 +1199,7 @@ object LanguageManager {
             StringKey.FALLING_AXE_PIERCE_TITLE -> "Průrazný dopad"
             StringKey.FALLING_AXE_PIERCE_DESC -> "Sekera projde skrz +1 dalšího nepřítele při dopadu (Aktuálně: %d)."
 
-            StringKey.FALLING_AXE_BADGE -> "PADAJÍCÍ SEKERA (%d/15)"
+            StringKey.FALLING_AXE_BADGE -> "PADAJÍCÍ SEKERA (%d/7)"
 
             StringKey.FIREBALL_DAMAGE_TITLE -> "Poškození ohnivé koule"
             StringKey.FIREBALL_DAMAGE_DESC -> "Zvýší poškození ohnivé koule při dopadu o +1 HP (Aktuálně: %d HP)."
@@ -1124,7 +1222,7 @@ object LanguageManager {
             StringKey.FIREBALL_BURST_TITLE -> "Série výstřelů"
             StringKey.FIREBALL_BURST_DESC -> "Vystřelí +1 další sérii koulí těsně za sebou (Aktuálně: %d)."
 
-            StringKey.FIREBALL_BADGE -> "OHNIVÁ KOULE (%d/15)"
+            StringKey.FIREBALL_BADGE -> "OHNIVÁ KOULE (%d/7)"
 
             StringKey.CHAIN_LIGHTNING_DAMAGE_TITLE -> "Poškození blesku"
             StringKey.CHAIN_LIGHTNING_DAMAGE_DESC -> "Zvýší poškození primárního blesku o +1 HP (Aktuálně: %d HP)."
@@ -1147,7 +1245,7 @@ object LanguageManager {
             StringKey.CHAIN_LIGHTNING_CRIT_TITLE -> "Hromový výboj"
             StringKey.CHAIN_LIGHTNING_CRIT_DESC -> "Zvýší šanci na kritický zásah (2x damage) o +15%% (Aktuálně: %d%%)."
 
-            StringKey.CHAIN_LIGHTNING_BADGE -> "ŘETĚZOVÝ BLESK (%d/15)"
+            StringKey.CHAIN_LIGHTNING_BADGE -> "ŘETĚZOVÝ BLESK (%d/7)"
 
             StringKey.THUNDERSTRIKE_DAMAGE_TITLE -> "Hněv nebes"
             StringKey.THUNDERSTRIKE_DAMAGE_DESC -> "Zvýší poškození blesku z oblohy o +2 HP (Aktuálně: %d HP)."
@@ -1167,7 +1265,7 @@ object LanguageManager {
             StringKey.THUNDERSTRIKE_BURST_TITLE -> "Bouřková salva"
             StringKey.THUNDERSTRIKE_BURST_DESC -> "Spustí +1 následnou salvu blesků z oblohy v sérii (Aktuálně: %d)."
 
-            StringKey.THUNDERSTRIKE_BADGE -> "THUNDERSTRIKE (%d/15)"
+            StringKey.THUNDERSTRIKE_BADGE -> "THUNDERSTRIKE (%d/7)"
 
             StringKey.NEW_WEAPON_BADGE -> "NOVÁ ZBRAŇ"
 
@@ -1194,6 +1292,30 @@ object LanguageManager {
 
             StringKey.UNLOCK_THUNDERSTRIKE_TITLE -> "Odomknout: Thunderstrike"
             StringKey.UNLOCK_THUNDERSTRIKE_DESC -> "Přivolá blesk přímo z oblohy na náhodného nepřítele s upřednostněním nepřátel s vyšším HP."
+
+            StringKey.BUNDLE_UPGRADE_TITLE -> "3× Vylepšení"
+            StringKey.BUNDLE_EFFECT_DAMAGE -> "Poškození +%d HP"
+            StringKey.BUNDLE_EFFECT_SPEED -> "Rychlost útoku +%d%%"
+            StringKey.BUNDLE_EFFECT_CRIT -> "Kritický zásah +15%%"
+            StringKey.BUNDLE_EFFECT_BURST -> "Série +1 dávka"
+            StringKey.BUNDLE_EFFECT_PIERCE -> "Průraznost +1 cíl"
+            StringKey.BUNDLE_EFFECT_RICOCHET -> "Odraz +1 cíl"
+            StringKey.BUNDLE_EFFECT_ARROWS -> "+1 šíp najednou"
+            StringKey.BUNDLE_EFFECT_AXES -> "+1 sekera najednou"
+            StringKey.BUNDLE_EFFECT_HAMMERS -> "+1 kladivo najednou"
+            StringKey.BUNDLE_EFFECT_FIREBALLS -> "+1 ohnivá koule"
+            StringKey.BUNDLE_EFFECT_SPHERES -> "+1 plamenná koule"
+            StringKey.BUNDLE_EFFECT_SLASH_DIRS -> "+1 směr seknutí"
+            StringKey.BUNDLE_EFFECT_STRIKES -> "+1 blesk z oblohy"
+            StringKey.BUNDLE_EFFECT_DISTANCE -> "Dolet +25%%"
+            StringKey.BUNDLE_EFFECT_REACH -> "Dosah útoku +25%%"
+            StringKey.BUNDLE_EFFECT_ARC -> "Šířka výseku +20°"
+            StringKey.BUNDLE_EFFECT_DURATION -> "Trvání +1.5 s"
+            StringKey.BUNDLE_EFFECT_ROTATION -> "Rychlost rotace +25%%"
+            StringKey.BUNDLE_EFFECT_BURN -> "Zapálení (4 s)"
+            StringKey.BUNDLE_EFFECT_CHAINS -> "+1 přeskok blesku"
+            StringKey.BUNDLE_EFFECT_DECAY -> "Síla přeskoku +10%%"
+            StringKey.BUNDLE_EFFECT_MULTICAST -> "+1 další blesk"
         }
     }
 }

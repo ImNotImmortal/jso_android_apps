@@ -15,7 +15,7 @@ Súbory v kóde:
 
 | Atribút | Základná hodnota | Max úroveň / Limit | Popis účinku |
 | :--- | :--- | :--- | :--- |
-| **`totalUpgrades`** | `0` | `15` | Celkový počet aplikovaných vylepšení Mjolniru. |
+| **`totalUpgrades`** | `0` | `7` | Celkový počet aplikovaných balíkových vylepšení Mjolniru (každé aplikuje 3 efekty). |
 | **`shotsPerSecond`** | `0.25 /s` | Bez pevného limitu | Kadencia vrhov (1 vrh každé **4.0 sekundy**). |
 | **`damage`** | `3 HP` | Bez pevného limitu | Základné poškodenie Mjolniru pri zásahu. |
 | **`hammerCount`** | `1` | `5 kladív` | Počet kladív vrhnutých naraz vo vějári. |

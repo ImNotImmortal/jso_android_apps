@@ -42,8 +42,8 @@ open class Enemy(
     // Šanca na kritický útok (napr. 0.10f = 10% šanca na 2x poškodenie)
     var critChance: Float = 0f
 
-    // Trvanie pauzy pred prvým útokom po nadviazaní dotyku s hráčom (0.0s = okamžitý útok)
-    var initialAttackDelay: Float = 0.0f
+    // Trvanie pauzy pred prvým útokom po nadviazaní dotyku s hráčom (0.25s = krátka rezerva pri letmom dotyku)
+    var initialAttackDelay: Float = 0.25f
 
     // Trvanie pauzy (cooldownu) medzi ďalšími opakovanými útokmi monštra v sekundách (1.0s)
     var attackCooldownDuration: Float = 1.0f

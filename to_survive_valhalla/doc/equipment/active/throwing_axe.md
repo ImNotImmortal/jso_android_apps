@@ -15,7 +15,7 @@ Súbory v kóde:
 
 | Atribút | Základná hodnota | Max úroveň / Limit | Popis účinku |
 | :--- | :--- | :--- | :--- |
-| **`totalUpgrades`** | `0` | `15` | Celkový počet aplikovaných vylepšení vrhacej sekery. |
+| **`totalUpgrades`** | `0` | `7` | Celkový počet aplikovaných balíkových vylepšení vrhacej sekery (každé aplikuje 3 efekty). |
 | **`shotsPerSecond`** | `0.333 /s` | Bez pevného limitu | Kadencia vrhov (1 vrh každé **3.0 sekundy**). |
 | **`damage`** | `2 HP` | Bez pevného limitu | Základné poškodenie vrhacej sekery pri zásahu. |
 | **`axeCount`** | `1` | `5 sekier` | Počet sekier vrhnutých naraz vo vejári pri jednom útoku. |

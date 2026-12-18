@@ -18,6 +18,10 @@ import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.D
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.dreadjarlboss.DreadJarlBossRenderer
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBoss
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.jotunnaurochsboss.JotunnAurochsBossRenderer
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runarokboss.RunarokBoss
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runarokboss.RunarokBossRenderer
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runestoneconstruct.RunestoneConstruct
+import com.example.tosurvivevalhalla.nonplayercharacters.enemies.runestoneconstruct.RunestoneConstructRenderer
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTree
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtree.WalkingTreeRenderer
 import com.example.tosurvivevalhalla.nonplayercharacters.enemies.walkingtreeboss.WalkingTreeBoss
@@ -60,9 +64,11 @@ class GameRenderer {
     private val tundraAurochsRenderer = TundraAurochsRenderer()
     private val draugrRaiderRenderer = DraugrRaiderRenderer()
     private val draugrBonebowRenderer = DraugrBonebowRenderer()
+    private val runestoneConstructRenderer = RunestoneConstructRenderer()
     private val jotunnAurochsBossRenderer = JotunnAurochsBossRenderer()
     private val dreadJarlBossRenderer = DreadJarlBossRenderer()
     private val dreadHuntsmanBossRenderer = DreadHuntsmanBossRenderer()
+    private val runarokBossRenderer = RunarokBossRenderer()
 
     private val bowRenderer = BowRenderer()
     private val chainLightningRenderer = ChainLightningRenderer()
@@ -170,6 +176,14 @@ class GameRenderer {
                     enemySpriteSize
                 )
             }
+            if (enemy is RunarokBoss) {
+                runarokBossRenderer.drawGroundEffects(
+                    canvas,
+                    enemy,
+                    gameState.survivalTimeSeconds,
+                    enemySpriteSize
+                )
+            }
         }
         for (wall in gameState.tentacleWalls) {
             walkingTreeBossRenderer.drawTentacleWallAura(
@@ -199,6 +213,12 @@ class GameRenderer {
         for (rainZone in gameState.boneArrowRainZones) {
             dreadHuntsmanBossRenderer.drawArrowRainGroundZone(canvas, rainZone, gameState.survivalTimeSeconds)
         }
+        for (wave in gameState.seismicRingWaves) {
+            runarokBossRenderer.drawSeismicRingWave(canvas, wave, gameState.survivalTimeSeconds)
+        }
+        for (mine in gameState.runestoneMines) {
+            runarokBossRenderer.drawRunestoneMine(canvas, mine, gameState.survivalTimeSeconds)
+        }
 
         // 1c. Pevné nekonečné steny z chápadiel bossa (bariéry, cez ktoré hráč nemôže prejsť)
         for (wall in gameState.tentacleWalls) {
@@ -222,6 +242,7 @@ class GameRenderer {
                 TundraAurochs.Config.typeId -> tundraAurochsRenderer.drawTundraAurochs(canvas, enemy, enemySpriteSize)
                 DraugrRaider.Config.typeId -> draugrRaiderRenderer.drawDraugrRaider(canvas, enemy, enemySpriteSize)
                 DraugrBonebow.Config.typeId -> draugrBonebowRenderer.drawDraugrBonebow(canvas, enemy, enemySpriteSize)
+                RunestoneConstruct.Config.typeId -> runestoneConstructRenderer.drawRunestoneConstruct(canvas, enemy, enemySpriteSize)
                 AlphaWildWolfBoss.Config.typeId -> alphaWildWolfBossRenderer.drawAlphaWildWolfBoss(
                     canvas,
                     enemy,
@@ -240,6 +261,12 @@ class GameRenderer {
                     gameState.survivalTimeSeconds
                 )
                 DreadHuntsmanBoss.Config.typeId -> dreadHuntsmanBossRenderer.drawDreadHuntsmanBoss(
+                    canvas,
+                    enemy,
+                    enemySpriteSize,
+                    gameState.survivalTimeSeconds
+                )
+                RunarokBoss.Config.typeId -> runarokBossRenderer.drawRunarokBoss(
                     canvas,
                     enemy,
                     enemySpriteSize,
@@ -282,6 +309,11 @@ class GameRenderer {
         for (rainZone in gameState.boneArrowRainZones) {
             if (!rainZone.isActive) continue
             dreadHuntsmanBossRenderer.drawArrowRainVolleyOverlay(canvas, rainZone, scale, gameState.survivalTimeSeconds)
+        }
+        for (enemy in gameState.enemySpawner.enemies) {
+            if (enemy is RunarokBoss && enemy.isAlive) {
+                runarokBossRenderer.drawRotatingBeams(canvas, enemy, gameState.survivalTimeSeconds)
+            }
         }
 
         // 5a. Vykreslenie Šípov z Luku
@@ -378,6 +410,8 @@ class GameRenderer {
             modalRenderer.renderMainMenuConfirmModal(canvas, width, height)
         } else if (gameState.isTestSettingsOpen) {
             modalRenderer.renderTestSettingsModal(canvas, gameState, width, height)
+        } else if (gameState.isTestInfoOpen) {
+            modalRenderer.renderTestInfoModal(canvas, gameState, width, height)
         } else if (gameState.isPaused) {
             modalRenderer.renderPauseModal(canvas, gameState, width, height)
         }
@@ -432,11 +466,17 @@ class GameRenderer {
         fun getTestSettingsConfirmBtnRect(screenWidth: Float, screenHeight: Float): RectF =
             MenuLayoutConfig.getTestSettingsConfirmBtnRect(screenWidth, screenHeight)
 
+        fun getTestInfoBackBtnRect(screenWidth: Float, screenHeight: Float): RectF =
+            MenuLayoutConfig.getTestInfoBackBtnRect(screenWidth, screenHeight)
+
         fun getPauseResumeBtnRect(screenWidth: Float, screenHeight: Float, isTestGameMode: Boolean = false): RectF =
             MenuLayoutConfig.getPauseResumeBtnRect(screenWidth, screenHeight, isTestGameMode)
 
         fun getPauseTestSettingsBtnRect(screenWidth: Float, screenHeight: Float): RectF =
             MenuLayoutConfig.getPauseTestSettingsBtnRect(screenWidth, screenHeight)
+
+        fun getPauseTestInfoBtnRect(screenWidth: Float, screenHeight: Float): RectF =
+            MenuLayoutConfig.getPauseTestInfoBtnRect(screenWidth, screenHeight)
 
         fun getPauseRestartBtnRect(screenWidth: Float, screenHeight: Float, isTestGameMode: Boolean = false): RectF =
             MenuLayoutConfig.getPauseRestartBtnRect(screenWidth, screenHeight, isTestGameMode)

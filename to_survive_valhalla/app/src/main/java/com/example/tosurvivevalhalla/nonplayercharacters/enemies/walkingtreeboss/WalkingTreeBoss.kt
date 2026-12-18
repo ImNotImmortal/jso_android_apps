@@ -220,7 +220,7 @@ class WalkingTreeBoss(
 
     companion object {
         const val SIZE_MULTIPLIER: Float = 2.5f
-        const val HP_MULTIPLIER_OF_WALKING_TREE: Int = 15
+        const val HP_MULTIPLIER_OF_WALKING_TREE: Int = 30
         const val REQUIRED_WALKING_TREE_KILLS: Int = 100
 
         const val ROT_AURA_RADIUS: Float = 450f

@@ -12,7 +12,7 @@ class Player(
     var y: Float = 0f
 ) {
     companion object {
-        const val BASE_HP_REGEN_PER_SECOND: Float = 0.1f
+        const val BASE_HP_REGEN_PER_SECOND: Float = 0.25f
     }
 
     // Maximálne zdravie postavy. Ak klesne na 0, hra končí (Game Over).
@@ -21,7 +21,7 @@ class Player(
     // Aktuálny stav zdravia postavy (ubúda pri dotyku s nepriateľmi).
     var hp: Float = 100f
 
-    // Základná regenerácia zdravia hráča za sekundu (0.1 HP/s v základe).
+    // Základná regenerácia zdravia hráča za sekundu (0.25 HP/s v základe).
     var hpRegenPerSecond: Float = BASE_HP_REGEN_PER_SECOND
 
     // Udáva, či je hrdina mrtvý (žiadne HP = koniec hry).
@@ -180,7 +180,7 @@ class Player(
      * a dočasné efekty (napr. spomalenie).
      */
     fun update(deltaTime: Float, inputX: Float, inputY: Float) {
-        // Plynulá regenerácia zdravia (0.1 HP/s v základe), kým je hrdina nažive
+        // Plynulá regenerácia zdravia (0.25 HP/s v základe), kým je hrdina nažive
         if (!isDead && hpRegenPerSecond > 0f && hp < maxHp) {
             heal(hpRegenPerSecond * deltaTime)
         }

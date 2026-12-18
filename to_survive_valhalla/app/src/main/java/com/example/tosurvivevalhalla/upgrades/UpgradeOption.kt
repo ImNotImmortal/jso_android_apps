@@ -31,13 +31,17 @@ class UpgradeOption(
     val titleArgs: Array<out Any> = emptyArray(),
     val descArgs: Array<out Any> = emptyArray(),
     val badgeArgs: Array<out Any> = emptyArray(),
+    val effects: List<WeaponUpgradeEffect> = emptyList(),
+    val bundleSignature: String = id,
+    private val customDescriptionProvider: (() -> String)? = null,
     val applyUpgrade: (GameState) -> Unit
 ) {
     val title: String
         get() = LanguageManager.getString(titleKey, *titleArgs)
 
     val description: String
-        get() = LanguageManager.getString(descriptionKey, *descArgs)
+        get() = customDescriptionProvider?.invoke()
+            ?: LanguageManager.getString(descriptionKey, *descArgs)
 
     val levelBadge: String
         get() = LanguageManager.getString(levelBadgeKey, *badgeArgs)

@@ -18,15 +18,15 @@ class DraugrBonebowTest {
         val cfg = DraugrBonebow.BASE_CONFIG
         assertEquals("draugr_bonebow", cfg.typeId)
         assertEquals("Draugr Lukostrelec", cfg.name)
-        assertEquals(4, cfg.baseHp)
+        assertEquals(5, cfg.baseHp)
         assertEquals(155f, cfg.baseSpeed, 0.001f)
         assertEquals(34f, cfg.baseRadius, 0.001f)
         assertFalse(cfg.isBoss)
         assertEquals(15, DraugrBonebow.Config.maxActiveCount)
 
         val archer = DraugrBonebow()
-        assertEquals(4, archer.hp)
-        assertEquals(4, archer.maxHp)
+        assertEquals(5, archer.hp)
+        assertEquals(5, archer.maxHp)
         assertEquals(155f, archer.speed, 0.001f)
         assertEquals(34f, archer.radius, 0.001f)
         assertEquals(380f, archer.minPreferredRange, 0.001f)

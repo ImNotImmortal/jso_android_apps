@@ -1,141 +1,78 @@
 package com.example.tosurvivevalhalla.equipment.active.throwingaxe
 
 import com.example.tosurvivevalhalla.game.GameState
+import com.example.tosurvivevalhalla.language.LanguageManager
 import com.example.tosurvivevalhalla.language.StringKey
 import com.example.tosurvivevalhalla.upgrades.UpgradeOption
 import com.example.tosurvivevalhalla.upgrades.UpgradeType
+import com.example.tosurvivevalhalla.upgrades.WeaponAttributeSpec
+import com.example.tosurvivevalhalla.upgrades.WeaponUpgradeBundleBuilder
+import kotlin.random.Random
 
 /**
- * Definícia všetkých možných vylepšení vlastností pre zbraň Vrhacia Sekera (Throwing Axe).
+ * Definícia vylepšení pre zbraň Vrhacia Sekera (Throwing Axe) — max 7 upgradov, 3 zlepšenia na kartu.
  */
 object ThrowingAxeUpgrades {
 
-    fun getAvailableUpgrades(gameState: GameState): List<UpgradeOption> {
+    fun createBundledUpgrade(
+        gameState: GameState,
+        excludedSignatures: Set<String> = emptySet(),
+        random: Random = Random.Default,
+    ): UpgradeOption {
         val throwingAxe = gameState.throwingAxe
-        val pool = mutableListOf<UpgradeOption>()
-        val nextLevelNumber = throwingAxe.totalUpgrades + 1
-
-        // 1. Zvýšenie poškodenia sekery (+1 HP)
-        pool.add(
-            UpgradeOption(
-                id = "throwing_axe_attr_damage",
-                titleKey = StringKey.THROWING_AXE_DAMAGE_TITLE,
-                descriptionKey = StringKey.THROWING_AXE_DAMAGE_DESC,
-                levelBadgeKey = StringKey.THROWING_AXE_BADGE,
-                type = UpgradeType.THROWING_AXE_UPGRADE,
-                targetLevel = nextLevelNumber,
-                descArgs = arrayOf(throwingAxe.damage),
-                badgeArgs = arrayOf(nextLevelNumber),
-                applyUpgrade = { state ->
-                    state.throwingAxe.damage += 1
-                    state.throwingAxe.totalUpgrades += 1
-                    state.throwingAxe.resetCooldown()
-                }
-            )
+        val nonDamageSpecs = listOf(
+            WeaponAttributeSpec(
+                attributeId = "speed",
+                remainingPicks = Int.MAX_VALUE,
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_SPEED, 25) },
+                applyEffect = { state -> state.throwingAxe.shotsPerSecond *= 1.25f },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "count",
+                remainingPicks = (5 - throwingAxe.axeCount).coerceAtLeast(0),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_AXES) },
+                applyEffect = { state -> state.throwingAxe.axeCount = (state.throwingAxe.axeCount + 1).coerceAtMost(5) },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "distance",
+                remainingPicks = WeaponUpgradeBundleBuilder.remainingMultiplicativeSteps(throwingAxe.maxFlyDistance, 1200f, 1.25f),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_DISTANCE) },
+                applyEffect = { state -> state.throwingAxe.maxFlyDistance *= 1.25f },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "crit",
+                remainingPicks = WeaponUpgradeBundleBuilder.remainingAdditiveSteps(throwingAxe.critChance, 0.60f, 0.15f),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_CRIT) },
+                applyEffect = { state -> state.throwingAxe.critChance = (state.throwingAxe.critChance + 0.15f).coerceAtMost(0.60f) },
+            ),
+            WeaponAttributeSpec(
+                attributeId = "burst",
+                remainingPicks = (4 - throwingAxe.burstCount).coerceAtLeast(0),
+                labelProvider = { LanguageManager.getString(StringKey.BUNDLE_EFFECT_BURST) },
+                applyEffect = { state -> state.throwingAxe.burstCount = (state.throwingAxe.burstCount + 1).coerceAtMost(4) },
+            ),
         )
 
-        // 2. Rýchlejší vrh (kratší cooldown)
-        pool.add(
-            UpgradeOption(
-                id = "throwing_axe_attr_speed",
-                titleKey = StringKey.THROWING_AXE_SPEED_TITLE,
-                descriptionKey = StringKey.THROWING_AXE_SPEED_DESC,
-                levelBadgeKey = StringKey.THROWING_AXE_BADGE,
-                type = UpgradeType.THROWING_AXE_UPGRADE,
-                targetLevel = nextLevelNumber,
-                descArgs = arrayOf(throwingAxe.shotsPerSecond),
-                badgeArgs = arrayOf(nextLevelNumber),
-                applyUpgrade = { state ->
-                    state.throwingAxe.shotsPerSecond *= 1.25f
-                    state.throwingAxe.totalUpgrades += 1
-                    state.throwingAxe.resetCooldown()
-                }
-            )
+        return WeaponUpgradeBundleBuilder.buildBundleOption(
+            weaponKey = "throwing_axe",
+            weaponType = UpgradeType.THROWING_AXE_UPGRADE,
+            badgeKey = StringKey.THROWING_AXE_BADGE,
+            currentTotalUpgrades = throwingAxe.totalUpgrades,
+            applyDamage = { state, bonus -> state.throwingAxe.damage += bonus },
+            finalizeUpgrade = { state ->
+                state.throwingAxe.totalUpgrades += 1
+                state.throwingAxe.resetCooldown()
+            },
+            nonDamageSpecs = nonDamageSpecs,
+            excludedSignatures = excludedSignatures,
+            random = random,
         )
+    }
 
-        // 3. Viac sekier naraz (max 5 sekier)
-        if (throwingAxe.axeCount < 5) {
-            pool.add(
-                UpgradeOption(
-                    id = "throwing_axe_attr_count",
-                    titleKey = StringKey.THROWING_AXE_COUNT_TITLE,
-                    descriptionKey = StringKey.THROWING_AXE_COUNT_DESC,
-                    levelBadgeKey = StringKey.THROWING_AXE_BADGE,
-                    type = UpgradeType.THROWING_AXE_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf(throwingAxe.axeCount),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.throwingAxe.axeCount += 1
-                        state.throwingAxe.totalUpgrades += 1
-                        state.throwingAxe.resetCooldown()
-                    }
-                )
-            )
+    fun getAvailableUpgrades(gameState: GameState): List<UpgradeOption> {
+        if (gameState.throwingAxe.totalUpgrades >= WeaponUpgradeBundleBuilder.MAX_WEAPON_UPGRADES) {
+            return emptyList()
         }
-
-        // 4. Dlhší dolet sekery pred návratom (max 1200 px)
-        if (throwingAxe.maxFlyDistance < 1200f) {
-            pool.add(
-                UpgradeOption(
-                    id = "throwing_axe_attr_distance",
-                    titleKey = StringKey.THROWING_AXE_DISTANCE_TITLE,
-                    descriptionKey = StringKey.THROWING_AXE_DISTANCE_DESC,
-                    levelBadgeKey = StringKey.THROWING_AXE_BADGE,
-                    type = UpgradeType.THROWING_AXE_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.throwingAxe.maxFlyDistance *= 1.25f
-                        state.throwingAxe.totalUpgrades += 1
-                        state.throwingAxe.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        // 5. Kritický zásah (max 60%)
-        if (throwingAxe.critChance < 0.60f) {
-            pool.add(
-                UpgradeOption(
-                    id = "throwing_axe_attr_crit",
-                    titleKey = StringKey.THROWING_AXE_CRIT_TITLE,
-                    descriptionKey = StringKey.THROWING_AXE_CRIT_DESC,
-                    levelBadgeKey = StringKey.THROWING_AXE_BADGE,
-                    type = UpgradeType.THROWING_AXE_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf((throwingAxe.critChance * 100).toInt()),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.throwingAxe.critChance = (state.throwingAxe.critChance + 0.15f).coerceAtMost(0.60f)
-                        state.throwingAxe.totalUpgrades += 1
-                        state.throwingAxe.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        // 6. Séria vrhov (Burst Count, max 4 dávky za sebou)
-        if (throwingAxe.burstCount < 4) {
-            pool.add(
-                UpgradeOption(
-                    id = "throwing_axe_attr_burst",
-                    titleKey = StringKey.THROWING_AXE_BURST_TITLE,
-                    descriptionKey = StringKey.THROWING_AXE_BURST_DESC,
-                    levelBadgeKey = StringKey.THROWING_AXE_BADGE,
-                    type = UpgradeType.THROWING_AXE_UPGRADE,
-                    targetLevel = nextLevelNumber,
-                    descArgs = arrayOf(throwingAxe.burstCount),
-                    badgeArgs = arrayOf(nextLevelNumber),
-                    applyUpgrade = { state ->
-                        state.throwingAxe.burstCount += 1
-                        state.throwingAxe.totalUpgrades += 1
-                        state.throwingAxe.resetCooldown()
-                    }
-                )
-            )
-        }
-
-        return pool
+        return listOf(createBundledUpgrade(gameState))
     }
 }

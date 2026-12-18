@@ -15,7 +15,7 @@ Súbory v kóde:
 
 | Atribút | Základná hodnota | Max úroveň / Limit | Popis účinku |
 | :--- | :--- | :--- | :--- |
-| **`totalUpgrades`** | `0` | `15` | Celkový počet aplikovaných vylepšení meča. |
+| **`totalUpgrades`** | `0` | `7` | Celkový počet aplikovaných balíkových vylepšení meča (každé aplikuje 3 efekty). |
 | **`shotsPerSecond`** | `0.5 /s` | Bez pevného limitu | Kadencia sekania (1 seknutie každé **2.0 sekundy**). |
 | **`damage`** | `2 HP` | Bez pevného limitu | Základné poškodenie meča pri seknutí. |
 | **`slashRadius`** | `160 px` | `450 px` | Dosah/rádius výseku seknutia v pixeloch pred hrdinom. |

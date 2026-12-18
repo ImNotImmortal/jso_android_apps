@@ -6,7 +6,7 @@ import com.example.tosurvivevalhalla.nonplayercharacters.enemies.EnemyTypeConfig
 
 /**
  * Nepriateľ - Wild wolf (Divoký vlk).
- * Rýchly lovec so základným HP 3, rýchlosťou 210, základným útokom 2 a 10% šancou na kritický útok.
+ * Rýchly lovec so základným HP 4, rýchlosťou 210, základným útokom 2 a 10% šancou na kritický útok.
  */
 class WildWolf(
     x: Float = 0f,
@@ -37,7 +37,7 @@ class WildWolf(
         val BASE_CONFIG = EnemyBaseConfig(
             typeId = "wild_wolf",
             name = "Wild wolf",
-            baseHp = 3,
+            baseHp = 4,
             baseSpeed = 210f,
             baseDamagePerSecond = 2.0f,
             baseCritChance = 0.10f,

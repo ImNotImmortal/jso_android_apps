@@ -196,6 +196,18 @@ class GameInputHandler(private val gameEngine: GameEngine) {
             return true
         }
 
+        // 1g. Ovládanie v okne Test Info (prehľad aktuálnych HP/DMG nepriateľov a útokov hráča)
+        if (gameState.isTestInfoOpen) {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                val backRect = MenuLayoutConfig.getTestInfoBackBtnRect(screenWidth, screenHeight)
+                if (backRect.contains(x, y)) {
+                    gameState.isTestInfoOpen = false
+                    return true
+                }
+            }
+            return true
+        }
+
         // 2. Stlačenie tlačidla Pauza v HUD (vpravo hore)
         val hudPauseRect = MenuLayoutConfig.getHudPauseBtnRect(screenWidth)
         if (event.actionMasked == MotionEvent.ACTION_DOWN && hudPauseRect.contains(x, y)) {
@@ -215,11 +227,17 @@ class GameInputHandler(private val gameEngine: GameEngine) {
                     return true
                 }
 
-                // 2. TEST SETTINGS (len v režime Test hra)
+                // 2. TEST SETTINGS a 3. TEST INFO (len v režime Test hra)
                 if (isTestMode) {
                     val testSettingsRect = MenuLayoutConfig.getPauseTestSettingsBtnRect(screenWidth, screenHeight)
                     if (testSettingsRect.contains(x, y)) {
                         gameState.isTestSettingsOpen = true
+                        return true
+                    }
+
+                    val testInfoRect = MenuLayoutConfig.getPauseTestInfoBtnRect(screenWidth, screenHeight)
+                    if (testInfoRect.contains(x, y)) {
+                        gameState.isTestInfoOpen = true
                         return true
                     }
                 }

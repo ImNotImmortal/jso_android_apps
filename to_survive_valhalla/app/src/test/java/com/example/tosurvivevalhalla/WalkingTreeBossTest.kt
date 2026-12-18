@@ -31,7 +31,7 @@ class WalkingTreeBossTest {
         assertEquals(treeCfg.typeId, bossCfg.requiredKillsTypeId)
         assertEquals(100, bossCfg.requiredKillsCount)
         assertEquals(treeCfg.typeId, bossCfg.hpScaleSourceTypeId)
-        assertEquals(15, bossCfg.hpScaleMultiplier)
+        assertEquals(30, bossCfg.hpScaleMultiplier)
 
         val boss = WalkingTreeBoss()
         assertTrue(boss.isBoss)
@@ -81,37 +81,37 @@ class WalkingTreeBossTest {
     }
 
     @Test
-    fun bossHpIsFifteenTimesCurrentScaledWalkingTreeHp() {
-        // Scenár A: T = 0s, Level 1 -> WalkingTree aktuálne HP = 2 -> Boss HP = 30
+    fun bossHpIsThirtyTimesCurrentScaledWalkingTreeHp() {
+        // Scenár A: T = 0s, Level 1 -> WalkingTree aktuálne HP = 3 -> Boss HP = 90
         val spawnerBase = EnemySpawner()
         spawnerBase.update(0.5f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 0f, playerLevel = 1)
         killTreesViaSpawner(spawnerBase, count = 100, survivalTime = 0f, playerLevel = 1)
         spawnerBase.update(0.1f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 0f, playerLevel = 1)
 
         val baseBoss = spawnerBase.enemies.first { it.isBoss }
-        assertEquals(30, baseBoss.hp)
-        assertEquals(30, baseBoss.maxHp)
+        assertEquals(90, baseBoss.hp)
+        assertEquals(90, baseBoss.maxHp)
 
         // Scenár B: WalkingTree odomknutý na Lvl 1, teraz T = 85s (+50%) a Lvl 6 (+100%)
-        // WalkingTree aktuálne HP = floor(2 * 2.5) = 5 -> Boss HP = 15 * 5 = 75
+        // WalkingTree aktuálne HP = floor(3 * 2.5) = 7 -> Boss HP = 30 * 7 = 210
         val spawnerScaled = EnemySpawner()
         spawnerScaled.update(0.5f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 0f, playerLevel = 1)
         killTreesViaSpawner(spawnerScaled, count = 100, survivalTime = 85f, playerLevel = 6)
         spawnerScaled.update(0.1f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 85f, playerLevel = 6)
 
         val scaledBoss = spawnerScaled.enemies.first { it.isBoss }
-        assertEquals(75, scaledBoss.hp)
-        assertEquals(75, scaledBoss.maxHp)
+        assertEquals(210, scaledBoss.hp)
+        assertEquals(210, scaledBoss.maxHp)
 
-        // Scenár C: T = 170s (+100%) a Lvl 9 (+200%) -> WalkingTree HP = floor(2 * 4.0) = 8 -> Boss HP = 120
+        // Scenár C: T = 170s (+100%) a Lvl 9 (+200%) -> WalkingTree HP = floor(3 * 4.0) = 12 -> Boss HP = 360
         val spawnerHigh = EnemySpawner()
         spawnerHigh.update(0.5f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 0f, playerLevel = 1)
         killTreesViaSpawner(spawnerHigh, count = 100, survivalTime = 170f, playerLevel = 9)
         spawnerHigh.update(0.1f, 0f, 0f, 40f, 1080, 2400, survivalTimeSeconds = 170f, playerLevel = 9)
 
         val highBoss = spawnerHigh.enemies.first { it.isBoss }
-        assertEquals(120, highBoss.hp)
-        assertEquals(120, highBoss.maxHp)
+        assertEquals(360, highBoss.hp)
+        assertEquals(360, highBoss.maxHp)
     }
 
     @Test
@@ -199,7 +199,7 @@ class WalkingTreeBossTest {
         val boss = spawner.enemies.first()
         assertTrue(boss.isBoss)
         assertEquals(WalkingTreeBoss.Config.typeId, boss.typeId)
-        assertEquals(30, boss.hp)
+        assertEquals(90, boss.hp)
     }
 
     @Test
